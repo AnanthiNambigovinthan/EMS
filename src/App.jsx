@@ -1,122 +1,106 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import Login from "./pages/auth/Login.jsx";
+import AdminLayout from "./components/layouts/AdminLayout.jsx";
+import Dashboard from "./pages/admin/Dashboard/Dashboard.jsx";
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <BrowserRouter>
+      <Routes>
 
-      <div className="ticks"></div>
+        {/* Login Page */}
+        <Route path="/" element={<Login />} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {/* Admin Panel */}
+        <Route path="/admin" element={<AdminLayout />}>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          {/* Admin Dashboard */}
+          <Route index element={<Dashboard />} />
+
+          {/* Employee Management */}
+          <Route
+            path="employees"
+            element={<h2>Employee Management</h2>}
+          />
+
+          {/* Department Management */}
+          <Route
+            path="departments"
+            element={<h2>Department Management</h2>}
+          />
+
+          {/* Project Management */}
+          <Route
+            path="projects"
+            element={<h2>Project Management</h2>}
+          />
+
+          {/* Task Management */}
+          <Route
+            path="tasks"
+            element={<h2>Task Management</h2>}
+          />
+
+          {/* Attendance Management */}
+          <Route
+            path="attendance"
+            element={<h2>Attendance Management</h2>}
+          />
+
+          {/* Leave Management */}
+          <Route
+            path="leaves"
+            element={<h2>Leave Management</h2>}
+          />
+
+          {/* Performance Management */}
+          <Route
+            path="performance"
+            element={<h2>Performance Management</h2>}
+          />
+
+          {/* Reports and Analytics */}
+          <Route
+            path="reports"
+            element={<h2>Reports & Analytics</h2>}
+          />
+
+          {/* Announcements */}
+          <Route
+            path="announcements"
+            element={<h2>Announcements</h2>}
+          />
+
+          {/* Holiday Calendar */}
+          <Route
+            path="holidays"
+            element={<h2>Holiday Calendar</h2>}
+          />
+
+          {/* Settings */}
+          <Route
+            path="settings"
+            element={<h2>Settings</h2>}
+          />
+
+        </Route>
+
+        {/* Employee Dashboard */}
+        <Route
+          path="/employee"
+          element={<h2>Employee Dashboard</h2>}
+        />
+
+        {/* Page Not Found */}
+        <Route
+          path="*"
+          element={<h2>404 - Page Not Found</h2>}
+        />
+
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;

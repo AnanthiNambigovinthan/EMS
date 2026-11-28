@@ -1,0 +1,12 @@
+[
+  {
+    "email": "admin@gmail.com",
+    "password": "admin123",
+    "role": "admin"
+  },
+  {
+    "email": "employee@gmail.com",
+    "password": "emp123",
+    "role": "employee"
+  }
+]

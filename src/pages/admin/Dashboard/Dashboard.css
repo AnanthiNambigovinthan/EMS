@@ -1,0 +1,34 @@
+.dashboard-heading {
+  margin-bottom: 25px;
+}
+
+.dashboard-heading h1 {
+  font-size: 28px;
+  color: #1e293b;
+  margin: 0 0 8px;
+}
+
+.dashboard-heading p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
+}
+
+.dashboard-welcome-card {
+  padding: 35px;
+  background: linear-gradient(135deg, #102b35, #0d9488);
+  border-radius: 12px;
+  color: white;
+  box-shadow: 0 5px 15px #00000010;
+}
+
+.dashboard-welcome-card h2 {
+  font-size: 24px;
+  margin: 0 0 10px;
+}
+
+.dashboard-welcome-card p {
+  color: #ccfbf1;
+  font-size: 14px;
+  margin: 0;
+}
