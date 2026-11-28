@@ -1,18 +1,17 @@
 .admin-layout {
-  min-height: 100vh;
+  display: flex;
   width: 100%;
-  background: #f1f5f9;
-  font-family: "Segoe UI", sans-serif;
-  color: #1e293b;
-  text-align: left;
-}
-
-.admin-main {
-  margin-left: 265px;
   min-height: 100vh;
+  background: #eff4f8;
 }
 
-.admin-content {
-  padding: 28px;
+.admin-main-content {
+  flex: 1;
+  margin-left: 265px;
+  width: calc(100% - 265px);
+  min-width: 0;
+  min-height: 100vh;
+  background: #eff4f8;
+  padding: 0;
   box-sizing: border-box;
 }

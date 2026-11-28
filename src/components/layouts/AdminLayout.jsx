@@ -1,6 +1,5 @@
 import { Outlet } from "react-router-dom";
 import Sidebar from "../Sidebar";
-import Navbar from "../Navbar";
 import "./AdminLayout.css";
 
 function AdminLayout() {
@@ -9,15 +8,9 @@ function AdminLayout() {
 
       <Sidebar />
 
-      <div className="admin-main">
-
-        <Navbar />
-
-        <main className="admin-content">
-          <Outlet />
-        </main>
-
-      </div>
+      <main className="admin-main-content">
+        <Outlet />
+      </main>
 
     </div>
   );

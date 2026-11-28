@@ -37,6 +37,14 @@
   .vite {
     position: absolute;
   }
+  #root {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
 
   .framework {
     z-index: 1;

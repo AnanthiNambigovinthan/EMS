@@ -1,34 +1,265 @@
-.dashboard-heading {
+
+/* Dashboard Container */
+
+.ws-dashboard {
+  width: 100%;
+  min-width: 0;
+  padding: 28px;
+  box-sizing: border-box;
+}
+
+/* Welcome Heading */
+
+.ws-dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
   margin-bottom: 25px;
 }
 
-.dashboard-heading h1 {
+.ws-dashboard-heading h1 {
   font-size: 28px;
-  color: #1e293b;
-  margin: 0 0 8px;
+  font-weight: 700;
+  color: #102c36;
+  margin: 0 0 7px;
 }
 
-.dashboard-heading p {
-  color: #64748b;
+.ws-dashboard-heading p {
   font-size: 14px;
+  color: #64748b;
   margin: 0;
 }
 
-.dashboard-welcome-card {
-  padding: 35px;
-  background: linear-gradient(135deg, #102b35, #0d9488);
-  border-radius: 12px;
-  color: white;
-  box-shadow: 0 5px 15px #00000010;
+/* Date */
+
+.ws-dashboard-date {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #ffffff;
+  padding: 11px 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #0d9488;
 }
 
-.dashboard-welcome-card h2 {
-  font-size: 24px;
+/* Welcome Banner */
+
+.ws-dashboard-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  gap: 20px;
+  background: linear-gradient(
+    110deg,
+    #102c36,
+    #0d9488
+  );
+  padding: 30px;
+  border-radius: 14px;
+  margin-bottom: 30px;
+  box-shadow: 0 5px 18px rgba(16, 44, 54, 0.12);
+}
+
+.ws-banner-label {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #99f6e4;
+  margin-bottom: 10px;
+}
+
+.ws-dashboard-banner h2 {
+  color: #ffffff;
+  font-size: 25px;
+  font-weight: 600;
   margin: 0 0 10px;
 }
 
-.dashboard-welcome-card p {
+.ws-dashboard-banner p {
   color: #ccfbf1;
   font-size: 14px;
+  line-height: 1.6;
   margin: 0;
+}
+
+.ws-banner-icon {
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.22);
+}
+
+/* Overview Heading */
+
+.ws-overview-heading {
+  margin-bottom: 18px;
+}
+
+.ws-overview-heading h2 {
+  font-size: 21px;
+  color: #102c36;
+  margin: 0 0 5px;
+}
+
+.ws-overview-heading p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Statistics Grid */
+
+.ws-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Statistics Card */
+
+.ws-stat-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  padding: 22px;
+  box-shadow: 0 3px 12px rgba(16, 44, 54, 0.05);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.ws-stat-card:hover {
+  transform: translateY(-5px);
+  border-color: #0d9488;
+  box-shadow: 0 8px 22px rgba(13, 148, 136, 0.15);
+}
+
+.ws-stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 17px;
+}
+
+.ws-stat-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+}
+
+.ws-stat-arrow {
+  color: #94a3b8;
+}
+
+.ws-stat-card h3 {
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+  margin: 0 0 8px;
+}
+
+.ws-stat-card h2 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #102c36;
+  margin: 0 0 8px;
+}
+
+.ws-stat-card p {
+  font-size: 12px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Icon Colors */
+
+.ws-stat-icon.teal {
+  background: #ccfbf1;
+  color: #0d9488;
+}
+
+.ws-stat-icon.green {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.ws-stat-icon.red {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.ws-stat-icon.orange {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.ws-stat-icon.blue {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.ws-stat-icon.purple {
+  background: #f3e8ff;
+  color: #9333ea;
+}
+
+/* Responsive Design */
+
+@media (max-width: 1100px) {
+  .ws-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .ws-dashboard {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 100vh;
+  margin: 0;
+  padding: 25px;
+  box-sizing: border-box;
+}
+  .ws-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+.ws-stat-card {
+  padding: 18px;
+}
+
+.ws-stat-top {
+  margin-bottom: 12px;
+}
+
+.ws-stat-card h2 {
+  font-size: 28px;
+}
+
+  .ws-dashboard-banner {
+    padding: 22px;
+  }
+
+  .ws-dashboard-banner h2 {
+    font-size: 21px;
+  }
+
+  .ws-banner-icon {
+    display: none;
+  }
+
+  .ws-dashboard-heading h1 {
+    font-size: 24px;
+  }
 }
