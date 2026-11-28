@@ -1,0 +1,22 @@
+* {
+  box-sizing: border-box;
+}
+
+.employee-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f6fa;
+}
+
+.employee-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.employee-content {
+  flex: 1;
+  padding: 25px;
+  overflow-y: auto;
+}

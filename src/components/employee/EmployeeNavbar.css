@@ -1,0 +1,65 @@
+.employee-navbar {
+  height: 75px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  border-bottom: 1px solid #e8eaf0;
+}
+
+.employee-navbar-left h2 {
+  font-size: 20px;
+  color: #202b46;
+  margin: 0;
+}
+
+.employee-navbar-left span {
+  display: block;
+  font-size: 12px;
+  color: #8992a5;
+  margin-top: 4px;
+}
+
+.employee-navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.employee-notification {
+  border: none;
+  background: #f3f5fa;
+  padding: 10px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.employee-navbar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.employee-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.employee-navbar-profile h4 {
+  margin: 0;
+  color: #26334d;
+  font-size: 13px;
+}
+
+.employee-navbar-profile p {
+  margin: 4px 0 0;
+  color: #929bad;
+  font-size: 11px;
+}

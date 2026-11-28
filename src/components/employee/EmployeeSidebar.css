@@ -1,0 +1,114 @@
+.employee-sidebar {
+  width: 250px;
+  min-width: 250px;
+  min-height: 100vh;
+  background: #17233d;
+  color: white;
+  display: flex;
+  flex-direction: column;
+}
+
+.employee-sidebar-logo {
+  padding: 25px 22px;
+  border-bottom: 1px solid #2d3951;
+}
+
+.employee-sidebar-logo h2 {
+  margin: 0;
+  font-size: 25px;
+  color: #60a5fa;
+}
+
+.employee-sidebar-logo p {
+  font-size: 11px;
+  color: #aab5c9;
+  margin: 5px 0 0;
+}
+
+.employee-sidebar-menu {
+  padding: 25px 14px;
+  flex: 1;
+}
+
+.employee-menu-heading {
+  color: #8491a9;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 0 10px;
+  margin-bottom: 15px;
+}
+
+.employee-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-decoration: none;
+  color: #c1cad9;
+  padding: 13px 12px;
+  border-radius: 7px;
+  margin-bottom: 7px;
+  font-size: 13px;
+  transition: 0.2s;
+}
+
+.employee-menu-link:hover {
+  background: #293955;
+  color: white;
+}
+
+.employee-menu-link.active {
+  background: #2563eb;
+  color: white;
+}
+
+.employee-menu-icon {
+  width: 20px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.employee-sidebar-footer {
+  border-top: 1px solid #2d3951;
+  padding: 20px;
+}
+
+.employee-sidebar-footer p {
+  font-size: 12px;
+  margin: 0 0 5px;
+}
+
+.employee-sidebar-footer span {
+  color: #8491a9;
+  font-size: 10px;
+}
+
+@media (max-width: 700px) {
+  .employee-sidebar {
+    width: 190px;
+    min-width: 190px;
+  }
+}
+
+@media (max-width: 480px) {
+  .employee-sidebar {
+    width: 65px;
+    min-width: 65px;
+  }
+
+  .employee-sidebar-logo {
+    padding: 20px 10px;
+  }
+
+  .employee-sidebar-logo p,
+  .employee-menu-heading,
+  .employee-menu-link span:last-child,
+  .employee-sidebar-footer {
+    display: none;
+  }
+
+  .employee-menu-link {
+    justify-content: center;
+    padding: 13px 5px;
+  }
+}

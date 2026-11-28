@@ -1,0 +1,262 @@
+.employee-dashboard {
+  width: 100%;
+  color: #26334d;
+}
+
+.employee-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.employee-welcome h1 {
+  font-size: 25px;
+  margin: 0;
+}
+
+.employee-welcome p {
+  color: #8992a5;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.employee-today {
+  background: #eaf1ff;
+  color: #2563eb;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.employee-statistics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.employee-stat-card {
+  background: white;
+  padding: 22px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.employee-stat-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 21px;
+}
+
+.employee-stat-icon.blue {
+  background: #e8efff;
+  color: #2563eb;
+}
+
+.employee-stat-icon.green {
+  background: #e5f8ee;
+  color: #16a34a;
+}
+
+.employee-stat-icon.orange {
+  background: #fff1df;
+  color: #ea8500;
+}
+
+.employee-stat-icon.purple {
+  background: #f0eaff;
+  color: #8252d5;
+}
+
+.employee-stat-card p {
+  color: #8992a5;
+  font-size: 11px;
+  margin: 0 0 7px;
+}
+
+.employee-stat-card h2 {
+  font-size: 23px;
+  margin: 0;
+}
+
+.employee-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.employee-dashboard-card {
+  background: white;
+  padding: 22px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.employee-dashboard-card > h3,
+.employee-card-heading h3 {
+  margin: 0 0 20px;
+  font-size: 15px;
+}
+
+.employee-attendance-info {
+  display: flex;
+  gap: 65px;
+  margin: 25px 0;
+}
+
+.employee-attendance-info p {
+  font-size: 12px;
+  color: #8992a5;
+}
+
+.employee-attendance-info h2 {
+  font-size: 20px;
+}
+
+.attendance-status {
+  color: #16a34a;
+  background: #e5f8ee;
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.employee-profile-info {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.employee-profile-avatar {
+  width: 65px;
+  height: 65px;
+  background: #e8efff;
+  color: #2563eb;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.employee-profile-info h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.employee-profile-info p {
+  font-size: 12px;
+  color: #8992a5;
+  margin: 5px 0;
+}
+
+.employee-card-heading {
+  display: flex;
+  justify-content: space-between;
+}
+
+.employee-card-heading span {
+  font-size: 11px;
+  color: #2563eb;
+}
+
+.employee-task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.employee-task-item:last-child {
+  border-bottom: none;
+}
+
+.employee-task-item h4 {
+  font-size: 12px;
+  margin: 0 0 7px;
+}
+
+.employee-task-item p {
+  font-size: 11px;
+  color: #8992a5;
+  margin: 0;
+}
+
+.task-status {
+  padding: 6px 9px;
+  border-radius: 5px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.task-status.completed {
+  background: #e5f8ee;
+  color: #16a34a;
+}
+
+.task-status.progress {
+  background: #e8efff;
+  color: #2563eb;
+}
+
+.task-status.pending {
+  background: #fff1df;
+  color: #d97706;
+}
+
+.employee-announcement {
+  padding: 12px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.employee-announcement:last-child {
+  border-bottom: none;
+}
+
+.employee-announcement h4 {
+  font-size: 12px;
+  margin: 0 0 8px;
+}
+
+.employee-announcement p {
+  color: #8992a5;
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+@media (max-width: 1000px) {
+  .employee-statistics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .employee-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-welcome h1 {
+    font-size: 20px;
+  }
+
+  .employee-content {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 400px) {
+  .employee-statistics {
+    grid-template-columns: 1fr;
+  }
+}
