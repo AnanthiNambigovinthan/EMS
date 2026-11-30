@@ -1,0 +1,31 @@
+
+.my-leaves-page {
+  min-height: 100vh;
+  background-color: #f8f9fa;
+}
+
+.my-leaves-page .card {
+  border-radius: 10px;
+}
+
+.my-leaves-page .card-header {
+  border-bottom: 1px solid #eeeeee;
+}
+
+.my-leaves-page .form-control,
+.my-leaves-page .form-select {
+  padding: 10px 12px;
+}
+
+.my-leaves-page .table th {
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.my-leaves-page .table td {
+  font-size: 14px;
+}
+
+.my-leaves-page .badge {
+  padding: 7px 10px;
+}
