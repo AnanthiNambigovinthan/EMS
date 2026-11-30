@@ -1,0 +1,184 @@
+/* ======================================
+   VIEW TASK DETAILS
+====================================== */
+
+.ws-td-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 620px;
+  max-height: 90vh;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  background: white;
+  color: #102c36;
+  overflow: auto;
+  box-shadow: 0 20px 60px #0f172a33;
+}
+
+.ws-td-dialog * {
+  box-sizing: border-box;
+}
+
+/* BACKDROP */
+
+.ws-td-dialog::backdrop {
+  background: #0f172a80;
+  backdrop-filter: blur(3px);
+}
+
+/* HEADER */
+
+.ws-td-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 24px;
+  background: #102c36;
+  color: white;
+}
+
+.ws-td-header h2 {
+  margin: 0;
+  font-size: 22px;
+  color: white;
+}
+
+.ws-td-header p {
+  margin: 6px 0 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.ws-td-header button {
+  background: transparent;
+  border: 0;
+  color: white;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* BODY */
+
+.ws-td-body {
+  padding: 25px;
+}
+
+/* TASK BANNER */
+
+.ws-td-banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  background: #f0fdfa;
+  border: 1px solid #ccfbf1;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+}
+
+.ws-td-banner svg {
+  color: #0d9488;
+  flex-shrink: 0;
+}
+
+.ws-td-banner h3 {
+  margin: 0 0 8px;
+}
+
+.ws-td-banner span {
+  color: #0f766e;
+  font-size: 13px;
+}
+
+/* DETAILS GRID */
+
+.ws-td-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* INFORMATION CARDS */
+
+.ws-td-grid > div,
+.ws-td-description {
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+/* DESCRIPTION */
+
+.ws-td-description {
+  margin-top: 16px;
+}
+
+.ws-td-body small {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.ws-td-body p {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
+
+/* FOOTER */
+
+.ws-td-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 24px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+/* BUTTONS */
+
+.ws-td-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #475569;
+  border-radius: 8px;
+  padding: 11px 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-td-footer button:last-child {
+  background: #0d9488;
+  color: white;
+  border-color: transparent;
+}
+
+.ws-td-footer button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ws-td-dialog button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 3px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 540px) {
+  .ws-td-grid {
+    grid-template-columns: 1fr;
+  }
+}

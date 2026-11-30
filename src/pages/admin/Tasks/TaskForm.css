@@ -1,0 +1,170 @@
+/* ======================================
+   ADD AND EDIT TASK FORM
+====================================== */
+
+.ws-tf-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 620px;
+  max-height: 90vh;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  background: white;
+  color: #102c36;
+  overflow: auto;
+  box-shadow: 0 20px 60px #0f172a33;
+}
+
+.ws-tf-dialog * {
+  box-sizing: border-box;
+}
+
+/* BACKDROP */
+
+.ws-tf-dialog::backdrop {
+  background: #0f172a80;
+  backdrop-filter: blur(3px);
+}
+
+/* HEADER */
+
+.ws-tf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 24px;
+  background: #102c36;
+  color: white;
+}
+
+.ws-tf-header h2 {
+  margin: 0;
+  font-size: 22px;
+  color: white;
+}
+
+.ws-tf-header p {
+  margin: 6px 0 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.ws-tf-header button {
+  background: transparent;
+  border: 0;
+  color: white;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* FORM BODY */
+
+.ws-tf-body {
+  padding: 25px;
+}
+
+/* LABELS */
+
+.ws-tf-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+/* INPUT FIELDS */
+
+.ws-tf-body input,
+.ws-tf-body select,
+.ws-tf-body textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 11px;
+  font: inherit;
+  font-weight: 400;
+  background: white;
+  color: #102c36;
+}
+
+.ws-tf-body textarea {
+  resize: vertical;
+}
+
+/* FORM GRID */
+
+.ws-tf-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* ERROR MESSAGE */
+
+.ws-tf-error {
+  padding: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* FOOTER */
+
+.ws-tf-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 24px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+/* BUTTONS */
+
+.ws-tf-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #475569;
+  border-radius: 8px;
+  padding: 11px 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-tf-footer button:last-child {
+  background: #0d9488;
+  color: white;
+  border-color: transparent;
+}
+
+.ws-tf-footer button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ws-tf-dialog button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 3px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 540px) {
+  .ws-tf-grid {
+    grid-template-columns: 1fr;
+  }
+}

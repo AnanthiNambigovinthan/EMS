@@ -1,0 +1,451 @@
+/* ======================================
+   COMPANY SETTINGS
+====================================== */
+
+.ws-company-settings {
+  width: 100%;
+  color: #102c36;
+}
+
+.ws-company-settings * {
+  box-sizing: border-box;
+}
+
+/* ======================================
+   SUCCESS MESSAGE
+====================================== */
+
+.ws-cs-success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* ======================================
+   ERROR MESSAGE
+====================================== */
+
+.ws-cs-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.ws-cs-success span,
+.ws-cs-error span {
+  flex: 1;
+}
+
+.ws-cs-success svg,
+.ws-cs-error svg {
+  flex-shrink: 0;
+}
+
+.ws-cs-success button,
+.ws-cs-error button {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+}
+
+/* ======================================
+   COMPANY BANNER
+====================================== */
+
+.ws-cs-banner {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  padding: 28px;
+  margin-bottom: 30px;
+  background: linear-gradient(
+    120deg,
+    #f0fdfa,
+    #f8fafc
+  );
+  border: 1px solid #ccfbf1;
+  border-radius: 12px;
+}
+
+/* ======================================
+   COMPANY LOGO
+====================================== */
+
+.ws-cs-logo {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 110px;
+  height: 110px;
+  background: #102c36;
+  color: white;
+  border: 4px solid white;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px #102c3620;
+}
+
+.ws-cs-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: white;
+  padding: 5px;
+}
+
+/* ======================================
+   COMPANY BANNER INFORMATION
+====================================== */
+
+.ws-cs-banner-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-cs-banner-info h2 {
+  margin: 0 0 7px;
+  color: #102c36;
+  font-size: 25px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ws-cs-banner-info p {
+  margin: 0 0 12px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* COMPANY BADGE */
+
+.ws-cs-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  background: #ccfbf1;
+  color: #0f766e;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ======================================
+   COMPANY LOGO ACTIONS
+====================================== */
+
+.ws-cs-logo-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.ws-cs-logo-actions small {
+  flex-basis: 100%;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* UPLOAD LOGO BUTTON */
+
+.ws-cs-upload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  background: white;
+  color: #0d9488;
+  border: 1px solid #99f6e4;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ws-cs-upload:hover {
+  background: #ccfbf1;
+}
+
+/* REMOVE LOGO BUTTON */
+
+.ws-cs-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-cs-remove:hover {
+  background: #fee2e2;
+}
+
+/* ======================================
+   COMPANY INFORMATION HEADER
+====================================== */
+
+.ws-cs-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.ws-cs-section-heading h3 {
+  margin: 0 0 6px;
+  color: #102c36;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ws-cs-section-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* ======================================
+   COMPANY FORM GRID
+====================================== */
+
+.ws-cs-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    2,
+    minmax(0, 1fr)
+  );
+  gap: 22px;
+}
+
+.ws-cs-full-width {
+  grid-column: 1 / -1;
+}
+
+/* ======================================
+   FORM LABELS
+====================================== */
+
+.ws-cs-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #102c36;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ======================================
+   FORM INPUTS
+====================================== */
+
+.ws-cs-form input,
+.ws-cs-form select,
+.ws-cs-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  background: white;
+  color: #102c36;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* INPUT FOCUS */
+
+.ws-cs-form input:focus,
+.ws-cs-form select:focus,
+.ws-cs-form textarea:focus {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px #ccfbf1;
+}
+
+/* DISABLED INPUTS */
+
+.ws-cs-form input:disabled,
+.ws-cs-form select:disabled,
+.ws-cs-form textarea:disabled {
+  background: #f8fafc;
+  color: #475569;
+  border-color: #e2e8f0;
+  opacity: 1;
+  cursor: default;
+}
+
+/* PLACEHOLDER */
+
+.ws-cs-form input::placeholder,
+.ws-cs-form textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* TEXTAREA */
+
+.ws-cs-form textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* ======================================
+   PRIMARY BUTTON
+====================================== */
+
+.ws-cs-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: #0d9488;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ws-cs-primary:hover {
+  background: #0f766e;
+}
+
+.ws-cs-primary:disabled,
+.ws-cs-upload:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ======================================
+   CANCEL BUTTON
+====================================== */
+
+.ws-cs-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: white;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-cs-cancel:hover {
+  background: #f1f5f9;
+}
+
+/* ======================================
+   FORM FOOTER
+====================================== */
+
+.ws-cs-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 24px;
+  margin-top: 28px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* ======================================
+   KEYBOARD FOCUS
+====================================== */
+
+.ws-company-settings button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 3px;
+}
+
+/* ======================================
+   RESPONSIVE DESIGN
+====================================== */
+
+@media (max-width: 768px) {
+  .ws-cs-banner {
+    padding: 20px;
+    gap: 18px;
+  }
+
+  .ws-cs-logo {
+    width: 85px;
+    height: 85px;
+  }
+
+  .ws-cs-banner-info h2 {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 540px) {
+  .ws-cs-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .ws-cs-banner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .ws-cs-logo-actions {
+    justify-content: center;
+  }
+
+  .ws-cs-section-heading {
+    align-items: flex-start;
+  }
+
+  .ws-cs-footer {
+    justify-content: stretch;
+  }
+
+  .ws-cs-footer button {
+    flex: 1;
+  }
+}

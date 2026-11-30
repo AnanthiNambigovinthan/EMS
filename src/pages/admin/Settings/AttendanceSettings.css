@@ -1,0 +1,472 @@
+/* ======================================
+   ATTENDANCE SETTINGS
+====================================== */
+
+.ws-attendance-settings {
+  width: 100%;
+  color: #102c36;
+}
+
+.ws-attendance-settings * {
+  box-sizing: border-box;
+}
+
+/* ======================================
+   SUCCESS AND ERROR MESSAGES
+====================================== */
+
+.ws-as-success,
+.ws-as-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.ws-as-success {
+  background: #f0fdf4;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.ws-as-error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.ws-as-success span,
+.ws-as-error span {
+  flex: 1;
+}
+
+.ws-as-success svg,
+.ws-as-error svg {
+  flex-shrink: 0;
+}
+
+.ws-as-success button,
+.ws-as-error button {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+}
+
+/* ======================================
+   SUMMARY CARDS
+====================================== */
+
+.ws-as-stats {
+  display: grid;
+  grid-template-columns: repeat(
+    3,
+    minmax(0, 1fr)
+  );
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.ws-as-stat {
+  --accent: #0d9488;
+  --soft: #ccfbf1;
+
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #102c3609;
+}
+
+.ws-as-stat.teal {
+  --accent: #0d9488;
+  --soft: #ccfbf1;
+}
+
+.ws-as-stat.blue {
+  --accent: #2563eb;
+  --soft: #dbeafe;
+}
+
+.ws-as-stat.orange {
+  --accent: #ea580c;
+  --soft: #ffedd5;
+}
+
+.ws-as-stat-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 10px;
+}
+
+.ws-as-stat p {
+  margin: 0 0 7px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ws-as-stat h2 {
+  margin: 0;
+  color: #102c36;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* ======================================
+   SETTINGS HEADER
+====================================== */
+
+.ws-as-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.ws-as-heading h3 {
+  margin: 0 0 6px;
+  color: #102c36;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ws-as-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* ======================================
+   SETTINGS SECTION
+====================================== */
+
+.ws-as-section {
+  padding: 24px;
+  margin-bottom: 22px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.ws-as-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+  color: #0d9488;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ws-as-section-title h4 {
+  margin: 0;
+  color: #102c36;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* ======================================
+   FORM GRID
+====================================== */
+
+.ws-as-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    2,
+    minmax(0, 1fr)
+  );
+  gap: 22px;
+}
+
+/* ======================================
+   FORM LABELS
+====================================== */
+
+.ws-as-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #102c36;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ws-as-form label small {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* ======================================
+   FORM INPUTS
+====================================== */
+
+.ws-as-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  background: white;
+  color: #102c36;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.ws-as-form input:focus {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px #ccfbf1;
+}
+
+.ws-as-form input:disabled {
+  background: #f8fafc;
+  color: #475569;
+  border-color: #e2e8f0;
+  opacity: 1;
+}
+
+/* ======================================
+   WORKING DAYS
+====================================== */
+
+.ws-as-description {
+  margin: 0 0 18px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ws-as-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ws-as-day {
+  min-width: 65px;
+  padding: 14px 18px;
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ws-as-day.selected {
+  background: #0d9488;
+  color: white;
+  border-color: #0d9488;
+}
+
+.ws-as-day:not(:disabled):hover {
+  transform: translateY(-2px);
+  border-color: #0d9488;
+}
+
+.ws-as-day:disabled {
+  cursor: default;
+}
+
+.ws-as-day-count {
+  margin: 18px 0 0;
+  color: #0f766e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ======================================
+   INFORMATION BOX
+====================================== */
+
+.ws-as-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+}
+
+.ws-as-info svg {
+  flex-shrink: 0;
+}
+
+.ws-as-info p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ======================================
+   PRIMARY BUTTON
+====================================== */
+
+.ws-as-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: #0d9488;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-as-primary:hover {
+  background: #0f766e;
+}
+
+/* ======================================
+   CANCEL BUTTON
+====================================== */
+
+.ws-as-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: white;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-as-cancel:hover {
+  background: #f1f5f9;
+}
+
+/* ======================================
+   RESET BUTTON
+====================================== */
+
+.ws-as-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: #fff7ed;
+  color: #ea580c;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-as-reset:hover {
+  background: #ffedd5;
+}
+
+/* ======================================
+   FORM FOOTER
+====================================== */
+
+.ws-as-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding-top: 24px;
+  margin-top: 28px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ws-as-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ======================================
+   KEYBOARD FOCUS
+====================================== */
+
+.ws-attendance-settings button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 3px;
+}
+
+/* ======================================
+   RESPONSIVE DESIGN
+====================================== */
+
+@media (max-width: 1100px) {
+  .ws-as-stats {
+    grid-template-columns: repeat(
+      2,
+      minmax(0, 1fr)
+    );
+  }
+}
+
+@media (max-width: 650px) {
+  .ws-as-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-as-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-as-section {
+    padding: 16px;
+  }
+
+  .ws-as-day {
+    min-width: 55px;
+    padding: 12px;
+  }
+
+  .ws-as-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ws-as-footer-actions {
+    width: 100%;
+  }
+
+  .ws-as-footer-actions button {
+    flex: 1;
+  }
+}

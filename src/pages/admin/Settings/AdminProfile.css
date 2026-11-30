@@ -1,0 +1,443 @@
+/* ======================================
+   ADMIN PROFILE MANAGEMENT
+====================================== */
+
+.ws-admin-profile {
+  width: 100%;
+  color: #102c36;
+}
+
+.ws-admin-profile * {
+  box-sizing: border-box;
+}
+
+/* ======================================
+   SUCCESS MESSAGE
+====================================== */
+
+.ws-ap-success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* ======================================
+   ERROR MESSAGE
+====================================== */
+
+.ws-ap-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.ws-ap-success span,
+.ws-ap-error span {
+  flex: 1;
+}
+
+.ws-ap-success svg,
+.ws-ap-error svg {
+  flex-shrink: 0;
+}
+
+.ws-ap-success button,
+.ws-ap-error button {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+}
+
+/* ======================================
+   PROFILE BANNER
+====================================== */
+
+.ws-ap-banner {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  padding: 28px;
+  margin-bottom: 30px;
+  background: linear-gradient(
+    120deg,
+    #f0fdfa,
+    #f8fafc
+  );
+  border: 1px solid #ccfbf1;
+  border-radius: 12px;
+}
+
+/* ======================================
+   PROFILE AVATAR
+====================================== */
+
+.ws-ap-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 110px;
+  height: 110px;
+  background: #102c36;
+  color: white;
+  border: 4px solid white;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 3px 12px #102c3620;
+}
+
+.ws-ap-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ======================================
+   PROFILE BANNER INFORMATION
+====================================== */
+
+.ws-ap-banner-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-ap-banner-info h2 {
+  margin: 0 0 7px;
+  color: #102c36;
+  font-size: 25px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ws-ap-banner-info p {
+  margin: 0 0 12px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* ROLE BADGE */
+
+.ws-ap-role-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  background: #ccfbf1;
+  color: #0f766e;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ======================================
+   PROFILE PHOTO ACTIONS
+====================================== */
+
+.ws-ap-photo-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.ws-ap-photo-actions small {
+  flex-basis: 100%;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* UPLOAD PHOTO BUTTON */
+
+.ws-ap-upload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  background: white;
+  color: #0d9488;
+  border: 1px solid #99f6e4;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ws-ap-upload:hover {
+  background: #ccfbf1;
+}
+
+/* REMOVE PHOTO BUTTON */
+
+.ws-ap-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-ap-remove:hover {
+  background: #fee2e2;
+}
+
+/* ======================================
+   PERSONAL INFORMATION HEADER
+====================================== */
+
+.ws-ap-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.ws-ap-section-heading h3 {
+  margin: 0 0 6px;
+  color: #102c36;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ws-ap-section-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* ======================================
+   PROFILE FORM GRID
+====================================== */
+
+.ws-ap-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    2,
+    minmax(0, 1fr)
+  );
+  gap: 22px;
+}
+
+.ws-ap-full-width {
+  grid-column: 1 / -1;
+}
+
+/* ======================================
+   FORM LABELS
+====================================== */
+
+.ws-ap-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #102c36;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ======================================
+   FORM INPUTS
+====================================== */
+
+.ws-ap-form input,
+.ws-ap-form select,
+.ws-ap-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  background: white;
+  color: #102c36;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* INPUT FOCUS */
+
+.ws-ap-form input:focus,
+.ws-ap-form select:focus,
+.ws-ap-form textarea:focus {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px #ccfbf1;
+}
+
+/* DISABLED INPUTS */
+
+.ws-ap-form input:disabled,
+.ws-ap-form select:disabled,
+.ws-ap-form textarea:disabled {
+  background: #f8fafc;
+  color: #475569;
+  border-color: #e2e8f0;
+  opacity: 1;
+  cursor: default;
+}
+
+/* PLACEHOLDER */
+
+.ws-ap-form input::placeholder,
+.ws-ap-form textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* TEXTAREA */
+
+.ws-ap-form textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* ======================================
+   PRIMARY BUTTON
+====================================== */
+
+.ws-ap-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: #0d9488;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ws-ap-primary-btn:hover {
+  background: #0f766e;
+}
+
+/* ======================================
+   CANCEL BUTTON
+====================================== */
+
+.ws-ap-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: white;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-ap-cancel-btn:hover {
+  background: #f1f5f9;
+}
+
+/* ======================================
+   FORM FOOTER
+====================================== */
+
+.ws-ap-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 24px;
+  margin-top: 28px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* ======================================
+   KEYBOARD FOCUS
+====================================== */
+
+.ws-admin-profile button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 3px;
+}
+
+/* ======================================
+   RESPONSIVE DESIGN
+====================================== */
+
+@media (max-width: 768px) {
+  .ws-ap-banner {
+    padding: 20px;
+    gap: 18px;
+  }
+
+  .ws-ap-avatar {
+    width: 85px;
+    height: 85px;
+  }
+
+  .ws-ap-banner-info h2 {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 540px) {
+  .ws-ap-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .ws-ap-banner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .ws-ap-photo-actions {
+    justify-content: center;
+  }
+
+  .ws-ap-section-heading {
+    align-items: flex-start;
+  }
+
+  .ws-ap-footer {
+    justify-content: stretch;
+  }
+
+  .ws-ap-footer button {
+    flex: 1;
+  }
+}

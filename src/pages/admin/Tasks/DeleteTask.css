@@ -1,0 +1,178 @@
+/* ======================================
+   DELETE TASK CONFIRMATION
+====================================== */
+
+.ws-dt-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 460px;
+  max-height: 90vh;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  background: white;
+  color: #102c36;
+  overflow: auto;
+  box-shadow: 0 20px 60px #0f172a33;
+}
+
+.ws-dt-dialog * {
+  box-sizing: border-box;
+}
+
+/* BACKDROP */
+
+.ws-dt-dialog::backdrop {
+  background: #0f172a80;
+  backdrop-filter: blur(3px);
+}
+
+/* HEADER */
+
+.ws-dt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 24px;
+  background: #102c36;
+  color: white;
+}
+
+.ws-dt-header h2 {
+  margin: 0;
+  font-size: 22px;
+  color: white;
+}
+
+.ws-dt-header p {
+  margin: 6px 0 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.ws-dt-header button {
+  background: transparent;
+  border: 0;
+  color: white;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* BODY */
+
+.ws-dt-body {
+  padding: 25px;
+  text-align: center;
+}
+
+/* DELETE ICON */
+
+.ws-dt-icon {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* CONFIRMATION TEXT */
+
+.ws-dt-body h3 {
+  margin: 0 0 10px;
+  font-size: 23px;
+}
+
+.ws-dt-body p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* SELECTED TASK */
+
+.ws-dt-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.ws-dt-item small {
+  color: #64748b;
+}
+
+/* WARNING */
+
+.ws-dt-warning {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.ws-dt-warning svg {
+  flex-shrink: 0;
+}
+
+/* FOOTER */
+
+.ws-dt-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 24px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+/* CANCEL BUTTON */
+
+.ws-dt-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #475569;
+  border-radius: 8px;
+  padding: 11px 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* DELETE BUTTON */
+
+.ws-dt-footer button:last-child {
+  background: #dc2626;
+  color: white;
+  border-color: transparent;
+}
+
+.ws-dt-footer button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ws-dt-dialog button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 3px;
+}

@@ -1,11 +1,26 @@
-
+import ProjectForm from "./ProjectForm";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import ProjectDetails from "./ProjectDetails";
+import DeleteProject from "./DeleteProject";
+import {
+  FolderKanban,
+  Plus,
+  Clock,
+  CircleCheck,
+  Loader,
+  Search,
+  Eye,
+  Pencil,
+  Trash2,
+} from "lucide-react";
+
 import {
   addProject,
   updateProject,
   deleteProject,
 } from "../../../../redux/features/projects/projectSlice";
+
 import "./Projects.css";
 
 function Projects() {
@@ -15,244 +30,381 @@ function Projects() {
     (state) => state.projects.projects
   );
 
-  const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    startDate: "",
-    endDate: "",
-    status: "Pending",
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [editingProject, setEditingProject] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [deleteItem, setDeleteItem] = useState(null);
+
+  // =========================
+  // STATISTICS
+  // =========================
+
+  const stats = [
+    {
+      title: "Total Projects",
+      value: projects.length,
+      icon: FolderKanban,
+      color: "teal",
+    },
+    {
+      title: "In Progress",
+      value: projects.filter(
+        (project) => project.status === "In Progress"
+      ).length,
+      icon: Loader,
+      color: "blue",
+    },
+    {
+      title: "Completed",
+      value: projects.filter(
+        (project) => project.status === "Completed"
+      ).length,
+      icon: CircleCheck,
+      color: "green",
+    },
+    {
+      title: "Pending",
+      value: projects.filter(
+        (project) => project.status === "Pending"
+      ).length,
+      icon: Clock,
+      color: "orange",
+    },
+  ];
+
+  // =========================
+  // SEARCH AND FILTER
+  // =========================
+
+  const filteredProjects = projects.filter((project) => {
+    const searchValue = search.trim().toLowerCase();
+
+    const matchesSearch =
+      project.name.toLowerCase().includes(searchValue) ||
+      (project.description || "")
+        .toLowerCase()
+        .includes(searchValue);
+
+    const matchesStatus =
+      !statusFilter || project.status === statusFilter;
+
+    return matchesSearch && matchesStatus;
   });
 
-  const [editId, setEditId] = useState(null);
+  // =========================
+  // ADD PROJECT
+  // =========================
+// Open Add Project popup
+const handleAdd = () => {
+  setEditingProject(null);
+  setShowForm(true);
+};
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+// Open Edit Project popup
+const handleEdit = (project) => {
+  setEditingProject(project);
+  setShowForm(true);
+};
 
-    setFormData({
-      ...formData,
-      [name]: value,
+// Close popup
+const closeForm = () => {
+  setShowForm(false);
+  setEditingProject(null);
+};
+
+// Save project using Redux
+const handleSubmit = (projectData) => {
+  if (editingProject) {
+    dispatch(
+      updateProject({
+        id: editingProject.id,
+        ...projectData,
+      })
+    );
+  } else {
+    dispatch(addProject(projectData));
+  }
+
+  closeForm();
+};
+
+  // =========================
+  // DELETE PROJECT
+  // =========================
+
+  const handleDelete = () => {
+    if (!deleteItem) return;
+
+    dispatch(deleteProject(deleteItem.id));
+    setDeleteItem(null);
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "—";
+
+    return new Date(
+      `${date}T00:00:00`
+    ).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
     });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (editId) {
-      dispatch(
-        updateProject({
-          id: editId,
-          ...formData,
-        })
-      );
-    } else {
-      dispatch(addProject(formData));
-    }
-
-    resetForm();
-  };
-
-  const handleEdit = (project) => {
-    setFormData({
-      name: project.name,
-      description: project.description,
-      startDate: project.startDate,
-      endDate: project.endDate,
-      status: project.status,
-    });
-
-    setEditId(project.id);
-  };
-
-  const handleDelete = (id) => {
-    if (window.confirm("Are you sure you want to delete this project?")) {
-      dispatch(deleteProject(id));
-
-      if (editId === id) {
-        resetForm();
-      }
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      name: "",
-      description: "",
-      startDate: "",
-      endDate: "",
-      status: "Pending",
-    });
-
-    setEditId(null);
-  };
+  const getStatusClass = (status) =>
+    status.toLowerCase().replace(/\s+/g, "-");
 
   return (
-    <div className="projects-page">
+    <div className="ws-projects">
 
-      <div className="projects-header">
+      {/* PAGE HEADER */}
+
+      <div className="ws-projects-heading">
         <div>
-          <h1>Projects Management</h1>
-          <p>Add, manage and track company projects.</p>
+          <h1>Project Management</h1>
+          <p>
+            Organize, manage and track company projects
+          </p>
         </div>
 
-        <div className="projects-count">
-          Total Projects: {projects.length}
-        </div>
+        <button
+          className="ws-project-add-btn"
+          onClick={handleAdd}
+        >
+          <Plus size={19} />
+          Add Project
+        </button>
       </div>
 
-      {/* Project Form */}
-      <div className="project-form-card">
-        <h2>{editId ? "Edit Project" : "Add New Project"}</h2>
+      {/* STATISTICS CARDS */}
 
-        <form onSubmit={handleSubmit}>
-          <div className="project-form-grid">
+      <div className="ws-project-stats">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
 
-            <div className="project-form-group">
-              <label>Project Name</label>
+          return (
+            <div
+              className={`ws-project-stat ${stat.color}`}
+              key={stat.title}
+            >
+              <div className="ws-project-stat-icon">
+                <Icon size={25} />
+              </div>
+
+              <div>
+                <p>{stat.title}</p>
+                <h2>{stat.value}</h2>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* PROJECT TABLE */}
+
+      <div className="ws-project-table-card">
+
+        <div className="ws-project-table-heading">
+
+          <div>
+            <h2>All Projects</h2>
+            <p>View and manage project information</p>
+          </div>
+
+          <div className="ws-project-filters">
+
+            <div className="ws-project-search">
+              <Search size={18} />
+
               <input
                 type="text"
-                name="name"
-                placeholder="Enter project name"
-                value={formData.name}
-                onChange={handleChange}
-                required
+                placeholder="Search projects..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
               />
             </div>
 
-            <div className="project-form-group">
-              <label>Start Date</label>
-              <input
-                type="date"
-                name="startDate"
-                value={formData.startDate}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="project-form-group">
-              <label>End Date</label>
-              <input
-                type="date"
-                name="endDate"
-                value={formData.endDate}
-                onChange={handleChange}
-                min={formData.startDate || undefined}
-                required
-              />
-            </div>
-
-            <div className="project-form-group">
-              <label>Project Status</label>
-              <select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-              >
-                <option value="Pending">Pending</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </div>
-
-            <div className="project-form-group project-description">
-              <label>Description</label>
-              <textarea
-                name="description"
-                placeholder="Enter project description"
-                value={formData.description}
-                onChange={handleChange}
-                rows="3"
-                required
-              />
-            </div>
+            <select
+              aria-label="Filter project status"
+              value={statusFilter}
+              onChange={(e) =>
+                setStatusFilter(e.target.value)
+              }
+            >
+              <option value="">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
 
           </div>
+        </div>
 
-          <div className="project-form-buttons">
-            <button type="submit" className="project-submit-btn">
-              {editId ? "Update Project" : "Add Project"}
-            </button>
+        <div className="ws-project-table-wrapper">
 
-            {editId && (
-              <button
-                type="button"
-                className="project-cancel-btn"
-                onClick={resetForm}
-              >
-                Cancel
-              </button>
-            )}
-          </div>
-        </form>
-      </div>
+          <table className="ws-project-table">
 
-      {/* Project List */}
-      <div className="project-list-card">
-        <h2>Project List</h2>
+            <thead>
+              <tr>
+                <th>Project Name</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
 
-        {projects.length === 0 ? (
-          <div className="no-projects">
-            <p>No projects added yet.</p>
-          </div>
-        ) : (
-          <div className="project-table-wrapper">
-            <table className="project-table">
-              <thead>
+            <tbody>
+
+              {filteredProjects.length === 0 ? (
+
                 <tr>
-                  <th>Project Name</th>
-                  <th>Description</th>
-                  <th>Start Date</th>
-                  <th>End Date</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
+                  <td colSpan={5}>
+                    <div className="ws-project-empty">
 
-              <tbody>
-                {projects.map((project) => (
+                      <div className="ws-project-empty-icon">
+                        <FolderKanban size={35} />
+                      </div>
+
+                      <h3>No Projects Found</h3>
+
+                      <p>
+                        {projects.length === 0
+                          ? "Add your first project to get started."
+                          : "No projects match your search."}
+                      </p>
+
+                      {projects.length === 0 && (
+                        <button
+                          className="ws-project-add-btn"
+                          onClick={handleAdd}
+                        >
+                          <Plus size={17} />
+                          Add Project
+                        </button>
+                      )}
+
+                    </div>
+                  </td>
+                </tr>
+
+              ) : (
+
+                filteredProjects.map((project) => (
+
                   <tr key={project.id}>
-                    <td>{project.name}</td>
-                    <td>{project.description}</td>
-                    <td>{project.startDate}</td>
-                    <td>{project.endDate}</td>
+
+                    <td>
+                      <div className="ws-project-name">
+
+                        <div className="ws-project-avatar">
+                          <FolderKanban size={21} />
+                        </div>
+
+                        <div>
+                          <strong>{project.name}</strong>
+
+                          <small>
+                            {project.description}
+                          </small>
+                        </div>
+
+                      </div>
+                    </td>
+
+                    <td>{formatDate(project.startDate)}</td>
+
+                    <td>{formatDate(project.endDate)}</td>
 
                     <td>
                       <span
-                        className={`project-status ${project.status
-                          .toLowerCase()
-                          .replace(" ", "-")}`}
+                        className={`ws-project-status ${getStatusClass(
+                          project.status
+                        )}`}
                       >
                         {project.status}
                       </span>
                     </td>
 
                     <td>
-                      <div className="project-actions">
+                      <div className="ws-project-actions">
+
                         <button
-                          type="button"
-                          className="project-edit-btn"
+                          className="ws-project-view"
+                          title="View Project"
+                          aria-label="View Project"
+                          onClick={() =>
+                            setSelectedProject(project)
+                          }
+                        >
+                          <Eye size={17} />
+                        </button>
+
+                        <button
+                          className="ws-project-edit"
+                          title="Edit Project"
+                          aria-label="Edit Project"
                           onClick={() => handleEdit(project)}
                         >
-                          Edit
+                          <Pencil size={17} />
                         </button>
 
                         <button
-                          type="button"
-                          className="project-delete-btn"
-                          onClick={() => handleDelete(project.id)}
+                          className="ws-project-delete"
+                          title="Delete Project"
+                          aria-label="Delete Project"
+                          onClick={() =>
+                            setDeleteItem(project)
+                          }
                         >
-                          Delete
+                          <Trash2 size={17} />
                         </button>
+
                       </div>
                     </td>
+
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                ))
+              )}
+
+            </tbody>
+          </table>
+        </div>
+
+        <div className="ws-project-table-footer">
+          Showing {filteredProjects.length} of{" "}
+          {projects.length} projects
+        </div>
+
       </div>
 
+      {/* ADD AND EDIT PROJECT MODAL */}
+      {showForm && (
+        <ProjectForm
+          project={editingProject}
+          onClose={closeForm}
+          onSubmit={handleSubmit}
+        />
+      )}
+
+      {/* VIEW PROJECT MODAL */}
+      {selectedProject && (
+        <ProjectDetails
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+        />
+      )}
+
+      {/* DELETE CONFIRMATION MODAL */}
+      {deleteItem && (
+        <DeleteProject
+          project={deleteItem}
+          onClose={() => setDeleteItem(null)}
+          onConfirm={handleDelete}
+        />
+      )}
     </div>
   );
 }

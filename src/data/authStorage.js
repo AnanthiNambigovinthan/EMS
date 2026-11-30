@@ -146,3 +146,103 @@ export const authenticateUser = (
       user.password === password
   );
 };
+// ======================================
+// CHANGE ADMIN PASSWORD
+// ======================================
+
+export const changeAdminPassword = (
+  currentPassword,
+  newPassword
+) => {
+  // Get currently logged-in user
+  const loggedInUser = JSON.parse(
+    localStorage.getItem("loggedInUser") || "null"
+  );
+
+  // Validate admin session
+  if (
+    !loggedInUser ||
+    loggedInUser.role !== "admin"
+  ) {
+    throw new Error(
+      "Please login as administrator."
+    );
+  }
+
+  // Get all existing users
+  const users = getUsers();
+
+  // Find the current admin account
+  const adminIndex = users.findIndex(
+    (user) =>
+      user.role === "admin" &&
+      (
+        (
+          loggedInUser.email &&
+          normalize(user.email) ===
+            normalize(loggedInUser.email)
+        ) ||
+        (
+          loggedInUser.username &&
+          normalize(user.username) ===
+            normalize(loggedInUser.username)
+        )
+      )
+  );
+
+  // Check admin account
+  if (adminIndex === -1) {
+    throw new Error(
+      "Administrator account not found."
+    );
+  }
+
+  const admin = users[adminIndex];
+
+  // Check account status
+  if (admin.status === "Inactive") {
+    throw new Error(
+      "Administrator account is inactive."
+    );
+  }
+
+  // Verify current password
+  if (admin.password !== currentPassword) {
+    throw new Error(
+      "Current password is incorrect."
+    );
+  }
+
+  // Prevent using the same password
+  if (currentPassword === newPassword) {
+    throw new Error(
+      "New password must be different from current password."
+    );
+  }
+
+  // Validate new password
+  const passwordPattern =
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,128}$/;
+
+  if (!passwordPattern.test(newPassword)) {
+    throw new Error(
+      "New password does not meet the password requirements."
+    );
+  }
+
+  // Update only the current admin account
+  const updatedUsers = users.map(
+    (user, index) =>
+      index === adminIndex
+        ? {
+            ...user,
+            password: newPassword,
+          }
+        : user
+  );
+
+  // Save updated users
+  saveUsers(updatedUsers);
+
+  return true;
+};

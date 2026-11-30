@@ -1,0 +1,242 @@
+/* ======================================
+   ANNOUNCEMENT DETAILS
+====================================== */
+
+.ws-ad-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 650px;
+  max-height: 90vh;
+  padding: 0;
+  border: none;
+  border-radius: 15px;
+  background: white;
+  color: #102c36;
+  overflow: auto;
+  box-shadow: 0 20px 60px #0f172a33;
+}
+
+.ws-ad-dialog * {
+  box-sizing: border-box;
+}
+
+/* BACKGROUND OVERLAY */
+
+.ws-ad-dialog::backdrop {
+  background: #0f172a80;
+  backdrop-filter: blur(3px);
+}
+
+/* HEADER */
+
+.ws-ad-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 24px;
+  background: #102c36;
+  color: white;
+}
+
+.ws-ad-header h2 {
+  margin: 0;
+  font-size: 22px;
+  color: white;
+}
+
+.ws-ad-header p {
+  margin: 6px 0 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+/* CLOSE BUTTON */
+
+.ws-ad-header button {
+  background: transparent;
+  border: none;
+  color: white;
+  padding: 4px;
+  cursor: pointer;
+}
+
+/* BODY */
+
+.ws-ad-body {
+  padding: 25px;
+}
+
+/* ANNOUNCEMENT BANNER */
+
+.ws-ad-banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  margin-bottom: 20px;
+  background: #f0fdfa;
+  border: 1px solid #ccfbf1;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* BANNER ICON */
+
+.ws-ad-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 65px;
+  height: 65px;
+  background: #ccfbf1;
+  color: #0d9488;
+  border-radius: 12px;
+}
+
+.ws-ad-banner h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: #102c36;
+}
+
+.ws-ad-banner span {
+  color: #0f766e;
+  font-size: 13px;
+}
+
+/* DETAILS GRID */
+
+.ws-ad-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* INFORMATION CARDS */
+
+.ws-ad-info-card {
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+/* INFORMATION LABEL */
+
+.ws-ad-info-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+}
+
+.ws-ad-info-label svg {
+  color: #0d9488;
+}
+
+.ws-ad-info-label small {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ws-ad-info-card p {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #102c36;
+}
+
+/* DESCRIPTION */
+
+.ws-ad-description {
+  padding: 18px;
+  margin-top: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.ws-ad-description h4 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.ws-ad-description p {
+  margin: 0;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #334155;
+}
+
+/* AUDIENCE */
+
+.ws-ad-audience {
+  margin-top: 16px;
+  padding: 15px;
+  background: #f0fdfa;
+  border: 1px solid #ccfbf1;
+  border-radius: 10px;
+}
+
+.ws-ad-audience small {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.ws-ad-audience p {
+  margin: 6px 0 0;
+  font-weight: 600;
+  color: #0f766e;
+}
+
+/* FOOTER */
+
+.ws-ad-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 18px 24px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* CLOSE BUTTON */
+
+.ws-ad-footer button {
+  padding: 11px 22px;
+  background: #0d9488;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-ad-footer button:hover {
+  background: #0f766e;
+}
+
+/* KEYBOARD FOCUS */
+
+.ws-ad-dialog button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 3px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 540px) {
+  .ws-ad-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-ad-body {
+    padding: 18px;
+  }
+}

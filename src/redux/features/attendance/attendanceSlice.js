@@ -1,6 +1,8 @@
 
 import { createSlice } from "@reduxjs/toolkit";
-
+import {
+  getRequiredWorkingHours,
+} from "../../../data/attendanceSettingsStorage";
 const loadAttendance = () => {
   try {
     const saved = localStorage.getItem("attendance");
@@ -59,8 +61,10 @@ const attendanceSlice = createSlice({
           loginTime: state.activeSession.loginTime,
           logoutTime: logoutTime.toISOString(),
           workedHours: Number(workedHours.toFixed(2)),
-          status: workedHours >= 8 ? "Present" : "Incomplete",
-        };
+status:
+  workedHours >= getRequiredWorkingHours()
+    ? "Present"
+    : "Incomplete",        };
 
         if (existingIndex >= 0) {
           state.attendanceRecords[existingIndex] = record;

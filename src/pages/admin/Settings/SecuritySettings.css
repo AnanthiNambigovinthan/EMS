@@ -1,0 +1,536 @@
+/* ======================================
+   SECURITY SETTINGS
+====================================== */
+
+.ws-security-settings {
+  width: 100%;
+  color: #102c36;
+}
+
+.ws-security-settings * {
+  box-sizing: border-box;
+}
+
+/* ======================================
+   SUCCESS MESSAGE
+====================================== */
+
+.ws-ss-success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ======================================
+   ERROR MESSAGE
+====================================== */
+
+.ws-ss-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ws-ss-success span,
+.ws-ss-error span {
+  flex: 1;
+}
+
+.ws-ss-success svg,
+.ws-ss-error svg {
+  flex-shrink: 0;
+}
+
+.ws-ss-success button,
+.ws-ss-error button {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  background: transparent;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+}
+
+/* ======================================
+   SECURITY BANNER
+====================================== */
+
+.ws-ss-banner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 25px;
+  margin-bottom: 30px;
+  background: linear-gradient(
+    120deg,
+    #f0fdfa,
+    #f8fafc
+  );
+  border: 1px solid #ccfbf1;
+  border-radius: 12px;
+}
+
+.ws-ss-banner-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 75px;
+  height: 75px;
+  background: #102c36;
+  color: white;
+  border-radius: 16px;
+}
+
+.ws-ss-banner h2 {
+  margin: 0 0 8px;
+  color: #102c36;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.ws-ss-banner p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ======================================
+   CHANGE PASSWORD HEADING
+====================================== */
+
+.ws-ss-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 25px;
+}
+
+.ws-ss-heading-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  background: #ccfbf1;
+  color: #0d9488;
+  border-radius: 10px;
+}
+
+.ws-ss-heading h3 {
+  margin: 0 0 6px;
+  color: #102c36;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ws-ss-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ======================================
+   PASSWORD FORM GRID
+====================================== */
+
+.ws-ss-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    2,
+    minmax(0, 1fr)
+  );
+  gap: 24px;
+}
+
+.ws-ss-field:first-child {
+  grid-column: 1 / -1;
+}
+
+/* ======================================
+   PASSWORD FIELD
+====================================== */
+
+.ws-ss-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ws-ss-field label {
+  color: #102c36;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ======================================
+   PASSWORD INPUT WRAPPER
+====================================== */
+
+.ws-ss-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  min-height: 48px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ws-ss-input:focus-within {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px #ccfbf1;
+}
+
+.ws-ss-input > svg {
+  flex-shrink: 0;
+  color: #94a3b8;
+}
+
+.ws-ss-input input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 13px 0;
+  background: transparent;
+  color: #102c36;
+  border: none;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  box-shadow: none;
+}
+
+.ws-ss-input input::placeholder {
+  color: #94a3b8;
+}
+
+/* ======================================
+   PASSWORD VISIBILITY BUTTON
+====================================== */
+
+.ws-ss-input button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 5px;
+  background: transparent;
+  color: #64748b;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.ws-ss-input button:hover {
+  background: #f0fdfa;
+  color: #0d9488;
+}
+
+/* ======================================
+   PASSWORD STRENGTH
+====================================== */
+
+.ws-ss-strength {
+  margin-top: 3px;
+}
+
+.ws-ss-strength-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.ws-ss-strength-label .weak {
+  color: #dc2626;
+}
+
+.ws-ss-strength-label .medium {
+  color: #d97706;
+}
+
+.ws-ss-strength-label .strong {
+  color: #16a34a;
+}
+
+/* ======================================
+   STRENGTH PROGRESS BAR
+====================================== */
+
+.ws-ss-progress {
+  width: 100%;
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ws-ss-progress-bar {
+  height: 100%;
+  border-radius: 10px;
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
+}
+
+.ws-ss-progress-bar.weak {
+  background: #ef4444;
+}
+
+.ws-ss-progress-bar.medium {
+  background: #f59e0b;
+}
+
+.ws-ss-progress-bar.strong {
+  background: #22c55e;
+}
+
+/* ======================================
+   PASSWORD MATCH STATUS
+====================================== */
+
+.ws-ss-match,
+.ws-ss-mismatch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ws-ss-match {
+  color: #16a34a;
+}
+
+.ws-ss-mismatch {
+  color: #dc2626;
+}
+
+/* ======================================
+   PASSWORD REQUIREMENTS
+====================================== */
+
+.ws-ss-requirements {
+  padding: 22px;
+  margin-top: 28px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.ws-ss-requirements h4 {
+  margin: 0 0 8px;
+  color: #102c36;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ws-ss-requirements p {
+  margin: 0 0 18px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.ws-ss-rules {
+  display: grid;
+  grid-template-columns: repeat(
+    2,
+    minmax(0, 1fr)
+  );
+  gap: 15px;
+}
+
+/* ======================================
+   PASSWORD RULES
+====================================== */
+
+.ws-ss-rule {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.ws-ss-rule svg {
+  flex-shrink: 0;
+  color: #94a3b8;
+}
+
+.ws-ss-rule.valid {
+  color: #15803d;
+}
+
+.ws-ss-rule.valid svg {
+  color: #16a34a;
+}
+
+/* ======================================
+   INFORMATION BOX
+====================================== */
+
+.ws-ss-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  margin-top: 22px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+}
+
+.ws-ss-info svg {
+  flex-shrink: 0;
+}
+
+.ws-ss-info p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ======================================
+   FORM FOOTER
+====================================== */
+
+.ws-ss-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 24px;
+  margin-top: 28px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* ======================================
+   PRIMARY BUTTON
+====================================== */
+
+.ws-ss-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: #0d9488;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ws-ss-primary:hover {
+  background: #0f766e;
+}
+
+/* ======================================
+   CANCEL BUTTON
+====================================== */
+
+.ws-ss-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: white;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-ss-cancel:hover {
+  background: #f1f5f9;
+}
+
+/* ======================================
+   KEYBOARD FOCUS
+====================================== */
+
+.ws-security-settings button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 3px;
+}
+
+/* ======================================
+   RESPONSIVE DESIGN
+====================================== */
+
+@media (max-width: 768px) {
+  .ws-ss-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-ss-banner {
+    padding: 20px;
+    gap: 15px;
+  }
+
+  .ws-ss-banner-icon {
+    width: 60px;
+    height: 60px;
+  }
+
+  .ws-ss-banner h2 {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 540px) {
+  .ws-ss-rules {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-ss-banner {
+    align-items: flex-start;
+  }
+
+  .ws-ss-requirements {
+    padding: 16px;
+  }
+
+  .ws-ss-footer {
+    justify-content: stretch;
+  }
+
+  .ws-ss-footer button {
+    flex: 1;
+  }
+}

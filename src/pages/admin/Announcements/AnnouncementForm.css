@@ -1,0 +1,227 @@
+/* ======================================
+   ADD AND EDIT ANNOUNCEMENT FORM
+====================================== */
+
+.ws-af-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 650px;
+  max-height: 90vh;
+  padding: 0;
+  border: none;
+  border-radius: 15px;
+  background: white;
+  color: #102c36;
+  overflow: auto;
+  box-shadow: 0 20px 60px #0f172a33;
+}
+
+.ws-af-dialog * {
+  box-sizing: border-box;
+}
+
+/* BACKGROUND OVERLAY */
+
+.ws-af-dialog::backdrop {
+  background: #0f172a80;
+  backdrop-filter: blur(3px);
+}
+
+/* FORM HEADER */
+
+.ws-af-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 24px;
+  background: #102c36;
+  color: white;
+}
+
+.ws-af-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: white;
+}
+
+.ws-af-header p {
+  margin: 6px 0 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+/* CLOSE BUTTON */
+
+.ws-af-header button {
+  background: transparent;
+  border: none;
+  color: white;
+  padding: 4px;
+  cursor: pointer;
+}
+
+/* FORM BODY */
+
+.ws-af-body {
+  padding: 25px;
+}
+
+/* FORM LABELS */
+
+.ws-af-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 17px;
+  color: #102c36;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* FORM INPUTS */
+
+.ws-af-body input,
+.ws-af-body select,
+.ws-af-body textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 11px;
+  background: white;
+  color: #102c36;
+  font: inherit;
+  font-weight: 400;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+/* INPUT FOCUS */
+
+.ws-af-body input:focus,
+.ws-af-body select:focus,
+.ws-af-body textarea:focus {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px #ccfbf1;
+}
+
+/* TEXTAREA */
+
+.ws-af-body textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+/* TWO COLUMN GRID */
+
+.ws-af-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* ERROR MESSAGE */
+
+.ws-af-error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+/* CHARACTER COUNT */
+
+.ws-af-count {
+  text-align: right;
+  color: #64748b;
+  font-size: 12px;
+  margin-top: -10px;
+  margin-bottom: 18px;
+}
+
+/* INFORMATION BOX */
+
+.ws-af-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  background: #f0fdfa;
+  color: #0f766e;
+  border: 1px solid #ccfbf1;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.ws-af-info svg {
+  flex-shrink: 0;
+}
+
+/* FORM FOOTER */
+
+.ws-af-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 24px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* FOOTER BUTTONS */
+
+.ws-af-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 11px 18px;
+  background: white;
+  color: #475569;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* PUBLISH BUTTON */
+
+.ws-af-footer button:last-child {
+  background: #0d9488;
+  color: white;
+  border-color: transparent;
+}
+
+.ws-af-footer button:last-child:hover {
+  background: #0f766e;
+}
+
+/* KEYBOARD FOCUS */
+
+.ws-af-dialog button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 3px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 540px) {
+  .ws-af-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .ws-af-body {
+    padding: 18px;
+  }
+}

@@ -1,0 +1,278 @@
+
+/* ===================================
+   WORKSPHERE PROJECT FORM
+=================================== */
+
+.ws-project-form-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 620px;
+  max-height: 90vh;
+  padding: 0;
+  border: none;
+  border-radius: 15px;
+  background: #ffffff;
+  color: #102c36;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+}
+
+.ws-project-form-dialog * {
+  box-sizing: border-box;
+}
+
+.ws-project-form-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(3px);
+}
+
+/* HEADER */
+
+.ws-pf-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 24px;
+  background: #102c36;
+  color: #ffffff;
+}
+
+.ws-pf-header-content {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.ws-pf-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(94, 234, 212, 0.15);
+  color: #5eead4;
+}
+
+.ws-pf-header h2 {
+  margin: 0 0 6px;
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.ws-pf-header p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.ws-pf-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.ws-pf-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* FORM BODY */
+
+.ws-pf-body {
+  padding: 25px;
+}
+
+.ws-pf-section-heading {
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ws-pf-section-heading h3 {
+  margin: 0 0 6px;
+  color: #102c36;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ws-pf-section-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* FORM GRID */
+
+.ws-pf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ws-pf-full {
+  grid-column: 1 / -1;
+}
+
+.ws-pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ws-pf-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.ws-pf-field label span {
+  color: #dc2626;
+}
+
+/* INPUT FIELDS */
+
+.ws-pf-field input,
+.ws-pf-field select,
+.ws-pf-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #102c36;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.ws-pf-field input,
+.ws-pf-field select {
+  min-height: 45px;
+}
+
+.ws-pf-field input::placeholder,
+.ws-pf-field textarea::placeholder {
+  color: #94a3b8;
+}
+
+.ws-pf-field input:focus,
+.ws-pf-field select:focus,
+.ws-pf-field textarea:focus {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px #ccfbf1;
+}
+
+.ws-pf-field textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.ws-pf-character-count {
+  text-align: right;
+  font-size: 11px;
+  color: #64748b;
+}
+
+/* VALIDATION ERROR */
+
+.ws-pf-error {
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+/* FOOTER */
+
+.ws-pf-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 25px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.ws-pf-cancel,
+.ws-pf-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.ws-pf-cancel {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+}
+
+.ws-pf-cancel:hover {
+  background: #f1f5f9;
+}
+
+.ws-pf-submit {
+  border: 1px solid #0d9488;
+  background: #0d9488;
+  color: #ffffff;
+}
+
+.ws-pf-submit:hover {
+  background: #0f766e;
+  border-color: #0f766e;
+}
+
+.ws-project-form-dialog button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 3px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+  .ws-pf-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-pf-header,
+  .ws-pf-body {
+    padding: 18px;
+  }
+
+  .ws-pf-header h2 {
+    font-size: 18px;
+  }
+
+  .ws-pf-header-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .ws-pf-footer {
+    padding: 16px 18px;
+    flex-wrap: wrap;
+  }
+}
