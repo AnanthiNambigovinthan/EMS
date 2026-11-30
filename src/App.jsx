@@ -1,7 +1,9 @@
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Projects from "./pages/admin/Dashboard/Projects/Projects.jsx";
+import Tasks from "./pages/admin/Tasks/Tasks.jsx";
 // Authentication
+
 import Login from "./pages/auth/Login.jsx";
 
 // Admin Components
@@ -50,7 +52,7 @@ function App() {
 
           <Route
             path="tasks"
-            element={<h2>Task Management</h2>}
+            element={<Tasks />}
           />
 
           <Route
