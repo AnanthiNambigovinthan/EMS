@@ -1,6 +1,18 @@
+
 import "./EmployeeNavbar.css";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { endAttendance } from "../../redux/features/attendance/attendanceSlice";
 
 function EmployeeNavbar() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    dispatch(endAttendance());
+    navigate("/");
+  };
+
   return (
     <header className="employee-navbar">
       <div className="employee-navbar-left">
@@ -9,7 +21,9 @@ function EmployeeNavbar() {
       </div>
 
       <div className="employee-navbar-right">
-        <button className="employee-notification">🔔</button>
+        <button className="employee-notification">
+          🔔
+        </button>
 
         <div className="employee-navbar-profile">
           <div className="employee-avatar">E</div>
@@ -18,6 +32,13 @@ function EmployeeNavbar() {
             <p>Team Member</p>
           </div>
         </div>
+
+        <button
+          className="btn btn-danger"
+          onClick={handleLogout}
+        >
+          Logout
+        </button>
       </div>
     </header>
   );

@@ -63,3 +63,15 @@
   color: #929bad;
   font-size: 11px;
 }
+.employee-navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.employee-navbar-right .btn-danger {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}

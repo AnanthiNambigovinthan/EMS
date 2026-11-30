@@ -14,7 +14,7 @@ import Employees from "./pages/admin/Employees/Employees.jsx";
 import EmployeeLayout from "./components/employee/EmployeeLayout.jsx";
 import EmployeeDashboard from "./pages/employee/Dashboard/Dashboard.jsx";
 import EmployeeProfile from "./pages/employee/Profile/Profile.jsx";
-
+import Attendance from "./pages/employee/attendance/attendance.jsx";
 function App() {
   return (
     <BrowserRouter>
@@ -112,10 +112,7 @@ function App() {
           />
 
           {/* Employee Attendance */}
-          <Route
-            path="attendance"
-            element={<h2>My Attendance</h2>}
-          />
+          <Route path="attendance" element={<Attendance />} />
 
           {/* Employee Tasks */}
           <Route

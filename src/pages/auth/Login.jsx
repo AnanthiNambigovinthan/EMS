@@ -2,25 +2,23 @@
 import "./Login.css";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 
-import {
-  authenticateUser,
-} from "../../data/authStorage";
+import { authenticateUser } from "../../data/authStorage";
+import { startAttendance } from "../../redux/features/attendance/attendanceSlice";
 
 function Login() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const handleLogin = (e) => {
     e.preventDefault();
 
     try {
-      const user = authenticateUser(
-        identifier,
-        password
-      );
+      const user = authenticateUser(identifier, password);
 
       if (!user) {
         alert("Invalid Username, Email or Password");
@@ -28,16 +26,12 @@ function Login() {
       }
 
       if (user.status === "Inactive") {
-        alert(
-          "Your account is inactive. Please contact the admin."
-        );
+        alert("Your account is inactive. Please contact the admin.");
         return;
       }
 
       // Store logged-in user without password
-
-      const { password: userPassword, ...safeUser } =
-        user;
+      const { password: userPassword, ...safeUser } = user;
 
       if (
         user.role !== "admin" &&
@@ -55,6 +49,7 @@ function Login() {
       if (user.role === "admin") {
         navigate("/admin");
       } else if (user.role === "employee") {
+        dispatch(startAttendance(user.email));
         navigate("/employee");
       }
 
@@ -66,22 +61,16 @@ function Login() {
 
   return (
     <div className="login-container">
-
       <div className="login-box">
-
         <h1>Employee Management System</h1>
-
         <p>Login to your account</p>
 
         <form onSubmit={handleLogin}>
-
           <input
             type="text"
             placeholder="Enter Username or Email"
             value={identifier}
-            onChange={(e) =>
-              setIdentifier(e.target.value)
-            }
+            onChange={(e) => setIdentifier(e.target.value)}
             autoComplete="username"
             required
           />
@@ -90,9 +79,7 @@ function Login() {
             type="password"
             placeholder="Enter Password"
             value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
+            onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             required
           />
@@ -100,11 +87,8 @@ function Login() {
           <button type="submit">
             Login
           </button>
-
         </form>
-
       </div>
-
     </div>
   );
 }
