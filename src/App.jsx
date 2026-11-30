@@ -7,7 +7,7 @@ import Login from "./pages/auth/Login.jsx";
 // Admin Components
 import AdminLayout from "./components/layouts/AdminLayout.jsx";
 import Dashboard from "./pages/admin/Dashboard/Dashboard.jsx";
-
+import Employees from "./pages/admin/Employees/Employees.jsx";
 // Employee Components
 import EmployeeLayout from "./components/employee/EmployeeLayout.jsx";
 import EmployeeDashboard from "./pages/employee/Dashboard/Dashboard.jsx";
@@ -34,9 +34,9 @@ function App() {
           <Route index element={<Dashboard />} />
 
           <Route
-            path="employees"
-            element={<h2>Employee Management</h2>}
-          />
+  path="employees"
+  element={<Employees />}
+/>
 
           <Route
             path="departments"
