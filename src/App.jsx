@@ -1,8 +1,7 @@
-
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import AdminAttendance from "./pages/admin/Attendance/Attendance.jsx";import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Projects from "./pages/admin/Dashboard/Projects/Projects.jsx";
 import Tasks from "./pages/admin/Tasks/Tasks.jsx";
-// Authentication
+import AdminLeaves from "./pages/admin/Leaves/Leaves.jsx";
 
 import Login from "./pages/auth/Login.jsx";
 import Departments from "./pages/admin/Departments/Departments.jsx";
@@ -14,8 +13,7 @@ import Employees from "./pages/admin/Employees/Employees.jsx";
 import EmployeeLayout from "./components/employee/EmployeeLayout.jsx";
 import EmployeeDashboard from "./pages/employee/Dashboard/Dashboard.jsx";
 import EmployeeProfile from "./pages/employee/Profile/Profile.jsx";
-import Attendance from "./pages/employee/attendance/attendance.jsx";
-function App() {
+import Attendance from "./pages/employee/attendance/attendance.jsx";function App() {
   return (
     <BrowserRouter>
       <Routes>
@@ -56,14 +54,11 @@ function App() {
           />
 
           <Route
-            path="attendance"
-            element={<h2>Attendance Management</h2>}
-          />
+  path="attendance"
+  element={<AdminAttendance />}
+/>
 
-          <Route
-            path="leaves"
-            element={<h2>Leave Management</h2>}
-          />
+          <Route path="leaves" element={<AdminLeaves />} />
 
           <Route
             path="performance"
@@ -112,8 +107,10 @@ function App() {
           />
 
           {/* Employee Attendance */}
-          <Route path="attendance" element={<Attendance />} />
-
+<Route
+  path="attendance"
+  element={<Attendance />}
+/>
           {/* Employee Tasks */}
           <Route
             path="tasks"

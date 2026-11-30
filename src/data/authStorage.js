@@ -1,16 +1,26 @@
-
 import initialUsers from "./users.json";
 
 const USERS_KEY = "ws_users";
 
+// Get all users
 export const getUsers = () => {
-  const savedUsers = localStorage.getItem(USERS_KEY);
+  try {
+    const savedUsers = localStorage.getItem(USERS_KEY);
 
-  return savedUsers
-    ? JSON.parse(savedUsers)
-    : initialUsers;
+    const users = savedUsers
+      ? JSON.parse(savedUsers)
+      : initialUsers;
+
+    return Array.isArray(users)
+      ? users
+      : initialUsers;
+  } catch (error) {
+    console.error("Unable to load users:", error);
+    return initialUsers;
+  }
 };
 
+// Save users to localStorage
 export const saveUsers = (users) => {
   localStorage.setItem(
     USERS_KEY,
@@ -18,33 +28,40 @@ export const saveUsers = (users) => {
   );
 };
 
-// Check username and email availability
+// Normalize username or email
+const normalize = (value) => {
+  return (value || "").trim().toLowerCase();
+};
 
+// Check username and email availability
 export const isLoginAvailable = (
   username,
   email,
   employeeId
 ) => {
   const identifiers = [
-    username.trim().toLowerCase(),
-    email.trim().toLowerCase(),
-  ];
+    normalize(username),
+    normalize(email),
+  ].filter(Boolean);
 
   return !getUsers().some((user) => {
-    if (employeeId && user.employeeId === employeeId) {
+    // Ignore current employee while editing
+    if (
+      employeeId &&
+      user.employeeId === employeeId
+    ) {
       return false;
     }
 
     return [user.username, user.email].some(
       (value) =>
         value &&
-        identifiers.includes(value.toLowerCase())
+        identifiers.includes(normalize(value))
     );
   });
 };
 
-// Create or update employee account
-
+// Create or update employee login account
 export const saveEmployeeAccount = (employee) => {
   const users = getUsers();
 
@@ -52,21 +69,39 @@ export const saveEmployeeAccount = (employee) => {
     (user) => user.employeeId === employee.id
   );
 
+  // Check duplicate username or email
+  if (
+    !isLoginAvailable(
+      employee.username,
+      employee.email,
+      employee.id
+    )
+  ) {
+    throw new Error(
+      "Username or email already exists"
+    );
+  }
+
   const account = {
     employeeId: employee.id,
     name: employee.name,
     username: employee.username,
     email: employee.email,
+
     password:
-      employee.password || existingUser?.password,
+      employee.password ||
+      existingUser?.password,
+
     role: "employee",
     status: employee.status,
   };
 
+  // Validate password
   if (!account.password) {
     throw new Error("Password is required");
   }
 
+  // Update existing account or create new account
   const updatedUsers = existingUser
     ? users.map((user) =>
         user.employeeId === employee.id
@@ -76,11 +111,14 @@ export const saveEmployeeAccount = (employee) => {
     : [...users, account];
 
   saveUsers(updatedUsers);
+
+  return account;
 };
 
 // Delete employee login account
-
-export const deleteEmployeeAccount = (employeeId) => {
+export const deleteEmployeeAccount = (
+  employeeId
+) => {
   const updatedUsers = getUsers().filter(
     (user) => user.employeeId !== employeeId
   );
@@ -88,16 +126,22 @@ export const deleteEmployeeAccount = (employeeId) => {
   saveUsers(updatedUsers);
 };
 
-// Validate login credentials
+// Authenticate user using username or email
+export const authenticateUser = (
+  identifier,
+  password
+) => {
+  const loginValue = normalize(identifier);
 
-export const authenticateUser = (identifier, password) => {
-  const loginValue = identifier.trim().toLowerCase();
+  if (!loginValue || !password) {
+    return undefined;
+  }
 
   return getUsers().find(
     (user) =>
       (
-        user.email?.toLowerCase() === loginValue ||
-        user.username?.toLowerCase() === loginValue
+        normalize(user.email) === loginValue ||
+        normalize(user.username) === loginValue
       ) &&
       user.password === password
   );
