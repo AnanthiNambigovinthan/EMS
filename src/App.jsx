@@ -1,19 +1,23 @@
-import AdminAttendance from "./pages/admin/Attendance/Attendance.jsx";import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Projects from "./pages/admin/Dashboard/Projects/Projects.jsx";
-import Tasks from "./pages/admin/Tasks/Tasks.jsx";
-<<<<<<< HEAD
-import AdminLeaves from "./pages/admin/Leaves/Leaves.jsx";
-=======
-import Announcements from "./pages/admin/Announcements/Announcements.jsx";
-// Authentication
->>>>>>> 98a80ad (Added Announcement Management module)
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+// Authentication
 import Login from "./pages/auth/Login.jsx";
-import Departments from "./pages/admin/Departments/Departments.jsx";
-// Admin Components
+
+// Admin Layout
 import AdminLayout from "./components/layouts/AdminLayout.jsx";
+
+// Admin Components
 import Dashboard from "./pages/admin/Dashboard/Dashboard.jsx";
 import Employees from "./pages/admin/Employees/Employees.jsx";
+import Departments from "./pages/admin/Departments/Departments.jsx";
+import Projects from "./pages/admin/Dashboard/Projects/Projects.jsx";
+import Tasks from "./pages/admin/Tasks/Tasks.jsx";
+import AdminAttendance from "./pages/admin/Attendance/Attendance.jsx";
+import AdminLeaves from "./pages/admin/Leaves/Leaves.jsx";
+import AdminPerformance from "./pages/admin/Performance/Performance.jsx";
+import AdminReports from "./pages/admin/Reports/Reports.jsx";
+import Announcements from "./pages/admin/Announcements/Announcements.jsx";
+
 // Employee Components
 import EmployeeLayout from "./components/employee/EmployeeLayout.jsx";
 import EmployeeDashboard from "./pages/employee/Dashboard/Dashboard.jsx";
@@ -21,6 +25,7 @@ import EmployeeProfile from "./pages/employee/Profile/Profile.jsx";
 import Attendance from "./pages/employee/attendance/attendance.jsx";
 import MyTasks from "./pages/employee/Tasks/Mytask.jsx";
 import MyLeaves from "./pages/employee/Myleave/Myleave.jsx";
+
 function App() {
   return (
     <BrowserRouter>
@@ -32,24 +37,26 @@ function App() {
 
         <Route path="/" element={<Login />} />
 
-
         {/* ============================= */}
-        {/* ADMIN PANEL - EXISTING ROUTES */}
+        {/* ADMIN PANEL */}
         {/* ============================= */}
 
         <Route path="/admin" element={<AdminLayout />}>
 
-          <Route index element={<Dashboard />} />
+          <Route
+            index
+            element={<Dashboard />}
+          />
 
           <Route
-  path="employees"
-  element={<Employees />}
-/>
+            path="employees"
+            element={<Employees />}
+          />
 
-        <Route
-  path="departments"
-  element={<Departments />}
-/>
+          <Route
+            path="departments"
+            element={<Departments />}
+          />
 
           <Route
             path="projects"
@@ -62,20 +69,23 @@ function App() {
           />
 
           <Route
-  path="attendance"
-  element={<AdminAttendance />}
-/>
+            path="attendance"
+            element={<AdminAttendance />}
+          />
 
-          <Route path="leaves" element={<AdminLeaves />} />
+          <Route
+            path="leaves"
+            element={<AdminLeaves />}
+          />
 
           <Route
             path="performance"
-            element={<h2>Performance Management</h2>}
+            element={<AdminPerformance />}
           />
 
           <Route
             path="reports"
-            element={<h2>Reports & Analytics</h2>}
+            element={<AdminReports />}
           />
 
           <Route
@@ -95,50 +105,46 @@ function App() {
 
         </Route>
 
-
         {/* ============================= */}
-        {/* EMPLOYEE PANEL - NEW ROUTES */}
+        {/* EMPLOYEE PANEL */}
         {/* ============================= */}
 
-        <Route path="/employee" element={<EmployeeLayout />}>
+        <Route
+          path="/employee"
+          element={<EmployeeLayout />}
+        >
 
-          {/* Employee Dashboard */}
           <Route
             index
             element={<EmployeeDashboard />}
           />
 
-          {/* Employee Profile */}
           <Route
             path="profile"
             element={<EmployeeProfile />}
           />
 
-          {/* Employee Attendance */}
-<Route
-  path="attendance"
-  element={<Attendance />}
-/>
-          {/* Employee Tasks */}
+          <Route
+            path="attendance"
+            element={<Attendance />}
+          />
+
           <Route
             path="tasks"
             element={<MyTasks />}
           />
 
-          {/* Employee Leave Management */}
           <Route
             path="leaves"
-            element={<MyLeaves />} />
-          
+            element={<MyLeaves />}
+          />
 
-          {/* Employee Notifications */}
           <Route
             path="notifications"
             element={<h2>Notifications</h2>}
           />
 
         </Route>
-
 
         {/* ============================= */}
         {/* PAGE NOT FOUND */}

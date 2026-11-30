@@ -1,0 +1,75 @@
+.ws-report-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 25px;
+}
+
+.ws-report-chart-card {
+  min-width: 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.ws-report-chart-card.full-width {
+  grid-column: 1 / -1;
+}
+
+.ws-report-chart-card h3 {
+  margin: 0 0 7px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #102c36;
+}
+
+.ws-report-chart-card p {
+  margin: 0 0 25px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.ws-report-chart-empty {
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.ws-report-chart-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.ws-report-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #475569;
+}
+
+.ws-report-legend-item span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+@media (max-width: 1000px) {
+  .ws-report-charts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .ws-report-chart-card {
+    padding: 15px;
+  }
+}

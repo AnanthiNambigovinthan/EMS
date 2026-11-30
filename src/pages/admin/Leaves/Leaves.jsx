@@ -15,6 +15,7 @@ import {
 import { getLeaves } from "../../../data/leaveStorage";
 import { getEmployees } from "../../../data/attendanceStorage";
 import LeaveDetails from "./LeaveDetails";
+import LeaveAction from "./LeaveAction";
 import "./Leaves.css";
 
 function Leaves() {
@@ -27,6 +28,10 @@ function Leaves() {
     useState("");
 const [selectedLeave, setSelectedLeave] =
   useState(null);
+  const [leaveAction, setLeaveAction] = useState(null);
+
+const [successMessage, setSuccessMessage] =
+  useState("");
 
 
   // Load leave requests and employees
@@ -171,9 +176,47 @@ const [selectedLeave, setSelectedLeave] =
       year: "numeric",
     });
   };
+  // Open approve or reject modal
+const handleLeaveAction = (leave, action) => {
+  if (leave.status !== "Pending") {
+    return;
+  }
+
+  setLeaveAction({
+    leave,
+    action,
+  });
+};
+
+// Update leave list after successful action
+const handleActionSuccess = (
+  updatedLeaves,
+  action
+) => {
+  setLeaves(updatedLeaves);
+
+  setSuccessMessage(
+    action === "Approved"
+      ? "Leave request approved successfully!"
+      : "Leave request rejected successfully!"
+  );
+
+  setLeaveAction(null);
+};
+
+  useEffect(() => {
+    if (!successMessage) return;
+    const timer = setTimeout(() => setSuccessMessage(""), 3000);
+    return () => clearTimeout(timer);
+  }, [successMessage]);
 
   return (
     <div className="ws-leaves">
+      {successMessage && (
+        <div className="ws-leaves-success-toast" role="status">
+          {successMessage}
+        </div>
+      )}
 
       {/* Page Heading */}
 
@@ -373,9 +416,10 @@ const [selectedLeave, setSelectedLeave] =
                             <button
                               type="button"
                               className="ws-leaves-action approve"
-                              title="Approve — coming next"
+                              title="Approve leave"
                               aria-label="Approve leave"
-                              disabled
+                              disabled={leave.status !== "Pending"}
+                              onClick={() => handleLeaveAction(leave, "Approved")}
                             >
                               <CheckCircle size={18} />
                             </button>
@@ -383,9 +427,10 @@ const [selectedLeave, setSelectedLeave] =
                             <button
                               type="button"
                               className="ws-leaves-action reject"
-                              title="Reject — coming next"
+                              title="Reject leave"
                               aria-label="Reject leave"
-                              disabled
+                              disabled={leave.status !== "Pending"}
+                              onClick={() => handleLeaveAction(leave, "Rejected")}
                             >
                               <XCircle size={18} />
                             </button>
@@ -443,6 +488,16 @@ const [selectedLeave, setSelectedLeave] =
         />
       )}
 
+      {/* Leave Action Modal */}
+      {leaveAction && (
+        <LeaveAction
+          key={`${leaveAction.leave.id}-${leaveAction.action}`}
+          leave={leaveAction.leave}
+          action={leaveAction.action}
+          onClose={() => setLeaveAction(null)}
+          onSuccess={handleActionSuccess}
+        />
+      )}
     </div>
   );
 }
