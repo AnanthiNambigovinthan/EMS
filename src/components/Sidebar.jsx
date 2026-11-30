@@ -28,7 +28,7 @@ const menuItems = [
   { name: "Performance", path: "/admin/performance", icon: TrendingUp },
   { name: "Reports & Analytics", path: "/admin/reports", icon: BarChart3 },
   { name: "Announcements", path: "/admin/announcements", icon: Megaphone },
-  { name: "Holiday Calendar", path: "/admin/holidays", icon: CalendarRange },
+
   { name: "Settings", path: "/admin/settings", icon: Settings },
 ];
 
