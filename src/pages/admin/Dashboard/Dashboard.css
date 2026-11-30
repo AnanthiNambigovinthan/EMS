@@ -427,3 +427,108 @@
     transform: none;
   }
 }
+/* Live Dashboard Indicator */
+
+.ws-dashboard-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  margin-top: 12px;
+  background: #dcfce7;
+  color: #15803d;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ws-dashboard-live-dot {
+  width: 8px;
+  height: 8px;
+  background: #16a34a;
+  border-radius: 50%;
+  animation: ws-dashboard-pulse 1.5s infinite;
+}
+
+@keyframes ws-dashboard-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 7px rgba(22, 163, 74, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+  }
+}
+
+/* Clickable Statistics Cards */
+
+.ws-stat-card {
+  cursor: pointer;
+}
+
+.ws-stat-card:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 4px;
+}
+
+.ws-stat-card:hover .ws-stat-arrow {
+  color: #0d9488;
+  transform: translate(2px, -2px);
+}
+
+.ws-stat-arrow {
+  transition: all 0.2s ease;
+}
+
+/* Attendance Information */
+
+.ws-dashboard-attendance-note {
+  padding: 14px 18px;
+  margin-top: 20px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 10px;
+  color: #0f766e;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-dashboard-live-dot {
+    animation: none;
+  }
+}
+/* Empty Chart State */
+
+.ws-chart-empty {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px;
+}
+
+.ws-chart-empty svg {
+  color: #94a3b8;
+  margin-bottom: 15px;
+}
+
+.ws-chart-empty h4 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.ws-chart-empty p {
+  max-width: 260px;
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.6;
+}
