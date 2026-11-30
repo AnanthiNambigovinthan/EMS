@@ -10,6 +10,10 @@ import Login from "./pages/auth/Login.jsx";
 import AdminLayout from "./components/layouts/AdminLayout.jsx";
 import Dashboard from "./pages/admin/Dashboard/Dashboard.jsx";
 import Employees from "./pages/admin/Employees/Employees.jsx";
+
+// Notification Components
+import Notifications from "./pages/employee/notifications/notifications.jsx";
+
 // Employee Components
 import EmployeeLayout from "./components/employee/EmployeeLayout.jsx";
 import EmployeeDashboard from "./pages/employee/Dashboard/Dashboard.jsx";
@@ -129,7 +133,7 @@ function App() {
           {/* Employee Notifications */}
           <Route
             path="notifications"
-            element={<h2>Notifications</h2>}
+            element={<Notifications />}
           />
 
         </Route>
