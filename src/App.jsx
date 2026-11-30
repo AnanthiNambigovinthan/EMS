@@ -1,6 +1,6 @@
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-
+import Projects from "./pages/admin/Dashboard/Projects/Projects.jsx";
 // Authentication
 import Login from "./pages/auth/Login.jsx";
 
@@ -45,7 +45,7 @@ function App() {
 
           <Route
             path="projects"
-            element={<h2>Project Management</h2>}
+            element={<Projects />}
           />
 
           <Route
