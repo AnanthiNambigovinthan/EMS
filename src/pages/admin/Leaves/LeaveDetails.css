@@ -1,0 +1,236 @@
+/* Modal Container */
+
+.ws-leave-details-dialog {
+  width: min(680px, calc(100% - 32px));
+  max-height: 90vh;
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #102c36;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.ws-leave-details-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+/* Header */
+
+.ws-leave-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px 25px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ws-leave-details-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.ws-leave-details-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ccfbf1;
+  color: #0d9488;
+  border-radius: 12px;
+}
+
+.ws-leave-details-heading h2 {
+  margin: 0 0 5px;
+  font-size: 21px;
+  font-weight: 700;
+  color: #102c36;
+}
+
+.ws-leave-details-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.ws-leave-details-close {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+  color: #64748b;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ws-leave-details-close:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Body */
+
+.ws-leave-details-body {
+  padding: 25px;
+}
+
+/* Employee Information */
+
+.ws-leave-details-employee {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 18px;
+  margin-bottom: 25px;
+  background: #f0fdfa;
+  border: 1px solid #ccfbf1;
+  border-radius: 12px;
+}
+
+.ws-leave-details-avatar {
+  width: 55px;
+  height: 55px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ccfbf1;
+  color: #0f766e;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ws-leave-details-employee-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-leave-details-employee-info h3 {
+  margin: 0 0 5px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #102c36;
+  overflow-wrap: anywhere;
+}
+
+.ws-leave-details-employee-info p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* Details Grid */
+
+.ws-leave-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 25px;
+}
+
+.ws-leave-details-field span {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.ws-leave-details-field p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #102c36;
+  overflow-wrap: anywhere;
+}
+
+/* Reason and Remarks */
+
+.ws-leave-details-section {
+  margin-bottom: 20px;
+}
+
+.ws-leave-details-section:last-child {
+  margin-bottom: 0;
+}
+
+.ws-leave-details-section h4 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #102c36;
+}
+
+.ws-leave-details-message {
+  padding: 15px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Footer */
+
+.ws-leave-details-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 18px 25px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ws-leave-details-btn {
+  padding: 10px 25px;
+  background: #0d9488;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.ws-leave-details-btn:hover {
+  background: #0f766e;
+}
+
+/* Responsive Design */
+
+@media (max-width: 550px) {
+  .ws-leave-details-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .ws-leave-details-header,
+  .ws-leave-details-body,
+  .ws-leave-details-footer {
+    padding: 16px;
+  }
+
+  .ws-leave-details-heading h2 {
+    font-size: 17px;
+  }
+
+  .ws-leave-details-icon {
+    width: 38px;
+    height: 38px;
+  }
+}
