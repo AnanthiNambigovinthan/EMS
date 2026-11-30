@@ -13,7 +13,16 @@ import {
   Check,
 } from "lucide-react";
 
+import initialDepartments from "../Departments/DepartmentData";
 import "./EmployeeForm.css";
+
+function loadDepartments() {
+  const saved = localStorage.getItem("ws_departments");
+  if (saved === null) return initialDepartments;
+  const parsed = JSON.parse(saved);
+  if (!Array.isArray(parsed)) throw new Error("Invalid department records");
+  return parsed;
+}
 
 function EmployeeForm({
   onClose,
@@ -24,6 +33,29 @@ function EmployeeForm({
 }) {
 
   const dialogRef = useRef(null);
+
+  const [departments, setDepartments] = useState(() => {
+    try {
+      return loadDepartments();
+    } catch (error) {
+      console.error("Unable to load departments:", error);
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    const refreshDepartments = (event) => {
+      if (event.key !== "ws_departments" && event.key !== null) return;
+      try {
+        setDepartments(loadDepartments());
+      } catch (error) {
+        console.error(error);
+        setDepartments([]);
+      }
+    };
+    window.addEventListener("storage", refreshDepartments);
+    return () => window.removeEventListener("storage", refreshDepartments);
+  }, []);
 
   const isEditing = Boolean(editingEmployee);
 
@@ -122,6 +154,17 @@ const hasAccount = getUsers().some(
 
     if (!formData.department) {
       newErrors.department = "Select a department";
+    } else {
+      try {
+        const latestDepartments = loadDepartments();
+        setDepartments(latestDepartments);
+        if (!latestDepartments.some((department) => department.name === formData.department)) {
+          newErrors.department = "Select an existing department";
+        }
+      } catch (error) {
+        console.error(error);
+        newErrors.department = "Unable to load departments";
+      }
     }
 
     if (!formData.designation.trim()) {
@@ -231,165 +274,6 @@ const handleSubmit = (e) => {
                 : "Add New Employee"}
             </h2>
             
-{/* LOGIN CREDENTIALS */}
-
-<h3 className="ws-form-section-title">
-  Login Credentials
-</h3>
-
-{hasAccount && (
-  <p className="ws-password-note">
-    Leave password fields empty to keep the
-    existing password.
-  </p>
-)}
-
-<div className="ws-form-grid">
-
-  {/* Username */}
-
-  <div className="ws-form-group">
-
-    <label htmlFor="employee-username">
-      Username <span>*</span>
-    </label>
-
-    <input
-      id="employee-username"
-      type="text"
-      name="username"
-      placeholder="Enter username"
-      value={formData.username}
-      onChange={handleChange}
-      className={
-        errors.username ? "ws-input-error" : ""
-      }
-      autoComplete="off"
-      required
-    />
-
-    {errors.username && (
-      <small>{errors.username}</small>
-    )}
-
-  </div>
-
-  {/* Password */}
-
-  <div className="ws-form-group">
-
-    <label htmlFor="employee-password">
-      Password {!hasAccount && <span>*</span>}
-    </label>
-
-    <div className="ws-password-wrapper">
-
-      <input
-        id="employee-password"
-        type={showPassword ? "text" : "password"}
-        name="password"
-        placeholder="Enter password"
-        value={formData.password}
-        onChange={handleChange}
-        className={
-          errors.password ? "ws-input-error" : ""
-        }
-        autoComplete="new-password"
-        required={!hasAccount}
-      />
-
-      <button
-        type="button"
-        className="ws-password-toggle"
-        aria-label={
-          showPassword ? "Hide password" : "Show password"
-        }
-        onClick={() =>
-          setShowPassword(!showPassword)
-        }
-      >
-        {showPassword
-          ? <EyeOff size={18} />
-          : <Eye size={18} />}
-      </button>
-
-    </div>
-
-    {errors.password && (
-      <small>{errors.password}</small>
-    )}
-
-  </div>
-
-  {/* Confirm Password */}
-
-  <div className="ws-form-group">
-
-    <label htmlFor="employee-confirm-password">
-      Confirm Password {!hasAccount && <span>*</span>}
-    </label>
-
-    <div className="ws-password-wrapper">
-
-      <input
-        id="employee-confirm-password"
-        type={
-          showConfirmPassword ? "text" : "password"
-        }
-        name="confirmPassword"
-        placeholder="Confirm password"
-        value={formData.confirmPassword}
-        onChange={handleChange}
-        className={
-          errors.confirmPassword
-            ? "ws-input-error"
-            : ""
-        }
-        autoComplete="new-password"
-        required={!hasAccount}
-      />
-
-      <button
-        type="button"
-        className="ws-password-toggle"
-        aria-label={
-          showConfirmPassword
-            ? "Hide confirm password"
-            : "Show confirm password"
-        }
-        onClick={() =>
-          setShowConfirmPassword(!showConfirmPassword)
-        }
-      >
-        {showConfirmPassword
-          ? <EyeOff size={18} />
-          : <Eye size={18} />}
-      </button>
-
-    </div>
-
-    {errors.confirmPassword && (
-      <small>{errors.confirmPassword}</small>
-    )}
-
-  </div>
-
-  {/* Role */}
-
-  <div className="ws-form-group">
-
-    <label>Role</label>
-
-    <input
-      type="text"
-      value="Employee"
-      readOnly
-    />
-
-  </div>
-
-</div>
-
             <p>
               {isEditing
                 ? "Update employee information"
@@ -538,12 +422,16 @@ const handleSubmit = (e) => {
                 required
               >
                 <option value="">Select Department</option>
-                <option value="IT">IT</option>
-                <option value="HR">HR</option>
-                <option value="Finance">Finance</option>
-                <option value="Sales">Sales</option>
-                <option value="Operations">Operations</option>
+                {departments.map((department) => (
+                  <option key={department.id} value={department.name}>
+                    {department.name}
+                  </option>
+                ))}
               </select>
+
+              {departments.length === 0 && (
+                <small>No departments available. Add a department first.</small>
+              )}
 
               {errors.department && (
                 <small>{errors.department}</small>
@@ -640,6 +528,166 @@ const handleSubmit = (e) => {
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
               </select>
+            </div>
+
+          </div>
+
+
+          {/* LOGIN CREDENTIALS */}
+
+          <h3 className="ws-form-section-title">
+            Login Credentials
+          </h3>
+
+          {hasAccount && (
+            <p className="ws-password-note">
+              Leave password fields empty to keep the
+              existing password.
+            </p>
+          )}
+
+          <div className="ws-form-grid">
+
+            {/* Username */}
+
+            <div className="ws-form-group">
+
+              <label htmlFor="employee-username">
+                Username <span>*</span>
+              </label>
+
+              <input
+                id="employee-username"
+                type="text"
+                name="username"
+                placeholder="Enter username"
+                value={formData.username}
+                onChange={handleChange}
+                className={
+                  errors.username ? "ws-input-error" : ""
+                }
+                autoComplete="off"
+                required
+              />
+
+              {errors.username && (
+                <small>{errors.username}</small>
+              )}
+
+            </div>
+
+            {/* Password */}
+
+            <div className="ws-form-group">
+
+              <label htmlFor="employee-password">
+                Password {!hasAccount && <span>*</span>}
+              </label>
+
+              <div className="ws-password-wrapper">
+
+                <input
+                  id="employee-password"
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  placeholder="Enter password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className={
+                    errors.password ? "ws-input-error" : ""
+                  }
+                  autoComplete="new-password"
+                  required={!hasAccount}
+                />
+
+                <button
+                  type="button"
+                  className="ws-password-toggle"
+                  aria-label={
+                    showPassword ? "Hide password" : "Show password"
+                  }
+                  onClick={() =>
+                    setShowPassword(!showPassword)
+                  }
+                >
+                  {showPassword
+                    ? <EyeOff size={18} />
+                    : <Eye size={18} />}
+                </button>
+
+              </div>
+
+              {errors.password && (
+                <small>{errors.password}</small>
+              )}
+
+            </div>
+
+            {/* Confirm Password */}
+
+            <div className="ws-form-group">
+
+              <label htmlFor="employee-confirm-password">
+                Confirm Password {!hasAccount && <span>*</span>}
+              </label>
+
+              <div className="ws-password-wrapper">
+
+                <input
+                  id="employee-confirm-password"
+                  type={
+                    showConfirmPassword ? "text" : "password"
+                  }
+                  name="confirmPassword"
+                  placeholder="Confirm password"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  className={
+                    errors.confirmPassword
+                      ? "ws-input-error"
+                      : ""
+                  }
+                  autoComplete="new-password"
+                  required={!hasAccount}
+                />
+
+                <button
+                  type="button"
+                  className="ws-password-toggle"
+                  aria-label={
+                    showConfirmPassword
+                      ? "Hide confirm password"
+                      : "Show confirm password"
+                  }
+                  onClick={() =>
+                    setShowConfirmPassword(!showConfirmPassword)
+                  }
+                >
+                  {showConfirmPassword
+                    ? <EyeOff size={18} />
+                    : <Eye size={18} />}
+                </button>
+
+              </div>
+
+              {errors.confirmPassword && (
+                <small>{errors.confirmPassword}</small>
+              )}
+
+            </div>
+
+            {/* Role */}
+
+            <div className="ws-form-group">
+
+              <label>Role</label>
+
+              <input
+                type="text"
+                value="Employee"
+                readOnly
+              />
+
             </div>
 
           </div>

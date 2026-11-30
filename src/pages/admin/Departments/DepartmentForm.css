@@ -1,0 +1,292 @@
+
+/* ==============================
+   DEPARTMENT FORM MODAL
+================================= */
+
+.ws-department-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 680px;
+  max-width: calc(100vw - 32px);
+  max-height: 92vh;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #102c36;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+  animation: wsDepartmentModalIn 0.25s ease;
+}
+
+.ws-department-modal::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+@keyframes wsDepartmentModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* HEADER */
+
+.ws-department-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ws-department-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.ws-department-modal-icon {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #ccfbf1;
+  color: #0d9488;
+}
+
+.ws-department-modal-title h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  color: #102c36;
+}
+
+.ws-department-modal-title p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.ws-department-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.ws-department-modal-close:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* FORM BODY */
+
+.ws-department-modal-body {
+  padding: 24px;
+}
+
+.ws-department-section-title {
+  margin: 0 0 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #0d9488;
+}
+
+/* FORM GRID */
+
+.ws-department-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ws-department-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ws-department-full-width {
+  grid-column: 1 / -1;
+}
+
+/* LABELS */
+
+.ws-department-form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.ws-department-form-group label span {
+  color: #dc2626;
+}
+
+/* INPUTS */
+
+.ws-department-form-group input,
+.ws-department-form-group select,
+.ws-department-form-group textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: #102c36;
+  font-family: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+  transition: 0.2s ease;
+}
+
+.ws-department-form-group input,
+.ws-department-form-group select {
+  height: 44px;
+}
+
+.ws-department-form-group textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.ws-department-form-group input:focus,
+.ws-department-form-group select:focus,
+.ws-department-form-group textarea:focus {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+}
+
+.ws-department-form-group input[readonly] {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.ws-department-form-group input::placeholder,
+.ws-department-form-group textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* VALIDATION */
+
+.ws-department-form-group .ws-dept-input-error {
+  border-color: #dc2626;
+}
+
+.ws-department-form-group small {
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.ws-department-field-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+/* FOOTER */
+
+.ws-department-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.ws-department-cancel,
+.ws-department-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.ws-department-cancel {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.ws-department-cancel:hover {
+  background: #f1f5f9;
+}
+
+.ws-department-save {
+  background: #0d9488;
+  color: #ffffff;
+  border: 1px solid #0d9488;
+}
+
+.ws-department-save:hover {
+  background: #0f766e;
+  border-color: #0f766e;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+  .ws-department-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-department-modal-header,
+  .ws-department-modal-body {
+    padding: 18px;
+  }
+
+  .ws-department-modal-title h2 {
+    font-size: 18px;
+  }
+
+  .ws-department-modal-footer {
+    padding: 16px;
+  }
+
+  .ws-department-cancel,
+  .ws-department-save {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-department-modal,
+  .ws-department-modal * {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,7 +1,6 @@
 
-import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import employees from "../Employees/EmployeeData";
+import { useEffect, useState } from "react";
 import {
   addTask,
   updateTask,
@@ -10,6 +9,11 @@ import {
 import "./Tasks.css";
 
 function Tasks() {
+    const [employees, setEmployees] = useState(() => {
+  const savedEmployees = localStorage.getItem("ws_employees");
+
+  return savedEmployees ? JSON.parse(savedEmployees) : [];
+});
   const dispatch = useDispatch();
 
   const tasks = useSelector((state) => state.tasks.tasks);
@@ -17,7 +21,23 @@ function Tasks() {
   // Show only active employees
   const activeEmployees = employees.filter(
     (employee) => employee.status === "Active"
+    
   );
+  useEffect(() => {
+  const loadEmployees = () => {
+    const savedEmployees = localStorage.getItem("ws_employees");
+
+    if (savedEmployees) {
+      setEmployees(JSON.parse(savedEmployees));
+    }
+  };
+
+  window.addEventListener("storage", loadEmployees);
+
+  return () => {
+    window.removeEventListener("storage", loadEmployees);
+  };
+}, []);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -173,7 +193,11 @@ function Tasks() {
               {tasks.map((task) => (
                 <tr key={task.id}>
                   <td>{task.title}</td>
-                  <td>{task.employeeName}</td>
+                  <td>
+  {employees.find(
+    (employee) => employee.id === task.employeeId
+  )?.name || task.employeeName}
+</td>
                   <td>{task.deadline}</td>
                   <td>{task.priority}</td>
                   <td>

@@ -1,0 +1,446 @@
+
+/* ==============================
+   DEPARTMENT MANAGEMENT
+================================= */
+
+.ws-departments {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 28px;
+  background: #eff4f8;
+  box-sizing: border-box;
+}
+
+/* PAGE HEADING */
+
+.ws-departments-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.ws-departments-heading h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #102c36;
+}
+
+.ws-departments-heading p {
+  margin: 7px 0 0;
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* ADD DEPARTMENT BUTTON */
+
+.ws-add-department {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #0d9488;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.ws-add-department:not(:disabled):hover {
+  background: #0f766e;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(13, 148, 136, 0.2);
+}
+
+/* SUMMARY CARDS */
+
+.ws-department-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.ws-department-stat.teal {
+  --card-color: #0d9488;
+  --card-light: #ccfbf1;
+}
+
+.ws-department-stat.blue {
+  --card-color: #2563eb;
+  --card-light: #dbeafe;
+}
+
+.ws-department-stat.green {
+  --card-color: #16a34a;
+  --card-light: #dcfce7;
+}
+
+.ws-department-stat.orange {
+  --card-color: #ea580c;
+  --card-light: #ffedd5;
+}
+
+.ws-department-stat {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid var(--card-color);
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  transition: 0.25s ease;
+}
+
+.ws-department-stat:hover {
+  transform: translateY(-4px);
+  border-color: var(--card-color);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.09);
+}
+
+.ws-department-stat-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--card-light);
+  color: var(--card-color);
+  transition: 0.25s ease;
+}
+
+.ws-department-stat:hover .ws-department-stat-icon {
+  transform: scale(1.08);
+}
+
+.ws-department-stat p {
+  margin: 0 0 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.ws-department-stat h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #102c36;
+}
+
+/* TABLE CONTAINER */
+
+.ws-department-table-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.ws-department-table-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 23px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ws-department-table-heading h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #102c36;
+}
+
+.ws-department-table-heading p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* SEARCH BOX */
+
+.ws-department-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 270px;
+  padding: 11px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #64748b;
+  box-sizing: border-box;
+  transition: 0.2s ease;
+}
+
+.ws-department-search:focus-within {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+}
+
+.ws-department-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: #102c36;
+}
+
+.ws-department-search input::placeholder {
+  color: #94a3b8;
+}
+
+/* DEPARTMENT TABLE */
+
+.ws-department-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ws-department-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.ws-department-table thead {
+  background: #f8fafc;
+}
+
+.ws-department-table th {
+  padding: 16px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ws-department-table td {
+  padding: 18px 20px;
+  font-size: 13px;
+  color: #334155;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.ws-department-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.ws-department-table tbody tr:hover {
+  background: #f0fdfa;
+}
+
+/* DEPARTMENT INFORMATION */
+
+.ws-department-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ws-department-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #ccfbf1;
+  color: #0d9488;
+}
+
+.ws-department-name h4 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #102c36;
+}
+
+.ws-department-name span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+/* DEPARTMENT HEAD */
+
+.ws-department-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ws-department-head.assigned {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ws-department-head.unassigned {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+/* EMPLOYEE COUNT */
+
+.ws-department-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+/* ACTION BUTTONS */
+
+.ws-department-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-department-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.ws-dept-view-btn {
+  background: #ccfbf1;
+  color: #0d9488;
+}
+
+.ws-dept-view-btn:not(:disabled):hover {
+  background: #0d9488;
+  color: #ffffff;
+}
+
+.ws-dept-edit-btn {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.ws-dept-edit-btn:not(:disabled):hover {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.ws-dept-delete-btn {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.ws-dept-delete-btn:not(:disabled):hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.ws-department-actions button:disabled,
+.ws-add-department:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* EMPTY STATE */
+
+.ws-department-empty {
+  padding: 35px 20px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.ws-department-empty h3 {
+  margin: 12px 0 6px;
+  font-size: 16px;
+  color: #334155;
+}
+
+.ws-department-empty p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* TABLE FOOTER */
+
+.ws-department-table-footer {
+  padding: 18px 23px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1200px) {
+  .ws-department-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .ws-departments {
+    padding: 16px;
+  }
+
+  .ws-department-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-departments-heading h1 {
+    font-size: 23px;
+  }
+
+  .ws-add-department {
+    width: 100%;
+  }
+
+  .ws-department-search {
+    width: 100%;
+  }
+
+  .ws-department-table-heading {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-departments *,
+  .ws-departments *::before,
+  .ws-departments *::after {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,0 +1,238 @@
+
+/* ==============================
+   DELETE DEPARTMENT MODAL
+================================= */
+
+.ws-delete-department-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 450px;
+  max-width: calc(100vw - 32px);
+  max-height: 90vh;
+  padding: 32px;
+  border: none;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #102c36;
+  text-align: center;
+  box-sizing: border-box;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+  animation: wsDeleteDepartmentIn 0.25s ease;
+}
+
+/* BACKDROP */
+
+.ws-delete-department-modal::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+/* ANIMATION */
+
+@keyframes wsDeleteDepartmentIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* CLOSE BUTTON */
+
+.ws-delete-department-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.ws-delete-department-close:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* ICON */
+
+.ws-delete-department-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+}
+
+.ws-delete-department-icon.danger {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.ws-delete-department-icon.warning {
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+/* TITLE */
+
+.ws-delete-department-modal h2 {
+  margin: 0 0 12px;
+  font-size: 23px;
+  font-weight: 700;
+  color: #102c36;
+}
+
+/* DESCRIPTION */
+
+.ws-delete-department-description {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+/* DEPARTMENT INFORMATION */
+
+.ws-delete-department-info {
+  padding: 18px;
+  margin-bottom: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.ws-delete-department-info h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #102c36;
+}
+
+.ws-delete-department-info span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* WARNING MESSAGE */
+
+.ws-delete-department-warning {
+  margin: 0 0 24px;
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.ws-delete-department-warning.danger {
+  color: #dc2626;
+}
+
+.ws-delete-department-warning.warning {
+  color: #c2410c;
+}
+
+/* ACTION BUTTONS */
+
+.ws-delete-department-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ws-delete-department-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+/* CANCEL BUTTON */
+
+.ws-delete-department-cancel {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  flex: 1;
+}
+
+.ws-delete-department-cancel:hover {
+  background: #f1f5f9;
+}
+
+/* DELETE BUTTON */
+
+.ws-delete-department-confirm {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1px solid #dc2626;
+  flex: 1.5;
+}
+
+.ws-delete-department-confirm:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+}
+
+/* BLOCKED CLOSE BUTTON */
+
+.ws-delete-department-blocked {
+  width: 100%;
+  background: #0d9488;
+  color: #ffffff;
+  border: 1px solid #0d9488;
+}
+
+.ws-delete-department-blocked:hover {
+  background: #0f766e;
+  border-color: #0f766e;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 450px) {
+  .ws-delete-department-modal {
+    padding: 24px;
+  }
+
+  .ws-delete-department-modal h2 {
+    font-size: 20px;
+  }
+
+  .ws-delete-department-actions {
+    flex-direction: column;
+  }
+
+  .ws-delete-department-actions button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-delete-department-modal,
+  .ws-delete-department-modal * {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,326 @@
+
+/* DEPARTMENT DETAILS MODAL */
+
+.ws-dept-details-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 700px;
+  max-width: calc(100vw - 32px);
+  max-height: 92vh;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #102c36;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+  animation: wsDeptDetailsIn 0.25s ease;
+}
+
+.ws-dept-details-modal::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+@keyframes wsDeptDetailsIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* HEADER */
+
+.ws-dept-details-header {
+  padding: 24px;
+  background: linear-gradient(
+    135deg,
+    #102c36,
+    #0d9488
+  );
+  color: #ffffff;
+}
+
+.ws-dept-details-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.ws-dept-details-top h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ws-dept-details-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.ws-dept-details-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* PROFILE */
+
+.ws-dept-details-profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.ws-dept-details-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.ws-dept-details-profile h2 {
+  margin: 0 0 6px;
+  font-size: 26px;
+}
+
+.ws-dept-details-profile p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #ccfbf1;
+}
+
+.ws-dept-details-profile span {
+  font-size: 12px;
+  color: #ffffff;
+}
+
+/* BODY */
+
+.ws-dept-details-body {
+  padding: 25px;
+}
+
+.ws-dept-details-body h3 {
+  margin: 0 0 20px;
+  font-size: 16px;
+  color: #102c36;
+}
+
+/* INFORMATION GRID */
+
+.ws-dept-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ws-dept-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ws-dept-detail-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #f0fdfa;
+  color: #0d9488;
+}
+
+.ws-dept-detail-item p {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.ws-dept-detail-item h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #102c36;
+  overflow-wrap: anywhere;
+}
+
+/* DESCRIPTION */
+
+.ws-dept-description {
+  margin-top: 25px;
+  padding-top: 22px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ws-dept-description p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+/* EMPLOYEE SECTION */
+
+.ws-dept-employee-section {
+  margin-top: 25px;
+  padding-top: 22px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ws-dept-employee-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.ws-dept-employee-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  transition: 0.2s ease;
+}
+
+.ws-dept-employee-card:hover {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
+.ws-dept-employee-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ccfbf1;
+  color: #0d9488;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ws-dept-employee-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-dept-employee-info h4 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  color: #102c36;
+}
+
+.ws-dept-employee-info p {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.ws-dept-head-label {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* EMPTY STATE */
+
+.ws-dept-no-employees {
+  padding: 25px;
+  text-align: center;
+  color: #94a3b8;
+  background: #f8fafc;
+  border-radius: 10px;
+}
+
+.ws-dept-no-employees p {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* FOOTER */
+
+.ws-dept-details-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 18px 25px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.ws-dept-details-footer button {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #0d9488;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.ws-dept-details-footer button:hover {
+  background: #0f766e;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+  .ws-dept-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-dept-details-header,
+  .ws-dept-details-body {
+    padding: 18px;
+  }
+
+  .ws-dept-details-profile h2 {
+    font-size: 21px;
+  }
+
+  .ws-dept-details-footer button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-dept-details-modal,
+  .ws-dept-details-modal * {
+    animation: none;
+    transition: none;
+  }
+}

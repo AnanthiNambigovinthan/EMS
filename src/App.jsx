@@ -5,7 +5,7 @@ import Tasks from "./pages/admin/Tasks/Tasks.jsx";
 // Authentication
 
 import Login from "./pages/auth/Login.jsx";
-
+import Departments from "./pages/admin/Departments/Departments.jsx";
 // Admin Components
 import AdminLayout from "./components/layouts/AdminLayout.jsx";
 import Dashboard from "./pages/admin/Dashboard/Dashboard.jsx";
@@ -44,10 +44,10 @@ function App() {
   element={<Employees />}
 />
 
-          <Route
-            path="departments"
-            element={<h2>Department Management</h2>}
-          />
+        <Route
+  path="departments"
+  element={<Departments />}
+/>
 
           <Route
             path="projects"
