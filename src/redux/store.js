@@ -4,6 +4,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import projectReducer from "./features/projects/projectSlice";
 import taskReducer from "./features/Task/taskSlice";
 import attendanceReducer from "./features/attendance/attendanceSlice";
+import announcementReducer from "./features/announcements/announcementSlice";
 
 // Load saved tasks
 const savedTasks = localStorage.getItem("ems_tasks");
@@ -17,6 +18,7 @@ const store = configureStore({
     projects: projectReducer,
     tasks: taskReducer,
     attendance: attendanceReducer,
+    announcements: announcementReducer,
   },
 
   preloadedState: {

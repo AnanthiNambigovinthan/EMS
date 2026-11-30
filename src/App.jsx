@@ -1,7 +1,12 @@
 import AdminAttendance from "./pages/admin/Attendance/Attendance.jsx";import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Projects from "./pages/admin/Dashboard/Projects/Projects.jsx";
 import Tasks from "./pages/admin/Tasks/Tasks.jsx";
+<<<<<<< HEAD
 import AdminLeaves from "./pages/admin/Leaves/Leaves.jsx";
+=======
+import Announcements from "./pages/admin/Announcements/Announcements.jsx";
+// Authentication
+>>>>>>> 98a80ad (Added Announcement Management module)
 
 import Login from "./pages/auth/Login.jsx";
 import Departments from "./pages/admin/Departments/Departments.jsx";
@@ -78,7 +83,7 @@ function App() {
 
           <Route
             path="announcements"
-            element={<h2>Announcements</h2>}
+            element={<Announcements />}
           />
 
           <Route
