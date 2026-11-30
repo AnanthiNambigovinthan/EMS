@@ -1,14 +1,21 @@
 
-/* Dashboard Container */
+/* ========================================
+   DASHBOARD CONTAINER
+======================================== */
 
 .ws-dashboard {
   width: 100%;
+  max-width: none;
   min-width: 0;
+  min-height: 100vh;
+  margin: 0;
   padding: 28px;
   box-sizing: border-box;
 }
 
-/* Welcome Heading */
+/* ========================================
+   WELCOME HEADING
+======================================== */
 
 .ws-dashboard-heading {
   display: flex;
@@ -32,7 +39,9 @@
   margin: 0;
 }
 
-/* Date */
+/* ========================================
+   DATE
+======================================== */
 
 .ws-dashboard-date {
   display: flex;
@@ -46,7 +55,9 @@
   color: #0d9488;
 }
 
-/* Welcome Banner */
+/* ========================================
+   WELCOME BANNER
+======================================== */
 
 .ws-dashboard-banner {
   position: relative;
@@ -55,14 +66,17 @@
   justify-content: space-between;
   overflow: hidden;
   gap: 20px;
+
   background: linear-gradient(
     110deg,
     #102c36,
     #0d9488
   );
+
   padding: 30px;
   border-radius: 14px;
   margin-bottom: 30px;
+
   box-shadow: 0 5px 18px rgba(16, 44, 54, 0.12);
 }
 
@@ -93,7 +107,9 @@
   color: rgba(255, 255, 255, 0.22);
 }
 
-/* Overview Heading */
+/* ========================================
+   OVERVIEW HEADING
+======================================== */
 
 .ws-overview-heading {
   margin-bottom: 18px;
@@ -101,6 +117,7 @@
 
 .ws-overview-heading h2 {
   font-size: 21px;
+  font-weight: 600;
   color: #102c36;
   margin: 0 0 5px;
 }
@@ -111,155 +128,302 @@
   margin: 0;
 }
 
-/* Statistics Grid */
+/* ========================================
+   STATISTICS GRID
+======================================== */
 
 .ws-stats-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 22px;
+  width: 100%;
 }
 
-/* Statistics Card */
+/* ========================================
+   CARD COLOUR VARIABLES
+======================================== */
+
+/* Total Employees */
+
+.ws-stat-card.teal {
+  --card-color: #0d9488;
+  --card-light: #ccfbf1;
+}
+
+/* Present Today */
+
+.ws-stat-card.green {
+  --card-color: #16a34a;
+  --card-light: #dcfce7;
+}
+
+/* Absent Today */
+
+.ws-stat-card.red {
+  --card-color: #dc2626;
+  --card-light: #fee2e2;
+}
+
+/* On Leave */
+
+.ws-stat-card.orange {
+  --card-color: #ea580c;
+  --card-light: #ffedd5;
+}
+
+/* Active Projects */
+
+.ws-stat-card.blue {
+  --card-color: #2563eb;
+  --card-light: #dbeafe;
+}
+
+/* Pending Tasks */
+
+.ws-stat-card.purple {
+  --card-color: #9333ea;
+  --card-light: #f3e8ff;
+}
+
+/* ========================================
+   STATISTICS CARD
+======================================== */
 
 .ws-stat-card {
+  position: relative;
   background: #ffffff;
+
   border: 1px solid #e2e8f0;
-  border-radius: 13px;
-  padding: 22px;
-  box-shadow: 0 3px 12px rgba(16, 44, 54, 0.05);
+  border-top: 4px solid var(--card-color, #0d9488);
+  border-radius: 14px;
+
+  padding: 23px;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  box-shadow: 0 4px 12px rgba(16, 44, 54, 0.05);
+
   transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
 }
+
+/* Card Hover Effect */
 
 .ws-stat-card:hover {
   transform: translateY(-5px);
-  border-color: #0d9488;
-  box-shadow: 0 8px 22px rgba(13, 148, 136, 0.15);
+
+  border-color: var(--card-color, #0d9488);
+
+  box-shadow: 0 10px 25px rgba(16, 44, 54, 0.12);
 }
+
+/* ========================================
+   CARD TOP SECTION
+======================================== */
 
 .ws-stat-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 17px;
+  margin-bottom: 20px;
 }
 
-.ws-stat-icon {
+/* ========================================
+   CARD ICON
+======================================== */
+
+.ws-stat-card .ws-stat-icon {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
+
+  width: 54px;
+  height: 54px;
+  border-radius: 13px;
+
+  background: var(--card-light, #ccfbf1);
+  color: var(--card-color, #0d9488);
+
+  transition: transform 0.3s ease;
 }
+
+/* Icon Hover Animation */
+
+.ws-stat-card:hover .ws-stat-icon {
+  transform: scale(1.1);
+}
+
+/* ========================================
+   ARROW ICON
+======================================== */
 
 .ws-stat-arrow {
   color: #94a3b8;
+
+  transition:
+    transform 0.3s ease,
+    color 0.3s ease;
 }
+
+.ws-stat-card:hover .ws-stat-arrow {
+  color: var(--card-color, #0d9488);
+  transform: translate(3px, -3px);
+}
+
+/* ========================================
+   CARD TITLE
+======================================== */
 
 .ws-stat-card h3 {
   font-size: 14px;
   font-weight: 500;
   color: #64748b;
-  margin: 0 0 8px;
+  margin: 0 0 10px;
 }
 
+/* ========================================
+   CARD VALUE
+======================================== */
+
 .ws-stat-card h2 {
-  font-size: 32px;
+  font-size: 34px;
   font-weight: 700;
   color: #102c36;
-  margin: 0 0 8px;
+  line-height: 1.2;
+  margin: 0 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   CARD DESCRIPTION
+======================================== */
+
+.ws-stat-description {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .ws-stat-card p {
   font-size: 12px;
-  color: #64748b;
+  font-weight: 500;
+  color: var(--card-color, #0d9488);
   margin: 0;
+  line-height: 1.5;
 }
 
-/* Icon Colors */
+/* Coloured Status Dot */
 
-.ws-stat-icon.teal {
-  background: #ccfbf1;
-  color: #0d9488;
+.ws-stat-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--card-color, #0d9488);
+  flex-shrink: 0;
 }
 
-.ws-stat-icon.green {
-  background: #dcfce7;
-  color: #16a34a;
-}
-
-.ws-stat-icon.red {
-  background: #fee2e2;
-  color: #dc2626;
-}
-
-.ws-stat-icon.orange {
-  background: #fef3c7;
-  color: #d97706;
-}
-
-.ws-stat-icon.blue {
-  background: #dbeafe;
-  color: #2563eb;
-}
-
-.ws-stat-icon.purple {
-  background: #f3e8ff;
-  color: #9333ea;
-}
-
-/* Responsive Design */
+/* ========================================
+   TABLET RESPONSIVE DESIGN
+======================================== */
 
 @media (max-width: 1100px) {
   .ws-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .ws-dashboard {
+    padding: 24px;
   }
 }
 
+/* ========================================
+   MOBILE RESPONSIVE DESIGN
+======================================== */
+
 @media (max-width: 650px) {
   .ws-dashboard {
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-  min-height: 100vh;
-  margin: 0;
-  padding: 25px;
-  box-sizing: border-box;
-}
-  .ws-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  width: 100%;
-}
-.ws-stat-card {
-  padding: 18px;
-}
+    width: 100%;
+    min-width: 0;
+    padding: 16px;
+  }
 
-.ws-stat-top {
-  margin-bottom: 12px;
-}
+  .ws-dashboard-heading {
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
 
-.ws-stat-card h2 {
-  font-size: 28px;
-}
+  .ws-dashboard-heading h1 {
+    font-size: 24px;
+  }
+
+  .ws-dashboard-heading p {
+    font-size: 13px;
+  }
+
+  .ws-dashboard-date {
+    font-size: 12px;
+  }
 
   .ws-dashboard-banner {
     padding: 22px;
+    margin-bottom: 25px;
   }
 
   .ws-dashboard-banner h2 {
     font-size: 21px;
   }
 
+  .ws-dashboard-banner p {
+    font-size: 13px;
+  }
+
   .ws-banner-icon {
     display: none;
   }
 
-  .ws-dashboard-heading h1 {
-    font-size: 24px;
+  .ws-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .ws-stat-card {
+    padding: 20px;
+  }
+
+  .ws-stat-top {
+    margin-bottom: 15px;
+  }
+
+  .ws-stat-card h2 {
+    font-size: 30px;
+  }
+
+  .ws-stat-card .ws-stat-icon {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-stat-card,
+  .ws-stat-card .ws-stat-icon,
+  .ws-stat-arrow {
+    transition: none;
+  }
+
+  .ws-stat-card:hover,
+  .ws-stat-card:hover .ws-stat-icon,
+  .ws-stat-card:hover .ws-stat-arrow {
+    transform: none;
   }
 }

@@ -1,0 +1,94 @@
+
+/* Analytics Section */
+
+.ws-analytics {
+  width: 100%;
+  margin-top: 30px;
+}
+
+/* Analytics Heading */
+
+.ws-analytics-heading {
+  margin-bottom: 20px;
+}
+
+.ws-analytics-heading h2 {
+  font-size: 22px;
+  font-weight: 600;
+  color: #102c36;
+  margin: 0 0 6px;
+}
+
+.ws-analytics-heading p {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Charts Grid */
+
+.ws-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  width: 100%;
+}
+
+/* Chart Card */
+
+.ws-chart-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 24px;
+  min-width: 0;
+  box-shadow: 0 3px 12px rgba(16, 44, 54, 0.05);
+  transition: 0.3s ease;
+}
+
+.ws-chart-card:hover {
+  border-color: #0d9488;
+  box-shadow: 0 6px 20px rgba(13, 148, 136, 0.12);
+}
+
+.ws-chart-card h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #102c36;
+  margin: 0 0 6px;
+}
+
+.ws-chart-card p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0 0 25px;
+}
+
+/* Chart Text */
+
+.ws-chart-card .recharts-cartesian-axis-tick-value {
+  font-size: 12px;
+  fill: #64748b;
+}
+
+.ws-chart-card .recharts-legend-item-text {
+  font-size: 12px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 1000px) {
+  .ws-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .ws-chart-card {
+    padding: 15px;
+  }
+
+  .ws-chart-card h3 {
+    font-size: 16px;
+  }
+}

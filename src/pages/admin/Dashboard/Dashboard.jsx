@@ -1,5 +1,6 @@
 
 import "./Dashboard.css";
+import DashboardCharts from "./DashboardCharts";
 
 import {
   Users,
@@ -116,37 +117,48 @@ function Dashboard() {
         <p>Key workforce and operational statistics</p>
       </div>
 
-      {/* Statistics Cards */}
-      <div className="ws-stats-grid">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
+  
+{/* Statistics Cards */}
 
-          return (
-            <div className="ws-stat-card" key={stat.id}>
+<div className="ws-stats-grid">
+  {stats.map((stat) => {
+    const Icon = stat.icon;
 
-              <div className="ws-stat-top">
-                <div
-                  className={`ws-stat-icon ${stat.color}`}
-                >
-                  <Icon size={25} />
-                </div>
+    return (
+      <div
+        className={`ws-stat-card ${stat.color}`}
+        key={stat.id}
+      >
+        <div className="ws-stat-top">
 
-                <ArrowUpRight
-                  size={19}
-                  className="ws-stat-arrow"
-                />
-              </div>
+          <div className={`ws-stat-icon ${stat.color}`}>
+            <Icon size={26} strokeWidth={1.8} />
+          </div>
 
-              <h3>{stat.title}</h3>
+          <ArrowUpRight
+            size={20}
+            className="ws-stat-arrow"
+          />
 
-              <h2>{stat.value}</h2>
+        </div>
 
-              <p>{stat.description}</p>
+        <h3>{stat.title}</h3>
 
-            </div>
-          );
-        })}
+        <h2>{stat.value}</h2>
+
+        <div className="ws-stat-description">
+          <span className="ws-stat-dot"></span>
+          <p>{stat.description}</p>
+        </div>
+
       </div>
+    );
+  })}
+</div>
+
+
+      {/* Dashboard Analytics */}
+      <DashboardCharts />
 
     </div>
   );
