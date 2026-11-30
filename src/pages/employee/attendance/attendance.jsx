@@ -11,7 +11,7 @@ function Attendance() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentTime, setCurrentTime] = useState(new Date());
 
-  // Update the displayed working hours every 30 seconds
+  // Update working hours every 30 seconds
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
@@ -20,6 +20,7 @@ function Attendance() {
     return () => clearInterval(timer);
   }, []);
 
+  // Format date as YYYY-MM-DD
   const getDateKey = (date) => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -28,6 +29,7 @@ function Attendance() {
     return `${year}-${month}-${day}`;
   };
 
+  // Format time
   const formatTime = (date) => {
     if (!date) return "--";
 
@@ -38,6 +40,7 @@ function Attendance() {
     });
   };
 
+  // Format working hours
   const formatHours = (hours) => {
     const totalMinutes = Math.floor(hours * 60);
     const h = Math.floor(totalMinutes / 60);
@@ -56,12 +59,14 @@ function Attendance() {
       (1000 * 60 * 60)
     : 0;
 
+  // Find attendance record
   const getRecord = (dateKey) => {
     return attendanceRecords.find(
       (record) => record.date === dateKey
     );
   };
 
+  // Get attendance status
   const getStatus = (dateKey) => {
     if (activeDate === dateKey) {
       return activeHours >= 8 ? "Present" : "In Progress";
@@ -74,7 +79,7 @@ function Attendance() {
     return "Not Marked";
   };
 
-  // Calendar dates
+  // Calendar calculations
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
 
@@ -83,19 +88,24 @@ function Attendance() {
 
   const calendarDates = [];
 
+  // Empty spaces before the first day
   for (let i = 0; i < firstDay; i++) {
     calendarDates.push(null);
   }
 
+  // Add all dates
   for (let day = 1; day <= daysInMonth; day++) {
     calendarDates.push(day);
   }
 
+  // Complete the final week
+  while (calendarDates.length % 7 !== 0) {
+    calendarDates.push(null);
+  }
+
   // Monthly summary
   const monthRecords = attendanceRecords.filter((record) => {
-    const recordDate = new Date(
-      record.date + "T00:00:00"
-    );
+    const recordDate = new Date(record.date + "T00:00:00");
 
     return (
       recordDate.getMonth() === month &&
@@ -127,18 +137,16 @@ function Attendance() {
     ? activeHours
     : selectedRecord?.workedHours || 0;
 
+  // Month navigation
   const previousMonth = () => {
-    setCurrentMonth(
-      new Date(year, month - 1, 1)
-    );
+    setCurrentMonth(new Date(year, month - 1, 1));
   };
 
   const nextMonth = () => {
-    setCurrentMonth(
-      new Date(year, month + 1, 1)
-    );
+    setCurrentMonth(new Date(year, month + 1, 1));
   };
 
+  // Attendance status colors
   const statusClass = (status) => {
     switch (status) {
       case "Present":
@@ -227,21 +235,24 @@ function Attendance() {
 
       <div className="row g-4">
 
-        {/* Calendar */}
+        {/* Attendance Calendar */}
         <div className="col-lg-8">
           <div className="card border-0 shadow-sm h-100">
-
             <div className="card-body">
 
-              <div className="d-flex justify-content-between align-items-center mb-4">
+              {/* Calendar Header */}
+              <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
                 <h5 className="fw-bold mb-0">
                   Attendance Calendar
                 </h5>
 
                 <div className="d-flex align-items-center gap-3">
+
                   <button
                     className="btn btn-outline-secondary btn-sm"
                     onClick={previousMonth}
+                    type="button"
                   >
                     &lt;
                   </button>
@@ -256,44 +267,54 @@ function Attendance() {
                   <button
                     className="btn btn-outline-secondary btn-sm"
                     onClick={nextMonth}
+                    type="button"
                   >
                     &gt;
                   </button>
+
                 </div>
               </div>
 
               {/* Weekdays */}
-              <div className="row text-center fw-bold text-muted mb-2">
+              <div
+                className="text-center fw-bold text-muted mb-2"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+                  gap: "8px",
+                }}
+              >
                 {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
                   (day) => (
-                    <div className="col" key={day}>
-                      {day}
-                    </div>
+                    <div key={day}>{day}</div>
                   )
                 )}
               </div>
 
               {/* Calendar Grid */}
-              <div className="row g-2 text-center">
-
+              <div
+                className="text-center"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+                  gap: "8px",
+                }}
+              >
                 {calendarDates.map((day, index) => {
+
                   if (!day) {
                     return (
-                      <div
-                        className="col"
-                        key={`empty-${index}`}
-                      />
+                      <div key={`empty-${index}`} />
                     );
                   }
 
                   const date = new Date(year, month, day);
                   const dateKey = getDateKey(date);
                   const status = getStatus(dateKey);
-                  const isSelected =
-                    selectedDateKey === dateKey;
+                  const isSelected = selectedDateKey === dateKey;
 
                   return (
-                    <div className="col" key={dateKey}>
+                    <div key={dateKey}>
                       <button
                         type="button"
                         onClick={() => setSelectedDate(date)}
@@ -304,22 +325,22 @@ function Attendance() {
                             ? "border-dark border-2"
                             : "border-light"
                         }`}
-                        style={{ minHeight: "65px" }}
+                        style={{
+                          minHeight: "75px",
+                          cursor: "pointer",
+                        }}
                       >
                         <div className="fw-bold">
                           {day}
                         </div>
 
                         <small style={{ fontSize: "10px" }}>
-                          {status === "Not Marked"
-                            ? ""
-                            : status}
+                          {status === "Not Marked" ? "" : status}
                         </small>
                       </button>
                     </div>
                   );
                 })}
-
               </div>
 
               {/* Legend */}
@@ -364,7 +385,6 @@ function Attendance() {
         {/* Selected Date Details */}
         <div className="col-lg-4">
           <div className="card border-0 shadow-sm h-100">
-
             <div className="card-body">
 
               <h5 className="fw-bold mb-3">
