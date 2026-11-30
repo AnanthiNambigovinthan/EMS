@@ -13,7 +13,13 @@ import Employees from "./pages/admin/Employees/Employees.jsx";
 import EmployeeLayout from "./components/employee/EmployeeLayout.jsx";
 import EmployeeDashboard from "./pages/employee/Dashboard/Dashboard.jsx";
 import EmployeeProfile from "./pages/employee/Profile/Profile.jsx";
+<<<<<<< HEAD
 import Attendance from "./pages/employee/attendance/attendance.jsx";function App() {
+=======
+import Attendance from "./pages/employee/attendance/attendance.jsx";
+import MyTasks from "./pages/employee/Tasks/Mytask.jsx";
+function App() {
+>>>>>>> df0bac2 (Updated employee MyTask)
   return (
     <BrowserRouter>
       <Routes>
@@ -114,7 +120,7 @@ import Attendance from "./pages/employee/attendance/attendance.jsx";function App
           {/* Employee Tasks */}
           <Route
             path="tasks"
-            element={<h2>My Tasks</h2>}
+            element={<MyTasks />}
           />
 
           {/* Employee Leave Management */}
