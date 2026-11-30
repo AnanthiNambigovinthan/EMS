@@ -1,0 +1,592 @@
+/* Main Container */
+
+.ws-performance {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 28px;
+  background: #eff4f8;
+  box-sizing: border-box;
+}
+
+/* Page Heading */
+
+.ws-performance-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.ws-performance-heading h1 {
+  margin: 0 0 7px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #102c36;
+}
+
+.ws-performance-heading p {
+  margin: 0;
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* Live Attendance */
+
+.ws-performance-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  background: #dcfce7;
+  color: #15803d;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ws-performance-live span {
+  width: 8px;
+  height: 8px;
+  background: #16a34a;
+  border-radius: 50%;
+  animation: ws-performance-pulse 1.8s infinite;
+}
+
+@keyframes ws-performance-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 7px rgba(22, 163, 74, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+  }
+}
+
+/* Filter Card */
+
+.ws-performance-filter-card {
+  padding: 22px;
+  margin-bottom: 25px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.ws-performance-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.ws-performance-field {
+  flex: 1;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ws-performance-field label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ws-performance-field select,
+.ws-performance-field input {
+  width: 100%;
+  height: 43px;
+  padding: 9px 12px;
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.ws-performance-field select:focus,
+.ws-performance-field input:focus {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+}
+
+/* Reset Button */
+
+.ws-performance-reset {
+  height: 43px;
+  padding: 10px 18px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-performance-reset:hover {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+/* Date Range */
+
+.ws-performance-range {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 12px 15px;
+  background: #f0fdfa;
+  color: #0f766e;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* Summary Cards */
+
+.ws-performance-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.ws-performance-stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 17px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid var(--stat-color);
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.ws-performance-stat:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+}
+
+.ws-performance-stat-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--stat-bg);
+  color: var(--stat-color);
+  border-radius: 12px;
+}
+
+.ws-performance-stat p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.ws-performance-stat h2 {
+  margin: 0;
+  color: #102c36;
+  font-size: 24px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Card Colors */
+
+.ws-performance-stat.teal {
+  --stat-color: #0d9488;
+  --stat-bg: #ccfbf1;
+}
+
+.ws-performance-stat.green {
+  --stat-color: #16a34a;
+  --stat-bg: #dcfce7;
+}
+
+.ws-performance-stat.blue {
+  --stat-color: #2563eb;
+  --stat-bg: #dbeafe;
+}
+
+.ws-performance-stat.orange {
+  --stat-color: #d97706;
+  --stat-bg: #fef3c7;
+}
+
+/* Table Container */
+
+.ws-performance-table-card,
+.ws-performance-detail-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.ws-performance-table-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ws-performance-table-heading h2 {
+  margin: 0 0 6px;
+  color: #102c36;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.ws-performance-table-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Search */
+
+.ws-performance-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 260px;
+  padding: 11px 14px;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.ws-performance-search:focus-within {
+  border-color: #0d9488;
+}
+
+.ws-performance-search input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+}
+
+/* Table */
+
+.ws-performance-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ws-performance-table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+}
+
+.ws-performance-table th {
+  padding: 16px;
+  background: #f8fafc;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ws-performance-table td {
+  padding: 17px 16px;
+  color: #334155;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 13px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.ws-performance-table tbody tr:hover {
+  background: #f0fdfa;
+}
+
+/* Employee Information */
+
+.ws-performance-employee {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ws-performance-avatar {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ccfbf1;
+  color: #0f766e;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ws-performance-employee h4 {
+  margin: 0 0 5px;
+  color: #102c36;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ws-performance-employee span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+/* Attendance Values */
+
+.ws-performance-table td.ws-performance-present {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.ws-performance-table td.ws-performance-absent {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.ws-performance-working {
+  color: #16a34a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Attendance Status */
+
+.ws-performance-status {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ws-performance-status.present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ws-performance-status.absent {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.ws-performance-status.on-leave {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.ws-performance-status.not-marked {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+/* Attendance Progress */
+
+.ws-performance-rate {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-weight: 600;
+}
+
+.ws-performance-progress {
+  width: 90px;
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ws-performance-progress div {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.3s;
+}
+
+/* View Button */
+
+.ws-performance-view {
+  width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #dbeafe;
+  color: #2563eb;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.ws-performance-view:hover {
+  background: #2563eb;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* Empty State */
+
+.ws-performance-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 55px 20px;
+  color: #0d9488;
+  text-align: center;
+  white-space: normal;
+}
+
+.ws-performance-empty h3 {
+  margin: 15px 0 8px;
+  color: #102c36;
+  font-size: 18px;
+}
+
+.ws-performance-empty p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Table Footer */
+
+.ws-performance-footer {
+  padding: 18px 22px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Employee Details */
+
+.ws-performance-detail-card {
+  margin-top: 25px;
+}
+
+.ws-performance-detail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ws-performance-detail-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #0d9488;
+}
+
+.ws-performance-detail-title h2 {
+  margin: 0 0 5px;
+  color: #102c36;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.ws-performance-detail-title p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.ws-performance-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  background: #f1f5f9;
+  color: #64748b;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ws-performance-close:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Information Note */
+
+.ws-performance-note {
+  margin: 18px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Responsive Design */
+
+@media (max-width: 1350px) {
+  .ws-performance-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .ws-performance {
+    padding: 16px;
+  }
+
+  .ws-performance-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-performance-field {
+    min-width: 100%;
+  }
+
+  .ws-performance-search {
+    width: 100%;
+  }
+
+  .ws-performance-reset {
+    width: 100%;
+  }
+
+  .ws-performance-heading h1 {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-performance-live span {
+    animation: none;
+  }
+
+  .ws-performance-stat,
+  .ws-performance-view,
+  .ws-performance-progress div {
+    transition: none;
+  }
+}
