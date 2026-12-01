@@ -1,579 +1,714 @@
-import { useMemo, useState } from "react";
 
-const initialNotifications = [
-  {
-    id: 1,
-    category: "Reminders",
-    type: "reminder",
-    title: "Good Morning! Don't forget to log in",
-    message:
-      "Your workday has started. Please mark your attendance by completing your check-in.",
-    time: "Today, 09:00 AM",
-    unread: true,
-    icon: "⏰",
-    color: "blue",
-    action: "Mark Attendance",
-    priority: "Normal",
-  },
-  {
-    id: 2,
-    category: "Attendance",
-    type: "attendance",
-    title: "Attendance Regularization Required",
-    message:
-      "Your check-out entry is missing for yesterday. Please submit an attendance regularization request.",
-    time: "Today, 10:15 AM",
-    unread: true,
-    icon: "📋",
-    color: "orange",
-    action: "Regularize Attendance",
-    priority: "Important",
-  },
-  {
-    id: 3,
-    category: "Events",
-    type: "event",
-    title: "Christmas Celebration 🎄",
-    message:
-      "Join us for the annual Christmas celebration at the office. More event details will be shared soon.",
-    time: "Today, 11:30 AM",
-    unread: true,
-    icon: "🎄",
-    color: "green",
-    action: "View Event",
-    priority: "Normal",
-  },
-  {
-    id: 4,
-    category: "Holidays",
-    type: "holiday",
-    title: "Upcoming Holiday – Christmas",
-    message:
-      "The office will remain closed on 25 December 2026 on account of Christmas.",
-    time: "Today, 12:00 PM",
-    unread: false,
-    icon: "🎉",
-    color: "purple",
-    action: "View Holiday Calendar",
-    priority: "Normal",
-  },
-  {
-    id: 5,
-    category: "Tasks",
-    type: "task",
-    title: "New Task Assigned",
-    message:
-      "A new task has been assigned to you. Please review the task details and complete it before the deadline.",
-    time: "Yesterday, 04:30 PM",
-    unread: false,
-    icon: "📝",
-    color: "blue",
-    action: "View Tasks",
-    priority: "Important",
-  },
-  {
-    id: 6,
-    category: "Reminders",
-    type: "reminder",
-    title: "Don't forget to log out",
-    message:
-      "Please remember to complete your check-out before leaving the office.",
-    time: "Yesterday, 06:00 PM",
-    unread: false,
-    icon: "🔔",
-    color: "orange",
-    action: "View Attendance",
-    priority: "Normal",
-  },
-  {
-    id: 7,
-    category: "Events",
-    type: "event",
-    title: "Team Meeting Reminder",
-    message:
-      "Your team meeting is scheduled for tomorrow. Please check the meeting schedule.",
-    time: "Yesterday, 02:00 PM",
-    unread: false,
-    icon: "👥",
-    color: "green",
-    action: "View Details",
-    priority: "Normal",
-  },
-];
+import { useMemo, useState, useEffect } from "react";
+import { useSelector } from "react-redux";
+import "./notifications.css";
 
-const upcomingEvents = [
-  {
-    id: 1,
-    day: "25",
-    month: "DEC",
-    title: "Christmas",
-    subtitle: "Company Holiday",
-    color: "red",
-  },
-  {
-    id: 2,
-    day: "01",
-    month: "JAN",
-    title: "New Year",
-    subtitle: "Company Holiday",
-    color: "blue",
-  },
-  {
-    id: 3,
-    day: "14",
-    month: "JAN",
-    title: "Pongal",
-    subtitle: "Festival Holiday",
-    color: "orange",
-  },
-];
+const STORAGE_KEY = "employee_read_notifications";
 
 const filters = [
   "All",
   "Unread",
-  "Reminders",
-  "Attendance",
+  "Announcements",
   "Events",
   "Holidays",
-  "Tasks",
+  "General",
 ];
 
 function Notifications() {
-  const [notifications, setNotifications] = useState(initialNotifications);
+  // Get announcements from Redux
+  const announcements = useSelector(
+    (state) => state.announcements?.announcements || []
+  );
+
   const [activeFilter, setActiveFilter] = useState("All");
   const [search, setSearch] = useState("");
 
+  // Load read notification IDs
+  const [readIds, setReadIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const parsed = saved ? JSON.parse(saved) : [];
+
+      return Array.isArray(parsed) ? parsed.map(String) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Save read status in LocalStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(readIds)
+      );
+    } catch (error) {
+      console.error("Unable to save notification status:", error);
+    }
+  }, [readIds]);
+
+  // Convert published announcements into notifications
+  const notifications = useMemo(() => {
+    return announcements
+      .filter((item) => {
+        const status = String(item.status || "Published")
+          .trim()
+          .toLowerCase();
+
+        return ["published", "active"].includes(status);
+      })
+      .map((item, index) => {
+        const category = String(
+          item.category || item.type || "General"
+        ).trim();
+
+        const categoryLower = category.toLowerCase();
+
+        let icon = "📢";
+        let color = "blue";
+
+        if (categoryLower.includes("event")) {
+          icon = "🎉";
+          color = "green";
+        } else if (categoryLower.includes("holiday")) {
+          icon = "🎄";
+          color = "purple";
+        } else if (categoryLower.includes("attendance")) {
+          icon = "⏰";
+          color = "orange";
+        } else if (categoryLower.includes("task")) {
+          icon = "📝";
+          color = "blue";
+        }
+
+        const id = String(
+          item.id ?? `announcement-${index}`
+        );
+
+        return {
+          id,
+          title: item.title || "New Announcement",
+          message:
+            item.message ||
+            item.description ||
+            "No additional details available.",
+          category,
+          priority: item.priority || "Normal",
+          date: item.date || item.createdAt || "",
+          icon,
+          color,
+          unread: !readIds.includes(id),
+        };
+      })
+      .sort((a, b) => {
+        const dateA = new Date(a.date).getTime();
+        const dateB = new Date(b.date).getTime();
+
+        const validA = Number.isFinite(dateA);
+        const validB = Number.isFinite(dateB);
+
+        if (!validA && !validB) return 0;
+        if (!validA) return 1;
+        if (!validB) return -1;
+
+        return dateB - dateA;
+      });
+  }, [announcements, readIds]);
+
+  // Summary counts
+  const totalCount = notifications.length;
+
   const unreadCount = notifications.filter(
-    (notification) => notification.unread
+    (item) => item.unread
   ).length;
 
+  const eventCount = notifications.filter((item) =>
+    item.category.toLowerCase().includes("event")
+  ).length;
+
+  const holidayCount = notifications.filter((item) =>
+    item.category.toLowerCase().includes("holiday")
+  ).length;
+
+  // Search and filter notifications
   const filteredNotifications = useMemo(() => {
-    return notifications.filter((notification) => {
-      const matchesFilter =
-        activeFilter === "All" ||
-        (activeFilter === "Unread"
-          ? notification.unread
-          : notification.category === activeFilter);
+    return notifications.filter((item) => {
+      const category = item.category.toLowerCase();
 
-      const searchText =
-        `${notification.title} ${notification.message} ${notification.category}`.toLowerCase();
+      let matchesFilter = true;
 
-      return matchesFilter && searchText.includes(search.toLowerCase());
+      switch (activeFilter) {
+        case "Unread":
+          matchesFilter = item.unread;
+          break;
+
+        case "Announcements":
+          matchesFilter = category.includes("announcement");
+          break;
+
+        case "Events":
+          matchesFilter = category.includes("event");
+          break;
+
+        case "Holidays":
+          matchesFilter = category.includes("holiday");
+          break;
+
+        case "General":
+          matchesFilter = category === "general";
+          break;
+
+        default:
+          matchesFilter = true;
+      }
+
+      const searchText = [
+        item.title,
+        item.message,
+        item.category,
+        item.priority,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      const matchesSearch = searchText.includes(
+        search.trim().toLowerCase()
+      );
+
+      return matchesFilter && matchesSearch;
     });
   }, [notifications, activeFilter, search]);
 
+  // Mark notification as read
   const markAsRead = (id) => {
-    setNotifications((prev) =>
-      prev.map((notification) =>
-        notification.id === id
-          ? { ...notification, unread: false }
-          : notification
-      )
+    setReadIds((previous) =>
+      previous.includes(id)
+        ? previous
+        : [...previous, id]
     );
   };
 
+  // Toggle read / unread
   const toggleRead = (id) => {
-    setNotifications((prev) =>
-      prev.map((notification) =>
-        notification.id === id
-          ? { ...notification, unread: !notification.unread }
-          : notification
-      )
+    setReadIds((previous) =>
+      previous.includes(id)
+        ? previous.filter((item) => item !== id)
+        : [...previous, id]
     );
   };
 
+  // Mark all as read
   const markAllAsRead = () => {
-    setNotifications((prev) =>
-      prev.map((notification) => ({
-        ...notification,
-        unread: false,
-      }))
-    );
+    setReadIds((previous) => [
+      ...new Set([
+        ...previous,
+        ...notifications.map((item) => item.id),
+      ]),
+    ]);
   };
 
-  const deleteNotification = (id) => {
-    setNotifications((prev) =>
-      prev.filter((notification) => notification.id !== id)
-    );
+  // Upcoming events and holidays
+  const upcomingItems = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return notifications
+      .filter((item) => {
+        const category = item.category.toLowerCase();
+        const isEvent =
+          category.includes("event") ||
+          category.includes("holiday");
+
+        const date = new Date(item.date);
+
+        if (!isEvent || !Number.isFinite(date.getTime())) {
+          return false;
+        }
+
+        date.setHours(0, 0, 0, 0);
+
+        return date >= today;
+      })
+      .sort(
+        (a, b) => new Date(a.date) - new Date(b.date)
+      )
+      .slice(0, 4);
+  }, [notifications]);
+
+  // Format date
+  const formatDate = (dateValue) => {
+    if (!dateValue) return "Recently published";
+
+    const date = new Date(dateValue);
+
+    if (!Number.isFinite(date.getTime())) {
+      return String(dateValue);
+    }
+
+    return date.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   };
 
-  const clearReadNotifications = () => {
-    setNotifications((prev) =>
-      prev.filter((notification) => notification.unread)
-    );
+  // Event date details
+  const getEventDate = (dateValue) => {
+    const date = new Date(dateValue);
+
+    return {
+      day: date.getDate(),
+      month: date.toLocaleDateString("en-IN", {
+        month: "short",
+      }),
+    };
   };
 
-  const handleAction = (notification) => {
-    markAsRead(notification.id);
-
-    const routes = {
-      "Mark Attendance": "/employee/attendance",
-      "Regularize Attendance": "/employee/attendance",
-      "View Attendance": "/employee/attendance",
-      "View Tasks": "/employee/tasks",
-      "View Holiday Calendar": "/employee/notifications",
-      "View Event": "/employee/notifications",
-      "View Details": "/employee/notifications",
+  // Icon styles
+  const getIconStyle = (color) => {
+    const styles = {
+      blue: "notification-blue",
+      green: "notification-green",
+      orange: "notification-orange",
+      purple: "notification-purple",
     };
 
-    const route = routes[notification.action];
-
-    if (route && route !== window.location.pathname) {
-      window.location.assign(route);
-    }
+    return styles[color] || styles.blue;
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+    <div className="notifications-page">
 
       {/* PAGE HEADER */}
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-slate-800 sm:text-3xl">
-              Notifications
-            </h1>
+      <header className="notifications-header">
+        <div className="notifications-heading">
+          <div className="notifications-title-row">
+            <h1>Notifications</h1>
 
             {unreadCount > 0 && (
-              <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
+              <span className="notification-count">
                 {unreadCount} New
               </span>
             )}
           </div>
 
-          <p className="mt-2 text-sm text-slate-500">
-            Stay updated with reminders, attendance, holidays and company
-            announcements.
+          <p>
+            Stay updated with announcements, company events,
+            holidays and important updates.
           </p>
         </div>
 
         <button
+          className="notification-btn"
           onClick={markAllAsRead}
           disabled={unreadCount === 0}
-          className="rounded-lg border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
         >
           ✓ Mark all as read
         </button>
-      </div>
+      </header>
 
       {/* SUMMARY CARDS */}
-      <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-slate-500">Total Notifications</p>
-              <h2 className="mt-2 text-3xl font-bold text-slate-800">
-                {notifications.length}
-              </h2>
-            </div>
-            <span className="rounded-xl bg-blue-100 p-3 text-2xl">🔔</span>
+      <section className="notification-summary">
+
+        <div className="notification-summary-card">
+          <div>
+            <p>Total Notifications</p>
+            <h2>{totalCount}</h2>
+            <span>Published announcements</span>
+          </div>
+
+          <div className="notification-summary-icon summary-blue">
+            <span>🔔</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-slate-500">Unread</p>
-              <h2 className="mt-2 text-3xl font-bold text-blue-600">
-                {unreadCount}
-              </h2>
-            </div>
-            <span className="rounded-xl bg-blue-100 p-3 text-2xl">📩</span>
+        <div className="notification-summary-card">
+          <div>
+            <p>Unread Notifications</p>
+            <h2>{unreadCount}</h2>
+            <span>Awaiting your attention</span>
+          </div>
+
+          <div className="notification-summary-icon summary-orange">
+            <span>📩</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-slate-500">Attendance Alerts</p>
-              <h2 className="mt-2 text-3xl font-bold text-orange-500">
-                {notifications.filter((n) => n.type === "attendance").length}
-              </h2>
-            </div>
-            <span className="rounded-xl bg-orange-100 p-3 text-2xl">⏰</span>
+        <div className="notification-summary-card">
+          <div>
+            <p>Company Events</p>
+            <h2>{eventCount}</h2>
+            <span>Event announcements</span>
+          </div>
+
+          <div className="notification-summary-icon summary-green">
+            <span>🎉</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-slate-500">Events & Holidays</p>
-              <h2 className="mt-2 text-3xl font-bold text-green-600">
-                {notifications.filter(
-                  (n) => n.type === "event" || n.type === "holiday"
-                ).length}
-              </h2>
-            </div>
-            <span className="rounded-xl bg-green-100 p-3 text-2xl">📅</span>
+        <div className="notification-summary-card">
+          <div>
+            <p>Holiday Updates</p>
+            <h2>{holidayCount}</h2>
+            <span>Holiday announcements</span>
+          </div>
+
+          <div className="notification-summary-icon summary-purple">
+            <span>🎄</span>
           </div>
         </div>
-      </div>
 
-      {/* MAIN CONTENT */}
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+      </section>
 
-        {/* NOTIFICATION LIST */}
-        <section className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm xl:col-span-2">
+      {/* MAIN LAYOUT */}
+      <div className="notifications-layout">
 
-          <div className="border-b border-slate-100 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-slate-800">
-                Recent Notifications
-              </h2>
+        {/* NOTIFICATION PANEL */}
+        <section className="notification-panel">
 
-              <button
-                onClick={clearReadNotifications}
-                disabled={!notifications.some((n) => !n.unread)}
-                className="text-xs font-semibold text-red-500 hover:text-red-700 disabled:opacity-40"
-              >
-                Clear read notifications
-              </button>
+          {/* PANEL HEADER */}
+          <div className="notification-panel-header">
+
+            <div className="notification-panel-title">
+              <div>
+                <h2>Recent Notifications</h2>
+                <p>
+                  Updates published by your administrator
+                </p>
+              </div>
+
+              <span className="notification-total">
+                {filteredNotifications.length} Notifications
+              </span>
             </div>
 
             {/* SEARCH */}
-            <div className="mt-4">
+            <div className="notification-search-wrapper">
+              <span className="search-icon">⌕</span>
+
               <input
                 type="search"
+                className="notification-search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search notifications..."
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
+
+              {search && (
+                <button
+                  className="clear-search"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                >
+                  ×
+                </button>
+              )}
             </div>
 
-            {/* FILTER TABS */}
-            <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
+            {/* FILTERS */}
+            <div className="notification-filters">
               {filters.map((filter) => (
                 <button
                   key={filter}
-                  onClick={() => setActiveFilter(filter)}
-                  className={`whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition ${
-                    activeFilter === filter
-                      ? "bg-blue-600 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  className={`notification-filter ${
+                    activeFilter === filter ? "active" : ""
                   }`}
+                  onClick={() => setActiveFilter(filter)}
                 >
                   {filter}
-                  {filter === "Unread" && unreadCount > 0
-                    ? ` (${unreadCount})`
-                    : ""}
+
+                  {filter === "Unread" && unreadCount > 0 && (
+                    <span className="filter-count">
+                      {unreadCount}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
+
           </div>
 
-          {/* NOTIFICATION ITEMS */}
-          <div>
+          {/* NOTIFICATION LIST */}
+          <div className="notification-list">
+
             {filteredNotifications.length > 0 ? (
               filteredNotifications.map((notification) => (
                 <article
                   key={notification.id}
-                  className={`border-b border-slate-100 p-5 transition hover:bg-slate-50 ${
-                    notification.unread ? "bg-blue-50/40" : "bg-white"
+                  className={`notification-item ${
+                    notification.unread ? "unread" : ""
                   }`}
                 >
-                  <div className="flex gap-3 sm:gap-4">
 
-                    <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${
-                        notification.color === "blue"
-                          ? "bg-blue-100"
-                          : notification.color === "orange"
-                          ? "bg-orange-100"
-                          : notification.color === "green"
-                          ? "bg-green-100"
-                          : "bg-purple-100"
-                      }`}
-                    >
-                      {notification.icon}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-bold text-slate-800">
-                          {notification.title}
-                        </h3>
-
-                        {notification.unread && (
-                          <span className="h-2 w-2 rounded-full bg-blue-600" />
-                        )}
-                      </div>
-
-                      <p className="mt-2 text-sm leading-6 text-slate-500">
-                        {notification.message}
-                      </p>
-
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-                          <span>{notification.time}</span>
-                          <span className="rounded bg-slate-100 px-2 py-1 text-slate-600">
-                            {notification.category}
-                          </span>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-3">
-                          <button
-                            onClick={() => toggleRead(notification.id)}
-                            className="text-xs font-semibold text-blue-600 hover:underline"
-                          >
-                            {notification.unread
-                              ? "Mark read"
-                              : "Mark unread"}
-                          </button>
-
-                          <button
-                            onClick={() =>
-                              deleteNotification(notification.id)
-                            }
-                            className="text-xs font-semibold text-red-500 hover:underline"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={() => handleAction(notification)}
-                        className="mt-3 rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white"
-                      >
-                        {notification.action} →
-                      </button>
-                    </div>
+                  {/* ICON */}
+                  <div
+                    className={`notification-icon ${getIconStyle(
+                      notification.color
+                    )}`}
+                  >
+                    {notification.icon}
                   </div>
+
+                  {/* CONTENT */}
+                  <div className="notification-content">
+
+                    <div className="notification-title-row">
+                      <h3 className="notification-title">
+                        {notification.title}
+                      </h3>
+
+                      {notification.unread && (
+                        <span
+                          className="notification-unread-dot"
+                          title="Unread"
+                        />
+                      )}
+
+                      {String(notification.priority).toLowerCase() ===
+                        "important" && (
+                        <span className="notification-priority">
+                          Important
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="notification-message">
+                      {notification.message}
+                    </p>
+
+                    {/* META */}
+                    <div className="notification-meta">
+
+                      <div className="notification-meta-left">
+                        <span className="notification-time">
+                          🕒 {formatDate(notification.date)}
+                        </span>
+
+                        <span className="notification-category">
+                          {notification.category}
+                        </span>
+                      </div>
+
+                      <div className="notification-actions">
+                        <button
+                          className="mark-read-btn"
+                          onClick={() =>
+                            toggleRead(notification.id)
+                          }
+                        >
+                          {notification.unread
+                            ? "✓ Mark as read"
+                            : "Mark as unread"}
+                        </button>
+                      </div>
+
+                    </div>
+
+                  </div>
+
                 </article>
               ))
             ) : (
-              <div className="px-5 py-16 text-center">
-                <div className="text-5xl">🔔</div>
-                <h3 className="mt-4 font-semibold text-slate-700">
-                  No notifications found
+
+              /* EMPTY STATE */
+              <div className="notification-empty">
+
+                <div className="notification-empty-icon">
+                  🔔
+                </div>
+
+                <h3>
+                  {notifications.length === 0
+                    ? "No announcements yet"
+                    : "No notifications found"}
                 </h3>
-                <p className="mt-2 text-sm text-slate-400">
-                  Try changing your filter or search.
+
+                <p>
+                  {notifications.length === 0
+                    ? "When your administrator publishes an announcement, it will automatically appear here."
+                    : "Try changing your search or selecting another category."}
                 </p>
+
+                {(search || activeFilter !== "All") && (
+                  <button
+                    className="notification-action-btn"
+                    onClick={() => {
+                      setSearch("");
+                      setActiveFilter("All");
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                )}
+
               </div>
             )}
+
           </div>
         </section>
 
         {/* RIGHT SIDEBAR */}
-        <div className="space-y-6">
+        <aside className="notification-sidebar">
 
           {/* UPCOMING EVENTS */}
-          <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="font-bold text-slate-800">
-                Upcoming Holidays
-              </h2>
-              <span className="text-xl">📅</span>
+          <section className="notification-sidebar-card">
+
+            <div className="notification-sidebar-header">
+              <div>
+                <h2>Upcoming Events</h2>
+                <p>Company calendar updates</p>
+              </div>
+
+              <span>📅</span>
             </div>
 
-            <div className="space-y-4">
-              {upcomingEvents.map((event) => (
-                <div
-                  key={event.id}
-                  className="flex items-center gap-3"
-                >
+            {upcomingItems.length > 0 ? (
+              upcomingItems.map((item) => {
+                const eventDate = getEventDate(item.date);
+
+                const isHoliday = item.category
+                  .toLowerCase()
+                  .includes("holiday");
+
+                return (
                   <div
-                    className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg ${
-                      event.color === "red"
-                        ? "bg-red-50 text-red-600"
-                        : event.color === "blue"
-                        ? "bg-blue-50 text-blue-600"
-                        : "bg-orange-50 text-orange-600"
-                    }`}
+                    className="upcoming-event"
+                    key={item.id}
                   >
-                    <span className="text-lg font-bold">{event.day}</span>
-                    <span className="text-[10px] font-bold">
-                      {event.month}
-                    </span>
+                    <div
+                      className={`event-date ${
+                        isHoliday ? "event-purple" : "event-blue"
+                      }`}
+                    >
+                      <strong>{eventDate.day}</strong>
+                      <small>{eventDate.month}</small>
+                    </div>
+
+                    <div className="event-details">
+                      <h3>{item.title}</h3>
+                      <p>{item.category}</p>
+                    </div>
                   </div>
+                );
+              })
+            ) : (
+              <div className="sidebar-empty">
+                <span>📅</span>
+                <p>No upcoming events available.</p>
+              </div>
+            )}
 
-                  <div>
-                    <h3 className="text-sm font-semibold text-slate-800">
-                      {event.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-slate-400">
-                      {event.subtitle}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <p className="mt-5 rounded-lg bg-blue-50 p-3 text-xs leading-5 text-blue-700">
-              Holiday dates are sample entries. Confirm your organization's
-              official holiday calendar before relying on them.
-            </p>
           </section>
 
-          {/* REMINDER INFORMATION */}
-          <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
-            <h2 className="font-bold text-slate-800">
-              Daily Reminders
-            </h2>
+          {/* DAILY REMINDERS */}
+          <section className="notification-sidebar-card">
 
-            <div className="mt-5 space-y-4">
-              <div className="flex gap-3">
-                <span className="text-xl">🌅</span>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-700">
-                    Morning Check-in
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Remember to mark your attendance when you start work.
-                  </p>
-                </div>
+            <div className="notification-sidebar-header">
+              <div>
+                <h2>Daily Reminders</h2>
+                <p>Stay on top of your work</p>
               </div>
 
-              <div className="flex gap-3">
-                <span className="text-xl">🌇</span>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-700">
-                    Evening Check-out
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Complete your attendance before leaving the office.
-                  </p>
-                </div>
+              <span>⏰</span>
+            </div>
+
+            <div className="daily-reminder">
+              <div className="daily-reminder-icon">
+                <span>🕘</span>
               </div>
 
-              <div className="flex gap-3">
-                <span className="text-xl">📋</span>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-700">
-                    Pending Attendance
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Review and regularize any missing attendance entries.
-                  </p>
-                </div>
+              <div>
+                <h3>Attendance Reminder</h3>
+                <p>
+                  Remember to check in and check out on time.
+                </p>
               </div>
             </div>
+
+            <div className="daily-reminder">
+              <div className="daily-reminder-icon">
+                <span>📋</span>
+              </div>
+
+              <div>
+                <h3>Task Updates</h3>
+                <p>
+                  Check your assigned tasks and pending activities.
+                </p>
+              </div>
+            </div>
+
+            <div className="daily-reminder">
+              <div className="daily-reminder-icon">
+                <span>📢</span>
+              </div>
+
+              <div>
+                <h3>Company Updates</h3>
+                <p>
+                  Stay informed about the latest announcements.
+                </p>
+              </div>
+            </div>
+
           </section>
 
-          {/* NOTIFICATION SETTINGS */}
-          <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
-            <h2 className="font-bold text-slate-800">
-              Notification Preferences
-            </h2>
+          {/* NOTIFICATION PREFERENCES */}
+          <section className="notification-sidebar-card">
 
-            <p className="mt-2 text-sm leading-6 text-slate-500">
-              Manage how you receive important work reminders and updates.
-            </p>
+            <div className="notification-sidebar-header">
+              <div>
+                <h2>Notification Preferences</h2>
+                <p>Notification information</p>
+              </div>
 
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-sm text-slate-600">
-                In-app notifications
+              <span>⚙️</span>
+            </div>
+
+            <div className="notification-preference">
+              <span>Company Announcements</span>
+              <span className="preference-enabled">
+                Available
               </span>
-              <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
-                Enabled
+            </div>
+
+            <div className="notification-preference">
+              <span>Company Events</span>
+              <span className="preference-enabled">
+                Available
               </span>
             </div>
+
+            <div className="notification-preference">
+              <span>Holiday Updates</span>
+              <span className="preference-enabled">
+                Available
+              </span>
+            </div>
+
           </section>
 
+        </aside>
+
+      </div>
+
+      {/* FOOTER INFORMATION */}
+      <div className="notification-info">
+        <div className="notification-info-icon">
+          ℹ️
+        </div>
+
+        <div>
+          <h3>Notification Information</h3>
+          <p>
+            All notifications displayed here are published by
+            your administrator. You can manage your read and
+            unread status, but you cannot create or delete
+            official company announcements.
+          </p>
         </div>
       </div>
+
     </div>
   );
 }
