@@ -4,7 +4,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f4f3f9;
+  background: white;
 }
 
 .login-box {
@@ -38,7 +38,7 @@
 .login-box button {
   width: 100%;
   padding: 13px;
-  background: #5145a8;
+  background: #0d9488;
   color: white;
   border: none;
   border-radius: 7px;
@@ -47,4 +47,36 @@
 
 .login-box button:hover {
   background: #393078;
+}
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 45px;
+}
+
+.login-box .password-wrapper .password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: auto;
+  height: auto;
+  padding: 5px;
+  background: transparent;
+  color: #172b4d;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
