@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 
 import {
+  fetchTasks,
+  updateTaskStatus,
   addTask,
   updateTask,
   deleteTask,
@@ -38,19 +40,22 @@ const priorities = [
 ];
 
 // ======================================
-// LOAD EMPLOYEES FROM LOCAL STORAGE
+// LOAD ACTIVE EMPLOYEES FROM API
 // ======================================
 
-function loadEmployees() {
-  try {
-    const data = JSON.parse(
-      localStorage.getItem("ws_employees") || "[]"
-    );
-
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
+async function loadEmployees(signal) {
+  const response = await fetch(
+    "http://127.0.0.1:8000/projects/available-employees",
+    { signal }
+  );
+  if (!response.ok) throw new Error("Unable to load employees");
+  const data = await response.json();
+  return data.map((employee) => ({
+    id: employee.id,
+    name: employee.full_name,
+    employeeCode: employee.employee_id,
+    designation: employee.designation,
+  }));
 }
 
 // ======================================
@@ -109,12 +114,14 @@ const slug = (value) =>
 function Tasks() {
   const dispatch = useDispatch();
 
-  const tasks = useSelector(
-    (state) => state.tasks.tasks
+  const { tasks, loading, saving, error } = useSelector(
+    (state) => state.tasks
   );
 
   const [employees, setEmployees] =
-    useState(loadEmployees);
+    useState([]);
+  const [employeeLoading, setEmployeeLoading] = useState(true);
+  const [employeeError, setEmployeeError] = useState(null);
 
   const [search, setSearch] = useState("");
 
@@ -141,43 +148,30 @@ function Tasks() {
   // ======================================
 
   useEffect(() => {
-    const refresh = () => {
-      setEmployees(loadEmployees());
-    };
+    dispatch(fetchTasks());
+    const controller = new AbortController();
+    loadEmployees(controller.signal)
+      .then(setEmployees)
+      .catch((err) => {
+        if (!controller.signal.aborted) setEmployeeError(err.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setEmployeeLoading(false);
+      });
+    return () => controller.abort();
+  }, [dispatch]);
 
-    window.addEventListener("storage", refresh);
-    window.addEventListener("focus", refresh);
-
-    return () => {
-      window.removeEventListener(
-        "storage",
-        refresh
-      );
-
-      window.removeEventListener(
-        "focus",
-        refresh
-      );
-    };
-  }, []);
-
-  // ======================================
-  // ACTIVE EMPLOYEES
-  // ======================================
-
-  const activeEmployees = employees.filter(
-    (employee) => employee.status === "Active"
-  );
+  const activeEmployees = employees;
 
   const employeeName = (task) => {
     return (
       employees.find(
         (employee) =>
           String(employee.id) ===
-          String(task.employeeId)
+          String(task.employeeId ?? task.employee_id)
       )?.name ||
       task.employeeName ||
-      "Unassigned"
+      `Employee #${task.employeeId ?? task.employee_id ?? "Unknown"}`
     );
   };
 
@@ -252,7 +246,6 @@ function Tasks() {
   // ======================================
 
   const openForm = (task = null) => {
-    setEmployees(loadEmployees());
     setEditingTask(task);
     setShowForm(true);
   };
@@ -266,63 +259,56 @@ function Tasks() {
   // ADD AND UPDATE TASK
   // ======================================
 
-  const saveTask = (data) => {
-    const employee = loadEmployees().find(
-      (employee) =>
-        String(employee.id) ===
-          String(data.employeeId) &&
-        employee.status === "Active"
+  const saveTask = async (data) => {
+    if (saving) return "Please wait for the current request.";
+    const employee = employees.find(
+      (item) => String(item.id) === String(data.employeeId)
     );
-
-    if (!employee) {
-      return "Please select an active employee.";
-    }
+    if (!employee) return "Please select an active employee.";
 
     const payload = {
-      ...data,
-      employeeId: employee.id,
-      employeeName: employee.name,
+      title: data.title.trim(),
+      description: data.description.trim(),
+      employeeId: Number(employee.id),
+      deadline: data.deadline,
+      priority: data.priority,
+      projectId: editingTask?.projectId ?? editingTask?.project_id ?? null,
     };
 
-    if (editingTask) {
-      const current = tasks.find(
-        (task) => task.id === editingTask.id
-      );
-
-      if (!current) {
-        return "This task no longer exists.";
+    try {
+      if (editingTask) {
+        const current = tasks.find((task) => task.id === editingTask.id);
+        if (!current) return "This task no longer exists.";
+        await dispatch(updateTask({
+          ...payload, id: current.id, status: current.status,
+        })).unwrap();
+      } else {
+        await dispatch(addTask(payload)).unwrap();
       }
-
-      dispatch(
-        updateTask({
-          ...current,
-          ...payload,
-          id: current.id,
-          status: current.status,
-        })
-      );
-    } else {
-      dispatch(
-        addTask({
-          ...payload,
-          status: "Pending",
-        })
-      );
+      closeForm();
+      return null;
+    } catch (err) {
+      return typeof err === "string" ? err : err.message || "Unable to save task";
     }
-
-    closeForm();
   };
 
-  // ======================================
-  // DELETE TASK
-  // ======================================
+  const handleDelete = async () => {
+    if (!deleteItem || saving) return;
+    try {
+      await dispatch(deleteTask(deleteItem.id)).unwrap();
+      setDeleteItem(null);
+    } catch (err) {
+      window.alert(typeof err === "string" ? err : err.message || "Unable to delete task");
+    }
+  };
 
-  const handleDelete = () => {
-    if (!deleteItem) return;
-
-    dispatch(deleteTask(deleteItem.id));
-
-    setDeleteItem(null);
+  const handleStatusChange = async (task, status) => {
+    if (saving || task.status === status) return;
+    try {
+      await dispatch(updateTaskStatus({ id: task.id, status })).unwrap();
+    } catch (err) {
+      window.alert(typeof err === "string" ? err : err.message || "Unable to update status");
+    }
   };
 
   return (
@@ -341,12 +327,19 @@ function Tasks() {
 
         <button
           className="ws-task-add"
+          disabled={loading || saving || employeeLoading || !!employeeError}
           onClick={() => openForm()}
         >
           <Plus size={19} />
           Add Task
         </button>
       </div>
+
+      {loading && <p role="status">Loading tasks...</p>}
+      {saving && <p role="status">Saving changes...</p>}
+      {error && <p role="alert">{error}</p>}
+      {employeeLoading && <p role="status">Loading employees...</p>}
+      {employeeError && <p role="alert">{employeeError}</p>}
 
       {/* STATISTICS CARDS */}
 
@@ -465,7 +458,9 @@ function Tasks() {
 
             <tbody>
 
-              {filtered.length === 0 ? (
+              {loading ? (
+                <tr><td colSpan={6}>Loading tasks...</td></tr>
+              ) : filtered.length === 0 ? (
 
                 <tr>
                   <td colSpan={6}>
@@ -485,7 +480,8 @@ function Tasks() {
                       {tasks.length === 0 && (
                         <button
                           className="ws-task-add"
-                          onClick={() => openForm()}
+                          disabled={loading || saving || employeeLoading || !!employeeError}
+          onClick={() => openForm()}
                         >
                           <Plus size={17} />
                           Add Task
@@ -564,14 +560,8 @@ function Tasks() {
                           task.status
                         )}`}
                         value={task.status}
-                        onChange={(e) =>
-                          dispatch(
-                            updateTask({
-                              ...task,
-                              status: e.target.value,
-                            })
-                          )
-                        }
+                        disabled={saving}
+                        onChange={(e) => handleStatusChange(task, e.target.value)}
                       >
                         {statuses.map((status) => (
                           <option
@@ -602,6 +592,7 @@ function Tasks() {
 
                         <button
                           className="edit"
+                          disabled={saving || employeeLoading || !!employeeError}
                           title="Edit Task"
                           aria-label="Edit Task"
                           onClick={() =>
@@ -613,6 +604,7 @@ function Tasks() {
 
                         <button
                           className="delete"
+                          disabled={saving}
                           title="Delete Task"
                           aria-label="Delete Task"
                           onClick={() =>
@@ -649,7 +641,8 @@ function Tasks() {
 
       {showForm && (
         <TaskForm
-          task={editingTask}
+          task={editingTask ? { ...editingTask, employeeId: editingTask.employeeId ?? editingTask.employee_id } : null}
+          saving={saving}
           employees={activeEmployees}
           onClose={closeForm}
           onSubmit={saveTask}
@@ -672,6 +665,7 @@ function Tasks() {
       {deleteItem && (
         <DeleteTask
           task={deleteItem}
+          saving={saving}
           onClose={() => setDeleteItem(null)}
           onConfirm={handleDelete}
         />

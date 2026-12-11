@@ -1,5 +1,5 @@
 import ProjectForm from "./ProjectForm";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ProjectDetails from "./ProjectDetails";
 import DeleteProject from "./DeleteProject";
@@ -16,9 +16,11 @@ import {
 } from "lucide-react";
 
 import {
+  fetchProjects,
   addProject,
   updateProject,
   deleteProject,
+  clearProjectError,
 } from "../../../../redux/features/projects/projectSlice";
 
 import "./Projects.css";
@@ -26,9 +28,12 @@ import "./Projects.css";
 function Projects() {
   const dispatch = useDispatch();
 
-  const projects = useSelector(
-    (state) => state.projects.projects
-  );
+  const { projects, loading, saving, error } =
+  useSelector((state) => state.projects);
+
+useEffect(() => {
+  dispatch(fetchProjects());
+}, [dispatch]);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -115,31 +120,48 @@ const closeForm = () => {
 };
 
 // Save project using Redux
-const handleSubmit = (projectData) => {
-  if (editingProject) {
-    dispatch(
-      updateProject({
-        id: editingProject.id,
-        ...projectData,
-      })
-    );
-  } else {
-    dispatch(addProject(projectData));
-  }
+const handleSubmit = async (projectData) => {
+  if (saving) return;
 
-  closeForm();
+  try {
+    if (editingProject) {
+      await dispatch(
+        updateProject({
+          id: editingProject.id,
+          ...projectData,
+        })
+      ).unwrap();
+    } else {
+      await dispatch(
+        addProject(projectData)
+      ).unwrap();
+    }
+
+    closeForm();
+
+  } catch (error) {
+    alert(error || "Unable to save project");
+  }
 };
 
   // =========================
   // DELETE PROJECT
   // =========================
+const handleDelete = async () => {
+  if (!deleteItem || saving) return;
 
-  const handleDelete = () => {
-    if (!deleteItem) return;
+  try {
+    await dispatch(
+      deleteProject(deleteItem.id)
+    ).unwrap();
 
-    dispatch(deleteProject(deleteItem.id));
     setDeleteItem(null);
-  };
+
+  } catch (error) {
+    alert(error || "Unable to delete project");
+  }
+};
+ 
 
   const formatDate = (date) => {
     if (!date) return "—";
@@ -158,6 +180,31 @@ const handleSubmit = (projectData) => {
 
   return (
     <div className="ws-projects">
+      {loading && (
+  <p role="status">
+    Loading projects from database...
+  </p>
+)}
+
+{saving && (
+  <p role="status">
+    Saving changes...
+  </p>
+)}
+
+{error && (
+  <div role="alert">
+    <p style={{ color: "red" }}>
+      {error}
+    </p>
+
+    <button
+      onClick={() => dispatch(clearProjectError())}
+    >
+      Dismiss
+    </button>
+  </div>
+)}
 
       {/* PAGE HEADER */}
 

@@ -1,3 +1,4 @@
+
 /* ======================================
    VIEW TASK DETAILS
 ====================================== */
@@ -22,12 +23,14 @@
   box-sizing: border-box;
 }
 
+
 /* BACKDROP */
 
 .ws-td-dialog::backdrop {
   background: #0f172a80;
   backdrop-filter: blur(3px);
 }
+
 
 /* HEADER */
 
@@ -61,11 +64,13 @@
   padding: 4px;
 }
 
+
 /* BODY */
 
 .ws-td-body {
   padding: 25px;
 }
+
 
 /* TASK BANNER */
 
@@ -95,6 +100,7 @@
   font-size: 13px;
 }
 
+
 /* DETAILS GRID */
 
 .ws-td-grid {
@@ -102,6 +108,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
+
 
 /* INFORMATION CARDS */
 
@@ -113,6 +120,7 @@
   border-radius: 10px;
   overflow-wrap: anywhere;
 }
+
 
 /* DESCRIPTION */
 
@@ -130,7 +138,329 @@
   white-space: pre-wrap;
 }
 
-/* FOOTER */
+
+/* ======================================
+   TASK HISTORY SECTION
+====================================== */
+
+.ws-td-history {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ws-td-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ws-td-history-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ws-td-history-heading svg {
+  color: #0d9488;
+}
+
+.ws-td-history-heading h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #102c36;
+}
+
+.ws-td-history-heading > span {
+  padding: 6px 12px;
+  background: #f0fdfa;
+  border: 1px solid #ccfbf1;
+  border-radius: 20px;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ws-td-history-subtitle {
+  color: #64748b;
+  font-size: 13px;
+}
+
+
+/* ======================================
+   HISTORY TIMELINE
+====================================== */
+
+.ws-td-timeline {
+  margin-top: 22px;
+}
+
+.ws-td-timeline-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 20px;
+}
+
+.ws-td-timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 38px;
+  bottom: 0;
+  left: 18px;
+  width: 2px;
+  background: #cbd5e1;
+}
+
+.ws-td-timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+
+/* TIMELINE ICON */
+
+.ws-td-timeline-icon {
+  position: relative;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0fdfa;
+  color: #0d9488;
+  border: 1px solid #ccfbf1;
+  border-radius: 50%;
+}
+
+.ws-td-timeline-icon.created {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.ws-td-timeline-icon.updated {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #e2e8f0;
+}
+
+.ws-td-timeline-icon.status-updated {
+  background: #dbeafe;
+  color: #2563eb;
+  border-color: #bfdbfe;
+}
+
+.ws-td-timeline-icon.reassigned,
+.ws-td-timeline-icon.unassigned {
+  background: #f3e8ff;
+  color: #9333ea;
+  border-color: #e9d5ff;
+}
+
+.ws-td-timeline-icon.deleted {
+  background: #fee2e2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+
+/* TIMELINE CONTENT */
+
+.ws-td-timeline-content {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ws-td-timeline-content:hover {
+  border-color: #0d9488;
+  box-shadow: 0 3px 12px #0d948812;
+}
+
+.ws-td-timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ws-td-timeline-header strong {
+  font-size: 14px;
+  color: #102c36;
+}
+
+.ws-td-timeline-header small {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.ws-td-timeline-content p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.ws-td-history-employee {
+  display: block;
+  margin-top: 10px;
+  font-size: 11px;
+}
+
+
+/* ======================================
+   STATUS CHANGE BADGES
+====================================== */
+
+.ws-td-status-change {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.ws-td-status-change svg {
+  color: #64748b;
+}
+
+.ws-td-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  background: #e2e8f0;
+  color: #475569;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ws-td-status-badge.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.ws-td-status-badge.in-progress {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.ws-td-status-badge.completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+
+/* ======================================
+   LOADING STATE
+====================================== */
+
+.ws-td-history-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 25px;
+  color: #0d9488;
+  font-size: 14px;
+}
+
+.ws-td-spinner {
+  animation: ws-td-spin 1s linear infinite;
+}
+
+@keyframes ws-td-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ======================================
+   EMPTY STATE
+====================================== */
+
+.ws-td-history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  margin-top: 16px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #64748b;
+  text-align: center;
+}
+
+.ws-td-history-empty svg {
+  color: #94a3b8;
+}
+
+.ws-td-history-empty p {
+  font-size: 13px;
+}
+
+
+/* ======================================
+   ERROR STATE
+====================================== */
+
+.ws-td-history-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 15px;
+  margin-top: 16px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.ws-td-history-error svg {
+  flex-shrink: 0;
+}
+
+.ws-td-history-error span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ws-td-history-error button {
+  padding: 6px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: white;
+  color: #b91c1c;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+/* ======================================
+   FOOTER
+====================================== */
 
 .ws-td-footer {
   display: flex;
@@ -141,6 +471,7 @@
   border-top: 1px solid #e2e8f0;
   flex-wrap: wrap;
 }
+
 
 /* BUTTONS */
 
@@ -175,10 +506,41 @@
   outline-offset: 3px;
 }
 
-/* RESPONSIVE DESIGN */
+
+/* ======================================
+   RESPONSIVE DESIGN
+====================================== */
 
 @media (max-width: 540px) {
+
   .ws-td-grid {
     grid-template-columns: 1fr;
+  }
+
+  .ws-td-body {
+    padding: 18px;
+  }
+
+  .ws-td-timeline-item {
+    gap: 10px;
+  }
+
+  .ws-td-timeline-header {
+    flex-direction: column;
+  }
+
+  .ws-td-timeline-content {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .ws-td-spinner {
+    animation: none;
+  }
+
+  .ws-td-timeline-content {
+    transition: none;
   }
 }

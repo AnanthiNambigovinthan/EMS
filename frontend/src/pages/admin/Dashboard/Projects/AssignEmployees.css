@@ -1,0 +1,655 @@
+
+/* ========================================
+   ASSIGN EMPLOYEES MODAL
+======================================== */
+
+.ws-ae-dialog {
+  width: min(600px, calc(100% - 32px));
+  max-height: 90vh;
+  padding: 0;
+  margin: auto;
+  border: none;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #1e293b;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(16, 44, 54, 0.25);
+  animation: ws-ae-open 0.25s ease;
+}
+
+.ws-ae-dialog,
+.ws-ae-dialog * {
+  box-sizing: border-box;
+}
+
+.ws-ae-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+@keyframes ws-ae-open {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ========================================
+   HEADER
+======================================== */
+
+.ws-ae-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px 24px;
+  background: #102c36;
+  color: #ffffff;
+}
+
+.ws-ae-header-content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ws-ae-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  color: #5eead4;
+}
+
+.ws-ae-header h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.ws-ae-header p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: #cbd5e1;
+  overflow-wrap: anywhere;
+}
+
+.ws-ae-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ws-ae-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ========================================
+   BODY
+======================================== */
+
+.ws-ae-body {
+  padding: 24px;
+}
+
+.ws-ae-description {
+  margin: 0 0 20px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ========================================
+   SEARCH BOX
+======================================== */
+
+.ws-ae-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #dbe3e8;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #64748b;
+  transition: all 0.2s ease;
+}
+
+.ws-ae-search:focus-within {
+  border-color: #0d9488;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+}
+
+.ws-ae-search input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.ws-ae-search input::placeholder {
+  color: #94a3b8;
+}
+
+.ws-ae-search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.ws-ae-search-clear:hover {
+  background: #e2e8f0;
+}
+
+/* ========================================
+   EMPLOYEE SUMMARY
+======================================== */
+
+.ws-ae-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.ws-ae-available-count {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.ws-ae-selected-count {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #ccfbf1;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ========================================
+   SELECT ALL
+======================================== */
+
+.ws-ae-select-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: #f1f5f9;
+}
+
+.ws-ae-select-all label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ws-ae-select-all > span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.ws-ae-dialog input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: #0d9488;
+  cursor: pointer;
+}
+
+/* ========================================
+   EMPLOYEE LIST
+======================================== */
+
+.ws-ae-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 300px;
+  padding: 3px 6px 3px 3px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+}
+
+/* ========================================
+   EMPLOYEE CARD
+======================================== */
+
+.ws-ae-employee {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ws-ae-employee:hover {
+  border-color: #0d9488;
+  box-shadow: 0 3px 12px rgba(13, 148, 136, 0.12);
+  transform: translateY(-1px);
+}
+
+.ws-ae-employee.selected {
+  border-color: #0d9488;
+  background: #f0fdfa;
+  box-shadow: 0 0 0 1px #0d9488;
+}
+
+.ws-ae-employee:focus-within {
+  outline: 2px solid #0d9488;
+  outline-offset: 2px;
+}
+
+/* ========================================
+   EMPLOYEE AVATAR
+======================================== */
+
+.ws-ae-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ccfbf1;
+  color: #0f766e;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ws-ae-employee.selected .ws-ae-avatar {
+  background: #0d9488;
+  color: #ffffff;
+}
+
+/* ========================================
+   EMPLOYEE INFORMATION
+======================================== */
+
+.ws-ae-employee-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-ae-employee-info h4 {
+  margin: 0 0 5px;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ws-ae-employee-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #64748b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.ws-ae-dot {
+  color: #94a3b8;
+}
+
+/* ========================================
+   SELECTION INFORMATION
+======================================== */
+
+.ws-ae-selection-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px;
+  margin-top: 18px;
+  border: 1px solid #99f6e4;
+  border-radius: 9px;
+  background: #f0fdfa;
+  color: #0f766e;
+  font-size: 13px;
+}
+
+.ws-ae-selection-info svg {
+  flex-shrink: 0;
+}
+
+.ws-ae-selection-info span {
+  flex: 1;
+}
+
+.ws-ae-selection-info button {
+  border: none;
+  background: transparent;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ========================================
+   LOADING STATE
+======================================== */
+
+.ws-ae-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 180px;
+  color: #0d9488;
+}
+
+.ws-ae-loading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.ws-ae-spinner {
+  animation: ws-ae-spin 0.8s linear infinite;
+}
+
+@keyframes ws-ae-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ========================================
+   ERROR MESSAGE
+======================================== */
+
+.ws-ae-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  margin-bottom: 16px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ws-ae-error svg {
+  flex-shrink: 0;
+}
+
+.ws-ae-load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 180px;
+  padding: 20px;
+  color: #dc2626;
+  text-align: center;
+}
+
+.ws-ae-load-error p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ws-ae-retry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border: 1px solid #0d9488;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #0d9488;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ws-ae-retry:hover {
+  background: #f0fdfa;
+}
+
+/* ========================================
+   EMPTY STATE
+======================================== */
+
+.ws-ae-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  padding: 24px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.ws-ae-empty h3 {
+  margin: 12px 0 6px;
+  color: #334155;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ws-ae-empty p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ========================================
+   FOOTER
+======================================== */
+
+.ws-ae-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 24px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.ws-ae-cancel,
+.ws-ae-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ws-ae-cancel {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+}
+
+.ws-ae-cancel:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.ws-ae-submit {
+  border: 1px solid #0d9488;
+  background: #0d9488;
+  color: #ffffff;
+}
+
+.ws-ae-submit:not(:disabled):hover {
+  border-color: #0f766e;
+  background: #0f766e;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+/* ========================================
+   DISABLED STATE
+======================================== */
+
+.ws-ae-dialog button:disabled,
+.ws-ae-dialog input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ws-ae-submit:disabled {
+  background: #94a3b8;
+  border-color: #94a3b8;
+  box-shadow: none;
+}
+
+.ws-ae-employee:has(input:disabled) {
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ws-ae-dialog button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 3px;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 540px) {
+  .ws-ae-dialog {
+    width: calc(100% - 20px);
+    max-height: 92vh;
+    border-radius: 12px;
+  }
+
+  .ws-ae-header {
+    padding: 18px 16px;
+  }
+
+  .ws-ae-header h2 {
+    font-size: 18px;
+  }
+
+  .ws-ae-header-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .ws-ae-body {
+    padding: 18px 16px;
+  }
+
+  .ws-ae-employee {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .ws-ae-avatar {
+    width: 38px;
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .ws-ae-list {
+    max-height: 260px;
+  }
+
+  .ws-ae-footer {
+    padding: 16px;
+  }
+
+  .ws-ae-cancel,
+  .ws-ae-submit {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .ws-ae-selection-info {
+    font-size: 12px;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-ae-dialog,
+  .ws-ae-spinner {
+    animation: none;
+  }
+
+  .ws-ae-dialog * {
+    transition: none;
+  }
+
+  .ws-ae-employee:hover {
+    transform: none;
+  }
+}

@@ -263,3 +263,414 @@
     height: 50px;
   }
 }
+
+/* ===================================
+   ASSIGNED EMPLOYEES SECTION
+=================================== */
+
+.ws-pd-members {
+  margin-top: 25px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* SECTION HEADER */
+
+.ws-pd-members-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.ws-pd-members-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ws-pd-members-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #ccfbf1;
+  color: #0d9488;
+}
+
+.ws-pd-members-heading h3 {
+  margin: 0 0 5px;
+  color: #102c36;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ws-pd-members-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* ASSIGN EMPLOYEES BUTTON */
+
+.ws-pd-assign-btn,
+.ws-pd-empty-assign {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #0d9488;
+  border-radius: 8px;
+  background: #0d9488;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ws-pd-assign-btn:not(:disabled):hover,
+.ws-pd-empty-assign:not(:disabled):hover {
+  background: #0f766e;
+  border-color: #0f766e;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+  transform: translateY(-1px);
+}
+
+/* ===================================
+   ASSIGNED EMPLOYEE LIST
+=================================== */
+
+.ws-pd-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 320px;
+  padding: 3px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+}
+
+/* EMPLOYEE CARD */
+
+.ws-pd-member-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.ws-pd-member-card:hover {
+  border-color: #0d9488;
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.1);
+  background: #f8fffe;
+}
+
+/* EMPLOYEE AVATAR */
+
+.ws-pd-member-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ccfbf1;
+  color: #0f766e;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* EMPLOYEE INFORMATION */
+
+.ws-pd-member-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-pd-member-info h4 {
+  margin: 0 0 6px;
+  color: #102c36;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ws-pd-member-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #64748b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.ws-pd-member-date {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.ws-pd-member-date svg {
+  color: #0d9488;
+  flex-shrink: 0;
+}
+
+/* REMOVE EMPLOYEE BUTTON */
+
+.ws-pd-remove-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #dc2626;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ws-pd-remove-btn:not(:disabled):hover {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.15);
+}
+
+/* ===================================
+   EMPTY STATE
+=================================== */
+
+.ws-pd-members-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+  padding: 25px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.ws-pd-members-empty > svg {
+  color: #94a3b8;
+}
+
+.ws-pd-members-empty h4 {
+  margin: 14px 0 7px;
+  color: #102c36;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ws-pd-members-empty p {
+  margin: 0 0 18px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ===================================
+   LOADING STATE
+=================================== */
+
+.ws-pd-members-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 150px;
+  color: #0d9488;
+}
+
+.ws-pd-members-loading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.ws-pd-spinner {
+  animation: ws-pd-spin 0.8s linear infinite;
+}
+
+@keyframes ws-pd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===================================
+   ERROR MESSAGES
+=================================== */
+
+.ws-pd-members-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 13px;
+  margin-bottom: 15px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ws-pd-members-error svg {
+  flex-shrink: 0;
+}
+
+.ws-pd-members-load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 170px;
+  padding: 20px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fffafa;
+  color: #dc2626;
+  text-align: center;
+}
+
+.ws-pd-members-load-error p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ws-pd-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border: 1px solid #0d9488;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #0d9488;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.ws-pd-retry-btn:not(:disabled):hover {
+  background: #f0fdfa;
+}
+
+/* ===================================
+   DISABLED BUTTONS
+=================================== */
+
+.ws-pd-dialog button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.ws-pd-assign-btn:disabled,
+.ws-pd-empty-assign:disabled {
+  background: #94a3b8;
+  border-color: #94a3b8;
+}
+
+/* ===================================
+   RESPONSIVE DESIGN
+=================================== */
+
+@media (max-width: 600px) {
+  .ws-pd-members {
+    margin-top: 20px;
+    padding-top: 20px;
+  }
+
+  .ws-pd-members-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ws-pd-assign-btn {
+    width: 100%;
+  }
+
+  .ws-pd-member-card {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .ws-pd-member-avatar {
+    width: 38px;
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .ws-pd-member-info h4 {
+    font-size: 13px;
+  }
+
+  .ws-pd-member-meta {
+    font-size: 11px;
+  }
+
+  .ws-pd-remove-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .ws-pd-members-list {
+    max-height: 280px;
+  }
+
+  .ws-pd-members-empty {
+    padding: 20px 15px;
+  }
+}
+
+/* ===================================
+   REDUCED MOTION
+=================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-pd-dialog *,
+  .ws-pd-spinner {
+    animation: none;
+    transition: none;
+  }
+
+  .ws-pd-assign-btn:hover,
+  .ws-pd-empty-assign:hover {
+    transform: none;
+  }
+}
