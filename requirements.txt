@@ -5,3 +5,6 @@ pymysql
 python-dotenv
 pydantic-settings
 email-validator
+python-jose[cryptography]==3.5.0
+passlib[bcrypt]==1.9.6
+bcrypt==5.1.0

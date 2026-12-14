@@ -1,0 +1,15 @@
+.env
+# Environment variables
+.env
+backend/.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Downloaded packages
+*.whl
+
+# Virtual environments
+venv/
+.venv/

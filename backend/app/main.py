@@ -1,39 +1,26 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import Table
 
-from app.database.connection import Base, engine
+# Database models
+from app.models import Employee, Department
+from app.models.admin import Admin
+
+# Authentication and employee routers
+from app.routers import auth, employee, admin_router
+
+# Projects and tasks routers
 from app.routers.admin import projects, tasks
 
 
-# ==================================
-# TEMPORARY EMPLOYEE TABLE REFERENCE
-# ==================================
-
-if "employees" not in Base.metadata.tables:
-    Table(
-        "employees",
-        Base.metadata,
-        autoload_with=engine,
-        resolve_fks=False
-    )
-
-
-# ==================================
-# FASTAPI APPLICATION
-# ==================================
-
+# FastAPI application
 app = FastAPI(
-    title="Employee Management System",
-    description="EMS Backend API",
+    title="WorkSync EMS Backend",
+    description="Employee Management System APIs",
     version="1.0.0"
 )
 
 
-# ==================================
-# CORS CONFIGURATION
-# ==================================
-
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -46,20 +33,20 @@ app.add_middleware(
 )
 
 
-# ==================================
-# REGISTER API ROUTERS
-# ==================================
+# Authentication and employee APIs
+app.include_router(auth.router)
+app.include_router(employee.router)
+app.include_router(admin_router.router)
 
+
+# Projects and tasks APIs
 app.include_router(projects.router)
 app.include_router(tasks.router)
 
 
-# ==================================
-# HOME ENDPOINT
-# ==================================
-
+# Home endpoint
 @app.get("/")
 def home():
     return {
-        "message": "EMS Backend is running successfully"
+        "message": "WorkSync EMS Backend is running successfully!"
     }

@@ -42,6 +42,7 @@ SessionLocal = sessionmaker(
 # Base class for database models
 Base = declarative_base()
 
+
 # Database dependency
 def get_db():
     db = SessionLocal()

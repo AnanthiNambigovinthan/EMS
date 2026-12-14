@@ -7,9 +7,10 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Node.js
+node_modules/
+dist/
+dist-ssr/
 *.local
 
 # Editor directories and files
@@ -22,12 +23,20 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment variables
 .env
 .env.*
 !.env.example
-.venv/
-venv/
+backend/.env
+
+# Python cache
 __pycache__/
-*.pyc
-node_modules/
+*.py[cod]
+
+# Downloaded packages
 *.whl
+
+# Virtual environments
+venv/
+.venv/

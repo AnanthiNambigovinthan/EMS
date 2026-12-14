@@ -1,10 +1,11 @@
+
 import { Eye, EyeOff } from "lucide-react";
 import "./Login.css";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 
-import { authenticateUser } from "../../data/authStorage";
+import { loginUser } from "../../api/authApi";
 import { startAttendance } from "../../redux/features/attendance/attendanceSlice";
 
 function Login() {
@@ -15,48 +16,36 @@ function Login() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
     try {
-      const user = authenticateUser(identifier, password);
+      const data = await loginUser(identifier.trim(), password);
 
-      if (!user) {
-        alert("Invalid Username, Email or Password");
-        return;
-      }
+      const safeUser = {
+        email: data.email,
+        username: data.username || data.email,
+        role: data.role,
+      };
 
-      if (user.status === "Inactive") {
-        alert("Your account is inactive. Please contact the admin.");
-        return;
-      }
-
-      // Store logged-in user without password
-      const { password: userPassword, ...safeUser } = user;
-
-      if (
-        user.role !== "admin" &&
-        user.role !== "employee"
-      ) {
-        alert("Invalid user role");
-        return;
-      }
-
+      localStorage.setItem("access_token", data.access_token);
       localStorage.setItem(
         "loggedInUser",
         JSON.stringify(safeUser)
       );
 
-      if (user.role === "admin") {
+      if (data.role === "admin") {
         navigate("/admin");
-      } else if (user.role === "employee") {
-        dispatch(startAttendance(user.email));
+      } else if (data.role === "employee") {
+        dispatch(startAttendance(data.email));
         navigate("/employee");
+      } else {
+        throw new Error("Invalid user role");
       }
 
     } catch (error) {
       console.error("Login error:", error);
-      alert("Unable to login. Please try again.");
+      alert(error.message || "Unable to login. Please try again.");
     }
   };
 
@@ -77,27 +66,25 @@ function Login() {
           />
 
           <div className="password-wrapper">
-  <input
-    type={showPassword ? "text" : "password"}
-    placeholder="Enter Password"
-    value={password}
-    onChange={(e) => setPassword(e.target.value)}
-    autoComplete="current-password"
-    required
-  />
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Enter Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
 
-  <button
-    type="button"
-    className="password-toggle"
-    onClick={() => setShowPassword((prev) => !prev)}
-  >
-    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-  </button>
-</div>
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setShowPassword((prev) => !prev)}
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
 
-          <button type="submit">
-            Login
-          </button>
+          <button type="submit">Login</button>
         </form>
       </div>
     </div>

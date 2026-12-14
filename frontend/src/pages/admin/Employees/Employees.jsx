@@ -21,7 +21,7 @@ import EmployeeDetails from "./EmployeeDetails.jsx";
 import DeleteEmployee from "./DeleteEmployee.jsx";
 
 import "./Employees.css";
-
+import { createEmployee } from "../../../api/employeeApi";
 function Employees() {
 
   // ========================================
@@ -162,9 +162,10 @@ function Employees() {
 
     return `EMP${String(maxId + 1).padStart(3, "0")}`;
   };
-const handleAddEmployee = (newEmployee) => {
+const handleAddEmployee = async (newEmployee) => {
   try {
-    saveEmployeeAccount(newEmployee);
+    // Save employee details in MySQL through backend
+    const response = await createEmployee(newEmployee);
 
     const {
       password,
@@ -179,9 +180,11 @@ const handleAddEmployee = (newEmployee) => {
 
     setShowAddForm(false);
 
+    alert(response.message);
+
   } catch (error) {
-    console.error(error);
-    alert("Unable to create employee account");
+    console.error("Employee creation error:", error);
+    alert(error.message || "Unable to create employee account");
   }
 };
 
