@@ -184,6 +184,38 @@ def remove_employee(
 
     try:
 
+        # Check for active tasks assigned to this employee
+        active_tasks_query = text("""
+            SELECT COUNT(*)
+            FROM tasks
+            WHERE project_id = :project_id
+            AND employee_id = :employee_id
+            AND is_deleted = 0
+            AND status IN ('Pending', 'In Progress')
+        """)
+
+        active_task_count = db.execute(
+            active_tasks_query,
+            {
+                "project_id": project_id,
+                "employee_id": employee_id
+            }
+        ).scalar_one()
+
+        # Block removal if active tasks exist
+        if active_task_count > 0:
+
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    f"Cannot remove employee. "
+                    f"This employee has {active_task_count} "
+                    f"active task(s) in this project. "
+                    f"Complete or reassign the tasks first."
+                )
+            )
+
+        # Remove employee if no active tasks exist
         db.delete(member)
         db.commit()
 
@@ -192,6 +224,11 @@ def remove_employee(
             "project_id": project_id,
             "employee_id": employee_id
         }
+
+    except HTTPException:
+
+        db.rollback()
+        raise
 
     except IntegrityError:
 
