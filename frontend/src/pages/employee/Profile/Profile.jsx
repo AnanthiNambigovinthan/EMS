@@ -1,158 +1,176 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./Profile.css";
 
-function readStorage(key, fallback) {
-  try {
-    const saved = localStorage.getItem(key);
-    return saved ? JSON.parse(saved) : fallback;
-  } catch (error) {
-    console.error(`Unable to read ${key}:`, error);
-    return fallback;
+const API_BASE_URL = "http://127.0.0.1:8000";
+
+const getErrorMessage = (data) => {
+  if (typeof data.detail === "string") {
+    return data.detail;
   }
-}
+
+  if (Array.isArray(data.detail)) {
+    return data.detail.map((item) => item.msg).join(", ");
+  }
+
+  return "Something went wrong. Please try again.";
+};
+
+const formatProfile = (data) => ({
+  name: data.full_name || "",
+  email: data.email || "",
+  employeeId: data.employee_id || "",
+  phone: data.phone || "",
+  department: data.department_name || "",
+  designation: data.designation || "",
+  joiningDate: data.joining_date || "",
+  employmentType: data.employment_type || "",
+  status: data.is_active ? "Active" : "Inactive",
+  dateOfBirth: data.date_of_birth || "",
+  gender: data.gender || "",
+  address: data.address || "",
+});
 
 function Profile() {
-  const loggedInUser = readStorage("loggedInUser", null);
-  const employees = readStorage("ws_employees", []);
-  const users = readStorage("ws_users", []);
+  const [loggedInUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("loggedInUser"));
+    } catch {
+      return null;
+    }
+  });
 
-  const employee = employees.find(
-    (item) =>
-      String(item.id) === String(loggedInUser?.employeeId)
-  );
+  const [profile, setProfile] = useState(null);
+  const [originalProfile, setOriginalProfile] = useState(null);
 
-  const storageKey = `employee_profile_${loggedInUser?.employeeId}`;
-  const savedPersonalDetails = readStorage(storageKey, {});
-
-  const initialProfile = {
-    name: employee?.name || loggedInUser?.name || "",
-    email: employee?.email || loggedInUser?.email || "",
-    employeeId: employee?.id || loggedInUser?.employeeId || "",
-    phone: employee?.phone || "",
-    department: employee?.department || "",
-    designation: employee?.designation || "",
-    joiningDate: employee?.joiningDate || "",
-    employmentType: employee?.employmentType || "",
-    status: employee?.status || loggedInUser?.status || "",
-    dateOfBirth: savedPersonalDetails.dateOfBirth || "",
-    gender: savedPersonalDetails.gender || "",
-    address: savedPersonalDetails.address || "",
-  };
-
-  const [profile, setProfile] = useState(initialProfile);
   const [isEditing, setIsEditing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  // Fetch logged-in employee profile
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const token = localStorage.getItem("access_token");
+
+        if (!token) {
+          throw new Error("Login session expired. Please login again.");
+        }
+
+        const response = await fetch(
+          `${API_BASE_URL}/employee/profile/`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(getErrorMessage(data));
+        }
+
+        const formattedProfile = formatProfile(data);
+
+        setProfile(formattedProfile);
+        setOriginalProfile(formattedProfile);
+        setError("");
+      } catch (err) {
+        setError(err.message || "Unable to load your profile.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (loggedInUser?.role === "employee") {
+      fetchProfile();
+    } else {
+      setLoading(false);
+    }
+  }, [loggedInUser]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setProfile((prev) => ({
-      ...prev,
+    setProfile((previous) => ({
+      ...previous,
       [name]: value,
     }));
   };
 
-  const handleSave = (e) => {
+  // Save personal details through FastAPI
+  const handleSave = async (e) => {
     e.preventDefault();
 
-    const updatedName = profile.name.trim();
-    const updatedEmail = profile.email.trim().toLowerCase();
+    if (!profile) return;
+
     const updatedPhone = profile.phone.trim();
-    const employeeId = String(loggedInUser.employeeId);
 
-    if (!updatedName || !updatedEmail) {
-      alert("Name and email are required.");
+    if (updatedPhone && !/^[0-9]{10}$/.test(updatedPhone)) {
+      setError("Please enter a valid 10-digit phone number.");
       return;
     }
 
-    // Check whether another account already uses this email
-    const emailAlreadyUsed = users.some(
-      (user) =>
-        String(user.employeeId) !== employeeId &&
-        user.email?.toLowerCase() === updatedEmail
-    );
+    const token = localStorage.getItem("access_token");
 
-    if (emailAlreadyUsed) {
-      alert("This email address is already used by another account.");
+    if (!token) {
+      setError("Login session expired. Please login again.");
       return;
     }
 
-    // Update Admin's employee records
-    const updatedEmployees = employees.map((item) =>
-      String(item.id) === employeeId
-        ? {
-            ...item,
-            name: updatedName,
-            email: updatedEmail,
-            phone: updatedPhone,
-          }
-        : item
-    );
-
-    // Update the employee's login account
-    const updatedUsers = users.map((user) =>
-      String(user.employeeId) === employeeId
-        ? {
-            ...user,
-            name: updatedName,
-            email: updatedEmail,
-          }
-        : user
-    );
-
-    // Save employee personal information
-    const personalDetails = {
-      dateOfBirth: profile.dateOfBirth,
-      gender: profile.gender,
-      address: profile.address,
-    };
-
-    // Update the currently logged-in user information
-    const updatedLoggedInUser = {
-      ...loggedInUser,
-      name: updatedName,
-      email: updatedEmail,
-    };
+    setSaving(true);
+    setError("");
+    setSuccessMessage("");
 
     try {
-      localStorage.setItem(
-        "ws_employees",
-        JSON.stringify(updatedEmployees)
+      const response = await fetch(
+        `${API_BASE_URL}/employee/profile/`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            full_name: profile.name,
+            phone: updatedPhone || null,
+            date_of_birth: profile.dateOfBirth || null,
+            gender: profile.gender || null,
+            address: profile.address.trim() || null,
+          }),
+        }
       );
 
-      localStorage.setItem(
-        "ws_users",
-        JSON.stringify(updatedUsers)
-      );
+      const data = await response.json();
 
-      localStorage.setItem(
-        storageKey,
-        JSON.stringify(personalDetails)
-      );
+      if (!response.ok) {
+        throw new Error(getErrorMessage(data));
+      }
 
-      localStorage.setItem(
-        "loggedInUser",
-        JSON.stringify(updatedLoggedInUser)
-      );
+      const formattedProfile = formatProfile(data);
 
-      setProfile((prev) => ({
-        ...prev,
-        name: updatedName,
-        email: updatedEmail,
-        phone: updatedPhone,
-      }));
-
+      setProfile(formattedProfile);
+      setOriginalProfile(formattedProfile);
       setIsEditing(false);
-      alert("Your profile has been updated successfully!");
-    } catch (error) {
-      console.error("Unable to update profile:", error);
-      alert("Unable to save your profile. Please try again.");
+      setSuccessMessage("Your profile has been updated successfully!");
+    } catch (err) {
+      setError(err.message || "Unable to update your profile.");
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleCancel = () => {
-    setProfile(initialProfile);
+    setProfile(originalProfile);
     setIsEditing(false);
+    setError("");
+    setSuccessMessage("");
   };
 
   if (!loggedInUser || loggedInUser.role !== "employee") {
@@ -163,7 +181,25 @@ function Profile() {
     );
   }
 
-  if (!employee) {
+  if (loading) {
+    return (
+      <div className="profile-page">
+        <p>Loading your profile...</p>
+      </div>
+    );
+  }
+
+  if (error && !profile) {
+    return (
+      <div className="profile-page">
+        <div className="alert alert-danger">
+          {error}
+        </div>
+      </div>
+    );
+  }
+
+  if (!profile) {
     return (
       <div className="profile-page">
         <h2>Employee details not found.</h2>
@@ -183,7 +219,7 @@ function Profile() {
           <h1>My Profile</h1>
           <p>
             View your employee information and manage
-            your profile details.
+            your personal details.
           </p>
         </div>
 
@@ -191,12 +227,30 @@ function Profile() {
           <button
             type="button"
             className="profile-edit-btn"
-            onClick={() => setIsEditing(true)}
+            onClick={() => {
+              setIsEditing(true);
+              setError("");
+              setSuccessMessage("");
+            }}
           >
             ✎ Edit Profile
           </button>
         )}
       </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="alert alert-danger">
+          {error}
+        </div>
+      )}
+
+      {/* Success Message */}
+      {successMessage && (
+        <div className="alert alert-success">
+          {successMessage}
+        </div>
+      )}
 
       {/* Profile Banner */}
       <div className="profile-banner">
@@ -235,9 +289,7 @@ function Profile() {
                 type="text"
                 name="name"
                 value={profile.name}
-                onChange={handleChange}
-                disabled={!isEditing}
-                required
+                disabled
               />
             </div>
 
@@ -248,7 +300,7 @@ function Profile() {
                 name="dateOfBirth"
                 value={profile.dateOfBirth}
                 onChange={handleChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
               />
             </div>
 
@@ -258,7 +310,7 @@ function Profile() {
                 name="gender"
                 value={profile.gender}
                 onChange={handleChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
               >
                 <option value="">Select Gender</option>
                 <option value="Male">Male</option>
@@ -290,9 +342,7 @@ function Profile() {
                 type="email"
                 name="email"
                 value={profile.email}
-                onChange={handleChange}
-                disabled={!isEditing}
-                required
+                disabled
               />
             </div>
 
@@ -303,7 +353,10 @@ function Profile() {
                 name="phone"
                 value={profile.phone}
                 onChange={handleChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
+                maxLength="10"
+                pattern="[0-9]{10}"
+                title="Enter a 10-digit phone number"
               />
             </div>
 
@@ -313,7 +366,7 @@ function Profile() {
                 name="address"
                 value={profile.address}
                 onChange={handleChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
                 rows="3"
               />
             </div>
@@ -373,6 +426,7 @@ function Profile() {
               type="button"
               className="profile-cancel-btn"
               onClick={handleCancel}
+              disabled={saving}
             >
               Cancel
             </button>
@@ -380,8 +434,9 @@ function Profile() {
             <button
               type="submit"
               className="profile-save-btn"
+              disabled={saving}
             >
-              Save Changes
+              {saving ? "Saving..." : "Save Changes"}
             </button>
 
           </div>
@@ -393,3 +448,4 @@ function Profile() {
 }
 
 export default Profile;
+

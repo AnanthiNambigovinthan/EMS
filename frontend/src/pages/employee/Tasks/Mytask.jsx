@@ -1,94 +1,184 @@
 
-import { useMemo, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useEffect, useMemo, useState } from "react";
 
-import {
-  updateTask,
-} from "../../../redux/features/Task/taskSlice";
+const API_BASE_URL = "http://127.0.0.1:8000";
+
+const getLoggedInUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem("loggedInUser"));
+  } catch {
+    return null;
+  }
+};
+
+const getErrorMessage = (data) => {
+  if (typeof data.detail === "string") {
+    return data.detail;
+  }
+
+  if (Array.isArray(data.detail)) {
+    return data.detail.map((item) => item.msg).join(", ");
+  }
+
+  return "Something went wrong. Please try again.";
+};
 
 function MyTasks() {
-  const dispatch = useDispatch();
-
-  const tasks = useSelector((state) => state.tasks.tasks);
+  const [loggedInUser] = useState(getLoggedInUser);
+  const [tasks, setTasks] = useState([]);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [priorityFilter, setPriorityFilter] = useState("All");
   const [sortOrder, setSortOrder] = useState("nearest");
 
-  // Get logged-in employee
-  let loggedInUser = null;
+  const [loading, setLoading] = useState(true);
+  const [updatingTaskId, setUpdatingTaskId] = useState(null);
+  const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
-  try {
-    loggedInUser = JSON.parse(
-      localStorage.getItem("loggedInUser")
+  // Fetch employee tasks
+  const fetchMyTasks = async () => {
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+      throw new Error("Login session expired. Please login again.");
+    }
+
+    const response = await fetch(
+      `${API_BASE_URL}/employee/tasks/`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
     );
-  } catch (error) {
-    console.error("Unable to read user:", error);
-  }
 
-  const employeeId = loggedInUser?.employeeId;
+    const data = await response.json();
 
-  // Get only employee's assigned tasks
-  const myTasks = useMemo(
-    () =>
-      tasks.filter(
-        (task) =>
-          employeeId &&
-          String(task.employeeId) === String(employeeId)
-      ),
-    [tasks, employeeId]
-  );
+    if (!response.ok) {
+      throw new Error(getErrorMessage(data));
+    }
+
+    setTasks(Array.isArray(data) ? data : []);
+  };
+
+  useEffect(() => {
+    const loadTasks = async () => {
+      try {
+        await fetchMyTasks();
+        setError("");
+      } catch (err) {
+        setError(err.message || "Unable to load your tasks.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (loggedInUser?.role === "employee") {
+      loadTasks();
+    } else {
+      setLoading(false);
+    }
+  }, [loggedInUser]);
+
+  // Update task status
+  const handleStatusChange = async (taskId, newStatus) => {
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+      setError("Login session expired. Please login again.");
+      return;
+    }
+
+    const currentTask = tasks.find(
+      (task) => task.id === taskId
+    );
+
+    if (!currentTask || currentTask.status === newStatus) {
+      return;
+    }
+
+    setUpdatingTaskId(taskId);
+    setError("");
+    setSuccessMessage("");
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/employee/tasks/${taskId}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            status: newStatus,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(getErrorMessage(data));
+      }
+
+      // Update the task with the latest API response
+      setTasks((previousTasks) =>
+        previousTasks.map((task) =>
+          task.id === taskId ? data : task
+        )
+      );
+
+      setSuccessMessage(
+        `Task "${currentTask.title}" status updated to ${newStatus}.`
+      );
+
+    } catch (err) {
+      setError(
+        err.message || "Unable to update task status."
+      );
+    } finally {
+      setUpdatingTaskId(null);
+    }
+  };
 
   // Summary
-  const totalTasks = myTasks.length;
+  const totalTasks = tasks.length;
 
-  const pendingTasks = myTasks.filter(
+  const pendingTasks = tasks.filter(
     (task) => task.status === "Pending"
   ).length;
 
-  const inProgressTasks = myTasks.filter(
+  const inProgressTasks = tasks.filter(
     (task) => task.status === "In Progress"
   ).length;
 
-  const completedTasks = myTasks.filter(
+  const completedTasks = tasks.filter(
     (task) => task.status === "Completed"
   ).length;
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const overdueTasks = myTasks.filter((task) => {
+  const overdueTasks = tasks.filter((task) => {
     if (!task.deadline || task.status === "Completed") {
       return false;
     }
 
-    const deadline = new Date(
-      task.deadline + "T00:00:00"
-    );
-
-    return deadline < today;
+    return new Date(task.deadline + "T00:00:00") < today;
   }).length;
-
-  // Update task status
-  const handleStatusChange = (task, status) => {
-    dispatch(
-      updateTask({
-        ...task,
-        status,
-      })
-    );
-  };
 
   // Search, filter and sort
   const filteredTasks = useMemo(() => {
-    let result = [...myTasks];
+    let result = [...tasks];
 
     if (search.trim()) {
       result = result.filter((task) =>
-        task.title
-          .toLowerCase()
-          .includes(search.toLowerCase())
+        task.title.toLowerCase().includes(search.toLowerCase())
       );
     }
 
@@ -119,13 +209,7 @@ function MyTasks() {
     });
 
     return result;
-  }, [
-    myTasks,
-    search,
-    statusFilter,
-    priorityFilter,
-    sortOrder,
-  ]);
+  }, [tasks, search, statusFilter, priorityFilter, sortOrder]);
 
   const getPriorityClass = (priority) => {
     switch (priority) {
@@ -159,6 +243,16 @@ function MyTasks() {
     ).toLocaleDateString("en-IN");
   };
 
+  if (!loggedInUser || loggedInUser.role !== "employee") {
+    return (
+      <div className="container py-5">
+        <div className="alert alert-warning">
+          Please log in with your employee account to view your tasks.
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="container-fluid py-4">
 
@@ -166,246 +260,252 @@ function MyTasks() {
       <div className="mb-4">
         <h2 className="fw-bold">My Tasks</h2>
         <p className="text-muted">
-          Welcome, {loggedInUser?.name || "Employee"}.
+          Welcome, {loggedInUser.name || "Employee"}.
           Manage your assigned tasks here.
         </p>
       </div>
 
-      {!loggedInUser ? (
-        <div className="alert alert-warning">
-          Please log in to view your tasks.
+      {/* Error Message */}
+      {error && (
+        <div className="alert alert-danger alert-dismissible">
+          {error}
+          <button
+            type="button"
+            className="btn-close"
+            onClick={() => setError("")}
+          />
         </div>
-      ) : (
-        <>
-          {/* Summary Cards */}
+      )}
+
+      {/* Success Message */}
+      {successMessage && (
+        <div className="alert alert-success alert-dismissible">
+          {successMessage}
+          <button
+            type="button"
+            className="btn-close"
+            onClick={() => setSuccessMessage("")}
+          />
+        </div>
+      )}
+
+      {/* Summary Cards */}
+      <div className="row g-3 mb-4">
+
+        <div className="col-xl-3 col-md-4 col-6">
+          <div className="card shadow-sm border-0 h-100">
+            <div className="card-body">
+              <p className="text-muted mb-1">Total Tasks</p>
+              <h3 className="fw-bold">{totalTasks}</h3>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-xl-3 col-md-4 col-6">
+          <div className="card shadow-sm border-0 h-100">
+            <div className="card-body">
+              <p className="text-muted mb-1">Pending</p>
+              <h3 className="fw-bold text-warning">
+                {pendingTasks}
+              </h3>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-xl-3 col-md-4 col-6">
+          <div className="card shadow-sm border-0 h-100">
+            <div className="card-body">
+              <p className="text-muted mb-1">In Progress</p>
+              <h3 className="fw-bold text-primary">
+                {inProgressTasks}
+              </h3>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-xl-3 col-md-4 col-6">
+          <div className="card shadow-sm border-0 h-100">
+            <div className="card-body">
+              <p className="text-muted mb-1">Completed</p>
+              <h3 className="fw-bold text-success">
+                {completedTasks}
+              </h3>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      {/* Overdue Alert */}
+      {overdueTasks > 0 && (
+        <div className="alert alert-danger">
+          You have {overdueTasks} overdue task(s).
+          Please check your deadlines.
+        </div>
+      )}
+
+      {/* Task Management */}
+      <div className="card shadow-sm border-0">
+        <div className="card-body">
+
+          <h5 className="fw-bold mb-3">Assigned Tasks</h5>
+
+          {/* Filters */}
           <div className="row g-3 mb-4">
 
-            <div className="col-xl-3 col-md-4 col-6">
-              <div className="card shadow-sm border-0 h-100">
-                <div className="card-body">
-                  <p className="text-muted mb-1">Total Tasks</p>
-                  <h3 className="fw-bold">{totalTasks}</h3>
-                </div>
-              </div>
+            <div className="col-lg-4 col-md-6">
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Search task title..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
             </div>
 
-            <div className="col-xl-3 col-md-4 col-6">
-              <div className="card shadow-sm border-0 h-100">
-                <div className="card-body">
-                  <p className="text-muted mb-1">Pending</p>
-                  <h3 className="fw-bold text-warning">
-                    {pendingTasks}
-                  </h3>
-                </div>
-              </div>
+            <div className="col-lg-2 col-md-6">
+              <select
+                className="form-select"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="All">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
             </div>
 
-            <div className="col-xl-3 col-md-4 col-6">
-              <div className="card shadow-sm border-0 h-100">
-                <div className="card-body">
-                  <p className="text-muted mb-1">In Progress</p>
-                  <h3 className="fw-bold text-primary">
-                    {inProgressTasks}
-                  </h3>
-                </div>
-              </div>
+            <div className="col-lg-2 col-md-6">
+              <select
+                className="form-select"
+                value={priorityFilter}
+                onChange={(e) => setPriorityFilter(e.target.value)}
+              >
+                <option value="All">All Priority</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
             </div>
 
-            <div className="col-xl-3 col-md-4 col-6">
-              <div className="card shadow-sm border-0 h-100">
-                <div className="card-body">
-                  <p className="text-muted mb-1">Completed</p>
-                  <h3 className="fw-bold text-success">
-                    {completedTasks}
-                  </h3>
-                </div>
-              </div>
+            <div className="col-lg-3 col-md-6">
+              <select
+                className="form-select"
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value)}
+              >
+                <option value="nearest">Nearest Deadline</option>
+                <option value="latest">Latest Deadline</option>
+              </select>
             </div>
 
           </div>
 
-          {/* Overdue Alert */}
-          {overdueTasks > 0 && (
-            <div className="alert alert-danger">
-              You have {overdueTasks} overdue task(s).
-              Please check your deadlines.
+          {/* Task Table */}
+          {loading ? (
+            <div className="text-center py-5">
+              Loading your assigned tasks...
+            </div>
+          ) : filteredTasks.length === 0 ? (
+            <div className="text-center py-5">
+              <h5>
+                {tasks.length === 0
+                  ? "No tasks assigned yet"
+                  : "No matching tasks found"}
+              </h5>
+              <p className="text-muted">
+                {tasks.length === 0
+                  ? "Tasks assigned by Admin will appear here."
+                  : "Try changing your search or filters."}
+              </p>
+            </div>
+          ) : (
+            <div className="table-responsive">
+              <table className="table table-hover align-middle">
+
+                <thead>
+                  <tr>
+                    <th>Task</th>
+                    <th>Description</th>
+                    <th>Deadline</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {filteredTasks.map((task) => {
+                    const isOverdue =
+                      task.deadline &&
+                      task.status !== "Completed" &&
+                      new Date(task.deadline + "T00:00:00") < today;
+
+                    return (
+                      <tr key={task.id}>
+                        <td className="fw-semibold">
+                          {task.title}
+                        </td>
+
+                        <td>{task.description}</td>
+
+                        <td>
+                          {formatDate(task.deadline)}
+
+                          {isOverdue && (
+                            <div className="text-danger small">
+                              Overdue
+                            </div>
+                          )}
+                        </td>
+
+                        <td>
+                          <span
+                            className={`badge ${getPriorityClass(task.priority)}`}
+                          >
+                            {task.priority}
+                          </span>
+                        </td>
+
+                        <td>
+                          <select
+                            className={`form-select form-select-sm ${getStatusClass(task.status)}`}
+                            style={{ minWidth: "140px" }}
+                            value={task.status}
+                            disabled={updatingTaskId === task.id}
+                            onChange={(e) =>
+                              handleStatusChange(
+                                task.id,
+                                e.target.value
+                              )
+                            }
+                          >
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                          </select>
+
+                          {updatingTaskId === task.id && (
+                            <small className="text-muted">
+                              Updating...
+                            </small>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+
+              </table>
             </div>
           )}
 
-          {/* Task Management */}
-          <div className="card shadow-sm border-0">
-            <div className="card-body">
+          <p className="text-muted small mb-0">
+            Showing {filteredTasks.length} of {totalTasks} tasks
+          </p>
 
-              <h5 className="fw-bold mb-3">
-                Assigned Tasks
-              </h5>
-
-              {/* Filters */}
-              <div className="row g-3 mb-4">
-
-                <div className="col-lg-4 col-md-6">
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Search task title..."
-                    value={search}
-                    onChange={(e) =>
-                      setSearch(e.target.value)
-                    }
-                  />
-                </div>
-
-                <div className="col-lg-2 col-md-6">
-                  <select
-                    className="form-select"
-                    value={statusFilter}
-                    onChange={(e) =>
-                      setStatusFilter(e.target.value)
-                    }
-                  >
-                    <option value="All">All Status</option>
-                    <option value="Pending">Pending</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Completed">Completed</option>
-                  </select>
-                </div>
-
-                <div className="col-lg-2 col-md-6">
-                  <select
-                    className="form-select"
-                    value={priorityFilter}
-                    onChange={(e) =>
-                      setPriorityFilter(e.target.value)
-                    }
-                  >
-                    <option value="All">All Priority</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
-                  </select>
-                </div>
-
-                <div className="col-lg-3 col-md-6">
-                  <select
-                    className="form-select"
-                    value={sortOrder}
-                    onChange={(e) =>
-                      setSortOrder(e.target.value)
-                    }
-                  >
-                    <option value="nearest">
-                      Nearest Deadline
-                    </option>
-                    <option value="latest">
-                      Latest Deadline
-                    </option>
-                  </select>
-                </div>
-
-              </div>
-
-              {/* Task Table */}
-              {filteredTasks.length === 0 ? (
-                <div className="text-center py-5">
-                  <h5>No matching tasks found</h5>
-                  <p className="text-muted">
-                    Try changing your search or filters.
-                  </p>
-                </div>
-              ) : (
-                <div className="table-responsive">
-                  <table className="table table-hover align-middle">
-
-                    <thead>
-                      <tr>
-                        <th>Task</th>
-                        <th>Description</th>
-                        <th>Deadline</th>
-                        <th>Priority</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {filteredTasks.map((task) => {
-                        const isOverdue =
-                          task.deadline &&
-                          task.status !== "Completed" &&
-                          new Date(
-                            task.deadline + "T00:00:00"
-                          ) < today;
-
-                        return (
-                          <tr key={task.id}>
-                            <td className="fw-semibold">
-                              {task.title}
-                            </td>
-
-                            <td>{task.description}</td>
-
-                            <td>
-                              {formatDate(task.deadline)}
-
-                              {isOverdue && (
-                                <div className="text-danger small">
-                                  Overdue
-                                </div>
-                              )}
-                            </td>
-
-                            <td>
-                              <span
-                                className={`badge ${getPriorityClass(
-                                  task.priority
-                                )}`}
-                              >
-                                {task.priority}
-                              </span>
-                            </td>
-
-                            <td>
-                              <select
-                                className={`form-select form-select-sm ${getStatusClass(
-                                  task.status
-                                )}`}
-                                value={task.status}
-                                onChange={(e) =>
-                                  handleStatusChange(
-                                    task,
-                                    e.target.value
-                                  )
-                                }
-                              >
-                                <option value="Pending">
-                                  Pending
-                                </option>
-
-                                <option value="In Progress">
-                                  In Progress
-                                </option>
-
-                                <option value="Completed">
-                                  Completed
-                                </option>
-                              </select>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-
-                  </table>
-                </div>
-              )}
-
-              <p className="text-muted small mb-0">
-                Showing {filteredTasks.length} of {myTasks.length} tasks
-              </p>
-
-            </div>
-          </div>
-        </>
-      )}
+        </div>
+      </div>
     </div>
   );
 }

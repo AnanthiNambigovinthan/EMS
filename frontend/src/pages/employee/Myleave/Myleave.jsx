@@ -1,14 +1,8 @@
 
 import { useEffect, useState } from "react";
-
-import {
-  applyLeave,
-  getEmployeeLeaves,
-  cancelLeave,
-  calculateLeaveDays,
-} from "../../../data/leaveStorage";
-
 import "./Myleave.css";
+
+const API_BASE_URL = "http://127.0.0.1:8000";
 
 // Get logged-in employee
 const getLoggedInUser = () => {
@@ -30,6 +24,36 @@ const getToday = () => {
   return `${year}-${month}-${day}`;
 };
 
+// Calculate working days, excluding weekends
+const calculateWorkingDays = (startDate, endDate) => {
+  if (!startDate || !endDate || endDate < startDate) return 0;
+
+  let totalDays = 0;
+  const currentDate = new Date(`${startDate}T00:00:00`);
+  const lastDate = new Date(`${endDate}T00:00:00`);
+
+  while (currentDate <= lastDate) {
+    if (currentDate.getDay() !== 0 && currentDate.getDay() !== 6) {
+      totalDays++;
+    }
+
+    currentDate.setDate(currentDate.getDate() + 1);
+  }
+
+  return totalDays;
+};
+
+// Read API error response
+const getErrorMessage = (data) => {
+  if (typeof data.detail === "string") return data.detail;
+
+  if (Array.isArray(data.detail)) {
+    return data.detail.map((item) => item.msg).join(", ");
+  }
+
+  return "Something went wrong. Please try again.";
+};
+
 function MyLeaves() {
   const [user] = useState(getLoggedInUser);
 
@@ -43,30 +67,57 @@ function MyLeaves() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Load employee leave requests
-  useEffect(() => {
-    if (!user?.employeeId) return;
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
-    const refreshLeaves = () => {
-      setLeaves(getEmployeeLeaves(user.employeeId));
+  // Get JWT token
+  const getAuthHeaders = () => {
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+      throw new Error("Login session expired. Please login again.");
+    }
+
+    return {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
     };
+  };
+
+  // Load employee leave requests from MySQL
+  const refreshLeaves = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/leaves/`, {
+        method: "GET",
+        headers: getAuthHeaders(),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(getErrorMessage(data));
+      }
+
+      setLeaves(data);
+      setError("");
+    } catch (err) {
+      setError(err.message || "Unable to load leave requests.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!user || user.role !== "employee") {
+      setLoading(false);
+      return;
+    }
 
     refreshLeaves();
-
-    window.addEventListener("storage", refreshLeaves);
-    window.addEventListener("focus", refreshLeaves);
-
-    return () => {
-      window.removeEventListener("storage", refreshLeaves);
-      window.removeEventListener("focus", refreshLeaves);
-    };
   }, [user]);
 
   // Calculate leave days
-  const totalDays =
-    fromDate && toDate
-      ? calculateLeaveDays(fromDate, toDate)
-      : 0;
+  const totalDays = calculateWorkingDays(fromDate, toDate);
 
   // Summary counts
   const totalLeaves = leaves.length;
@@ -98,17 +149,12 @@ function MyLeaves() {
     });
   };
 
-  // Submit leave application
-  const handleSubmit = (e) => {
+  // Submit leave application through FastAPI
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
     setSuccess("");
-
-    if (!user?.employeeId || !user?.email) {
-      setError("Employee login details not found. Please login again.");
-      return;
-    }
 
     if (!leaveType || !fromDate || !toDate || !reason.trim()) {
       setError("Please fill in all fields.");
@@ -125,47 +171,77 @@ function MyLeaves() {
       return;
     }
 
+    if (reason.trim().length < 5) {
+      setError("Reason must contain at least 5 characters.");
+      return;
+    }
+
+    setSubmitting(true);
+
     try {
-      applyLeave({
-        employeeId: user.employeeId,
-        employeeEmail: user.email,
-        employeeName: user.name || "",
-        leaveType,
-        fromDate,
-        toDate,
-        reason: reason.trim(),
+      const response = await fetch(`${API_BASE_URL}/leaves/`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          leaveType,
+          fromDate,
+          toDate,
+          reason: reason.trim(),
+        }),
       });
 
-      setLeaves(getEmployeeLeaves(user.employeeId));
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(getErrorMessage(data));
+      }
 
       setLeaveType("");
       setFromDate("");
       setToDate("");
       setReason("");
 
+      await refreshLeaves();
+
       setSuccess("Leave application submitted successfully!");
     } catch (err) {
       setError(err.message || "Unable to submit leave request.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  // Cancel pending leave
-  const handleCancel = (leaveId) => {
+  // Cancel pending leave through FastAPI
+  const handleCancel = async (leaveId) => {
     const confirmed = window.confirm(
       "Are you sure you want to cancel this leave request?"
     );
 
     if (!confirmed) return;
 
-    try {
-      cancelLeave(leaveId, user.employeeId);
+    setError("");
+    setSuccess("");
 
-      setLeaves(getEmployeeLeaves(user.employeeId));
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/leaves/${leaveId}/cancel`,
+        {
+          method: "PATCH",
+          headers: getAuthHeaders(),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(getErrorMessage(data));
+      }
+
+      await refreshLeaves();
+
       setSuccess("Leave request cancelled successfully!");
-      setError("");
     } catch (err) {
       setError(err.message || "Unable to cancel leave.");
-      setSuccess("");
     }
   };
 
@@ -306,6 +382,7 @@ function MyLeaves() {
                   <option value="Casual Leave">Casual Leave</option>
                   <option value="Sick Leave">Sick Leave</option>
                   <option value="Earned Leave">Earned Leave</option>
+                  <option value="Emergency Leave">Emergency Leave</option>
                   <option value="Unpaid Leave">Unpaid Leave</option>
                 </select>
               </div>
@@ -389,8 +466,9 @@ function MyLeaves() {
                 <button
                   type="submit"
                   className="btn btn-primary px-4"
+                  disabled={submitting}
                 >
-                  Submit Leave Request
+                  {submitting ? "Submitting..." : "Submit Leave Request"}
                 </button>
               </div>
 
@@ -429,7 +507,13 @@ function MyLeaves() {
 
               <tbody>
 
-                {leaves.length > 0 ? (
+                {loading ? (
+                  <tr>
+                    <td colSpan="8" className="text-center py-5">
+                      Loading leave requests...
+                    </td>
+                  </tr>
+                ) : leaves.length > 0 ? (
                   [...leaves]
                     .sort(
                       (a, b) =>

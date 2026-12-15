@@ -1,31 +1,69 @@
 
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import "./Dashboard.css";
 
+const API_BASE_URL = "http://127.0.0.1:8000";
+
+// Common API request function
+async function apiRequest(url) {
+  const token = localStorage.getItem("access_token");
+
+  if (!token) {
+    throw new Error("Please log in again. Access token not found.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}${url}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(
+      typeof data.detail === "string"
+        ? data.detail
+        : `API request failed (${response.status})`
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+// Handle different possible API response formats
+function getAttendanceRecords(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.records)) return data.records;
+  if (Array.isArray(data?.attendance)) return data.attendance;
+  if (Array.isArray(data?.items)) return data.items;
+
+  return [];
+}
+
 function Dashboard() {
-  // Get logged-in employee
   const loggedInUser = JSON.parse(
     localStorage.getItem("loggedInUser") || "null"
   );
 
-  // Get Redux data
-  const { attendanceRecords = [], activeSession } = useSelector(
-    (state) => state.attendance
-  );
-
-  const allTasks = useSelector(
-    (state) => state.tasks.tasks || []
-  );
-
+  // Keep existing announcements from Redux
   const announcements = useSelector(
-    (state) => state.announcements.announcements || []
+    (state) => state.announcements?.announcements || []
   );
 
-  // Employee details
-  const employeeId = loggedInUser?.employeeId;
-  const employeeEmail = loggedInUser?.email;
+  // API data
+  const [attendanceRecords, setAttendanceRecords] = useState([]);
+  const [activeSession, setActiveSession] = useState(null);
+  const [myTasks, setMyTasks] = useState([]);
 
-  // Today's date in YYYY-MM-DD format
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Current date
   const now = new Date();
 
   const today = [
@@ -36,36 +74,111 @@ function Dashboard() {
 
   const currentMonth = today.slice(0, 7);
 
-  // Employee attendance only
-  const myAttendance = attendanceRecords.filter(
-    (record) => record.employeeEmail === employeeEmail
-  );
+  // Fetch Attendance and Tasks from FastAPI
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadDashboardData() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1;
+
+        const [monthlyResult, tasksResult, sessionResult] =
+          await Promise.allSettled([
+            apiRequest(
+              `/attendance/monthly?year=${year}&month=${month}`
+            ),
+            apiRequest("/employee/tasks/"),
+            apiRequest("/attendance/current"),
+          ]);
+
+        if (!isMounted) return;
+
+        // Attendance records
+        if (monthlyResult.status === "fulfilled") {
+          setAttendanceRecords(
+            getAttendanceRecords(monthlyResult.value)
+          );
+        } else {
+          setError(
+            "Unable to load attendance: " +
+              monthlyResult.reason.message
+          );
+        }
+
+        // Employee tasks
+        if (tasksResult.status === "fulfilled") {
+          setMyTasks(
+            Array.isArray(tasksResult.value)
+              ? tasksResult.value
+              : []
+          );
+        } else {
+          setError(
+            (previous) =>
+              previous ||
+              "Unable to load tasks: " +
+                tasksResult.reason.message
+          );
+        }
+
+        // Active attendance session
+        if (sessionResult.status === "fulfilled") {
+          setActiveSession(sessionResult.value);
+        } else if (sessionResult.reason.status === 404) {
+          // No active session is normal after check-out
+          setActiveSession(null);
+        } else {
+          setError(
+            (previous) =>
+              previous ||
+              "Unable to load current attendance."
+          );
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(err.message || "Unable to load dashboard data.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadDashboardData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Today's attendance
-  const todayAttendance = myAttendance.find(
-    (record) => record.date === today
-  );
+  const todayAttendance = attendanceRecords.find((record) => {
+    const recordDate =
+      record.attendance_date || record.date;
 
-  // Check active attendance session
-  const isCheckedIn =
-    activeSession?.employeeEmail === employeeEmail;
+    return recordDate === today;
+  });
 
-  // Current month attendance
-  const monthlyAttendance = myAttendance.filter(
-    (record) => record.date.startsWith(currentMonth)
-  );
+  const isCheckedIn = Boolean(activeSession);
+
+  // Monthly attendance
+  const monthlyAttendance = attendanceRecords.filter((record) => {
+    const recordDate =
+      record.attendance_date || record.date || "";
+
+    return recordDate.startsWith(currentMonth);
+  });
 
   const presentDays = monthlyAttendance.filter(
     (record) => record.status === "Present"
   ).length;
 
-  // Employee tasks only
-  const myTasks = allTasks.filter(
-    (task) =>
-      employeeId != null &&
-      String(task.employeeId) === String(employeeId)
-  );
-
+  // Task statistics
   const pendingTasks = myTasks.filter(
     (task) => task.status === "Pending"
   ).length;
@@ -74,7 +187,14 @@ function Dashboard() {
     (task) => task.status === "Completed"
   ).length;
 
-  const latestTasks = [...myTasks].slice(-5).reverse();
+  // Latest tasks
+  const latestTasks = [...myTasks]
+    .sort(
+      (a, b) =>
+        new Date(b.created_at || b.createdAt || 0) -
+        new Date(a.created_at || a.createdAt || 0)
+    )
+    .slice(0, 5);
 
   // Latest announcements
   const latestAnnouncements = [...announcements]
@@ -117,6 +237,19 @@ function Dashboard() {
   const formatTime = (time) => {
     if (!time) return "--:--";
 
+    // Handle MySQL TIME values such as 09:30:00
+    if (/^\d{2}:\d{2}(:\d{2})?$/.test(time)) {
+      const [hours, minutes] = time.split(":");
+
+      return new Date(
+        2000, 0, 1, Number(hours), Number(minutes)
+      ).toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      });
+    }
+
     return new Date(time).toLocaleTimeString("en-IN", {
       hour: "2-digit",
       minute: "2-digit",
@@ -124,14 +257,16 @@ function Dashboard() {
     });
   };
 
-  // Actual check-in and check-out times
   const checkInTime =
+    todayAttendance?.login_time ||
     todayAttendance?.loginTime ||
-    (isCheckedIn ? activeSession?.loginTime : null);
+    activeSession?.login_time ||
+    activeSession?.loginTime;
 
-  const checkOutTime = todayAttendance?.logoutTime;
+  const checkOutTime =
+    todayAttendance?.logout_time ||
+    todayAttendance?.logoutTime;
 
-  // Attendance status
   const attendanceStatus = isCheckedIn
     ? "Checked In"
     : todayAttendance
@@ -162,6 +297,17 @@ function Dashboard() {
         </span>
       </div>
 
+      {/* Loading and Error Messages */}
+      {loading && (
+        <p>Loading your dashboard...</p>
+      )}
+
+      {error && (
+        <div className="alert alert-warning">
+          {error}
+        </div>
+      )}
+
       {/* Statistics */}
       <div className="employee-statistics">
         {statistics.map((item) => (
@@ -172,7 +318,7 @@ function Dashboard() {
 
             <div>
               <p>{item.title}</p>
-              <h2>{item.value}</h2>
+              <h2>{loading ? "--" : item.value}</h2>
             </div>
           </div>
         ))}
@@ -190,12 +336,11 @@ function Dashboard() {
             </div>
 
             <span className={`attendance-status ${statusClass}`}>
-              ● {attendanceStatus}
+              ● {loading ? "Loading..." : attendanceStatus}
             </span>
           </div>
 
           <div className="attendance-time-container">
-
             <div className="attendance-time-box">
               <span className="attendance-icon checkin-icon">
                 ↗
@@ -213,7 +358,6 @@ function Dashboard() {
               <p>Check Out</p>
               <h2>{formatTime(checkOutTime)}</h2>
             </div>
-
           </div>
 
           <div className="attendance-footer">
@@ -246,10 +390,10 @@ function Dashboard() {
               </p>
 
               <p>
-                Employee ID: {employeeId || "Not Available"}
+                Employee ID: {loggedInUser?.employeeId || "Not Available"}
               </p>
 
-              <p>{employeeEmail || ""}</p>
+              <p>{loggedInUser?.email || ""}</p>
             </div>
           </div>
         </div>
@@ -258,12 +402,16 @@ function Dashboard() {
         <div className="employee-dashboard-card employee-task-card">
           <div className="employee-card-heading">
             <h3>My Recent Tasks</h3>
-            <span>{myTasks.length} Tasks</span>
+            <span>{loading ? "--" : myTasks.length} Tasks</span>
           </div>
 
           <div className="employee-task-list">
             {latestTasks.length === 0 ? (
-              <p>No tasks assigned to you yet.</p>
+              <p>
+                {loading
+                  ? "Loading tasks..."
+                  : "No tasks assigned to you yet."}
+              </p>
             ) : (
               latestTasks.map((task) => (
                 <div className="employee-task-item" key={task.id}>
@@ -296,7 +444,7 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* Announcements */}
+        {/* Announcements - Existing Redux Data */}
         <div className="employee-dashboard-card">
           <h3>Announcements</h3>
 
