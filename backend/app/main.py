@@ -1,15 +1,20 @@
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-# Database models
-from app.models import Employee, Department
+# Import database models
+from app.models import Employee, Department, Attendance
 from app.models.admin import Admin
 
-# Authentication and employee routers
+# Import teammate routers
 from app.routers import auth, employee, admin_router
-
-# Projects and tasks routers
 from app.routers.admin import projects, tasks
+
+# Import your employee routers
+from app.routers.employee_attendance import router as attendance_router
+from app.routers.employee_leaves import router as leave_router
+from app.routers.employee_task import router as employee_tasks_router
+from app.routers.employee_profile import router as employee_profile_router
 
 
 # FastAPI application
@@ -36,12 +41,19 @@ app.add_middleware(
 # Authentication and employee APIs
 app.include_router(auth.router)
 app.include_router(employee.router)
-app.include_router(admin_router.router)
 
+# Admin APIs
+app.include_router(admin_router.router)
 
 # Projects and tasks APIs
 app.include_router(projects.router)
 app.include_router(tasks.router)
+
+# Your employee APIs
+app.include_router(attendance_router)
+app.include_router(leave_router)
+app.include_router(employee_tasks_router)
+app.include_router(employee_profile_router)
 
 
 # Home endpoint
