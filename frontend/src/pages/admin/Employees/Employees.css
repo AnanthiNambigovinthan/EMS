@@ -1,4 +1,3 @@
-
 /* ========================================
    EMPLOYEE MANAGEMENT CONTAINER
 ======================================== */
@@ -37,7 +36,9 @@
   margin: 0;
 }
 
-/* Add Employee Button */
+/* ========================================
+   ADD EMPLOYEE BUTTON
+======================================== */
 
 .ws-add-employee {
   display: flex;
@@ -75,8 +76,6 @@
   margin-bottom: 28px;
 }
 
-/* Card Colours */
-
 .ws-employee-stat.teal {
   --stat-color: #0d9488;
   --stat-light: #ccfbf1;
@@ -96,8 +95,6 @@
   --stat-color: #2563eb;
   --stat-light: #dbeafe;
 }
-
-/* Summary Card */
 
 .ws-employee-stat {
   display: flex;
@@ -371,14 +368,267 @@
   cursor: not-allowed;
   opacity: 0.65;
 }
-/* Login Credentials */
+
+/* ========================================
+   TABLE FOOTER
+======================================== */
+
+.ws-employee-table-footer {
+  padding: 18px 23px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* ========================================
+   COMMON MODAL STYLING
+======================================== */
+
+dialog.ws-employee-modal,
+dialog.ws-details-modal,
+dialog.ws-delete-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+
+  background: #ffffff;
+  color: #102c36;
+
+  max-height: 90vh;
+  max-height: 90dvh;
+  max-width: calc(100vw - 32px);
+
+  box-sizing: border-box;
+  overflow: auto;
+
+  box-shadow: 0 20px 70px rgba(15, 23, 42, 0.25);
+}
+
+dialog.ws-employee-modal:not([open]),
+dialog.ws-details-modal:not([open]),
+dialog.ws-delete-modal:not([open]) {
+  display: none;
+}
+
+dialog.ws-employee-modal[open],
+dialog.ws-details-modal[open],
+dialog.ws-delete-modal[open] {
+  animation: wsModalAppear 0.2s ease-out;
+}
+
+.ws-employee-modal::backdrop,
+.ws-details-modal::backdrop,
+.ws-delete-modal::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+@keyframes wsModalAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ========================================
+   ADD AND EDIT EMPLOYEE MODAL
+======================================== */
+
+dialog.ws-employee-modal {
+  width: 850px;
+}
+
+.ws-employee-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 22px 26px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ws-employee-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ws-employee-modal-title h2,
+.ws-employee-modal-title h3 {
+  margin: 0 0 5px;
+  font-size: 21px;
+  font-weight: 700;
+  color: #102c36;
+}
+
+.ws-employee-modal-title p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.ws-employee-modal-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 12px;
+  background: #ccfbf1;
+  color: #0d9488;
+}
+
+.ws-employee-modal-close {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f1f5f9;
+  color: #64748b;
+  border: none;
+  border-radius: 8px;
+
+  cursor: pointer;
+}
+
+.ws-employee-modal-close:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* ========================================
+   EMPLOYEE FORM BODY
+======================================== */
+
+.ws-employee-form-body {
+  padding: 25px 26px;
+}
+
+.ws-employee-section-title,
+.ws-form-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f766e;
+
+  padding-bottom: 12px;
+  margin: 0 0 18px;
+
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ws-employee-form-grid,
+.ws-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.ws-employee-form-group,
+.ws-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ws-employee-form-group label,
+.ws-form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.ws-employee-modal input:not([type="checkbox"]):not([type="radio"]),
+.ws-employee-modal select,
+.ws-employee-modal textarea {
+  width: 100%;
+  min-width: 0;
+
+  padding: 11px 13px;
+  box-sizing: border-box;
+
+  font-family: inherit;
+  font-size: 13px;
+  color: #334155;
+
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+
+  outline: none;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.ws-employee-modal input:focus,
+.ws-employee-modal select:focus,
+.ws-employee-modal textarea:focus {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+}
+
+.ws-employee-modal input::placeholder,
+.ws-employee-modal textarea::placeholder {
+  color: #94a3b8;
+}
+
+.ws-employee-modal textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.ws-employee-modal input:disabled,
+.ws-employee-modal select:disabled,
+.ws-employee-modal textarea:disabled,
+.ws-employee-modal input:read-only {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.ws-employee-modal .ws-input-error,
+.ws-employee-modal .ws-form-error {
+  color: #dc2626;
+  font-size: 12px;
+}
+
+.ws-employee-modal input.ws-input-error,
+.ws-employee-modal select.ws-input-error,
+.ws-employee-modal textarea.ws-input-error {
+  border-color: #dc2626;
+}
+
+/* ========================================
+   LOGIN CREDENTIALS
+======================================== */
 
 .ws-password-wrapper {
   position: relative;
   width: 100%;
 }
 
-.ws-password-wrapper input {
+.ws-employee-modal .ws-password-wrapper input {
   width: 100%;
   padding-right: 45px;
   box-sizing: border-box;
@@ -416,14 +666,527 @@
 }
 
 /* ========================================
-   TABLE FOOTER
+   ADD AND EDIT MODAL FOOTER
 ======================================== */
 
-.ws-employee-table-footer {
-  padding: 18px 23px;
+.ws-employee-modal-footer,
+.ws-employee-form-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+
+  padding: 18px 26px;
+
+  background: #ffffff;
   border-top: 1px solid #e2e8f0;
+}
+
+.ws-employee-cancel,
+.ws-employee-cancel-btn,
+.ws-employee-modal-cancel,
+.ws-cancel-btn {
+  padding: 11px 20px;
+
+  background: #ffffff;
+  color: #475569;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+
   font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ws-employee-save,
+.ws-employee-save-btn,
+.ws-employee-modal-save,
+.ws-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 12px 20px;
+
+  background: #0d9488;
+  color: #ffffff;
+
+  border: none;
+  border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-employee-modal button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   VIEW EMPLOYEE DETAILS MODAL
+======================================== */
+
+dialog.ws-details-modal {
+  width: 780px;
+}
+
+dialog.ws-details-modal[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ========================================
+   DETAILS HEADER
+======================================== */
+
+.ws-details-header {
+  flex-shrink: 0;
+
+  padding: 24px 28px;
+
+  background: linear-gradient(
+    135deg,
+    #102c36 0%,
+    #0f766e 100%
+  );
+
+  color: #ffffff;
+}
+
+.ws-details-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  margin-bottom: 25px;
+}
+
+.ws-details-top h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ws-details-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 8px;
+
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ws-details-close:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* ========================================
+   DETAILS PROFILE
+======================================== */
+
+.ws-details-profile {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.ws-details-avatar {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(255, 255, 255, 0.16);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+
+  border-radius: 50%;
+
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.ws-details-profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-details-profile-info h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.ws-details-profile-info p {
+  font-size: 14px;
+  color: #ccfbf1;
+  margin: 0 0 6px;
+}
+
+.ws-details-profile-info span {
+  font-size: 12px;
+  color: #a7f3d0;
+}
+
+.ws-details-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 7px 14px;
+
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ws-details-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ws-details-status.active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ws-details-status.inactive {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* ========================================
+   DETAILS BODY
+======================================== */
+
+.ws-details-body {
+  flex: 1;
+  min-height: 0;
+
+  padding: 25px 28px;
+  overflow-y: auto;
+
+  background: #f8fafc;
+}
+
+.ws-details-body > h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #102c36;
+
+  margin: 0 0 20px;
+}
+
+.ws-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* ========================================
+   DETAILS INFORMATION CARD
+======================================== */
+
+.ws-detail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  min-width: 0;
+  padding: 15px;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.ws-detail-item:hover {
+  border-color: #5eead4;
+  box-shadow: 0 3px 12px rgba(13, 148, 136, 0.08);
+}
+
+.ws-detail-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ccfbf1;
+  color: #0f766e;
+
+  border-radius: 9px;
+}
+
+.ws-detail-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-detail-text span {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
   color: #64748b;
+
+  margin-bottom: 6px;
+}
+
+.ws-detail-text h4 {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+
+  color: #102c36;
+
+  margin: 0;
+
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* ========================================
+   DETAILS FOOTER
+======================================== */
+
+.ws-details-footer {
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  padding: 18px 28px;
+
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ws-details-close-btn {
+  padding: 12px 24px;
+
+  background: #0d9488;
+  color: #ffffff;
+
+  border: none;
+  border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ws-details-close-btn:hover {
+  background: #0f766e;
+}
+
+/* ========================================
+   DEACTIVATE EMPLOYEE MODAL
+======================================== */
+
+dialog.ws-delete-modal {
+  width: 450px;
+  padding: 30px;
+  text-align: center;
+}
+
+.ws-delete-modal-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f1f5f9;
+  color: #64748b;
+
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ws-delete-modal-close:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.ws-delete-modal-icon {
+  width: 65px;
+  height: 65px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #fee2e2;
+  color: #dc2626;
+
+  border-radius: 50%;
+
+  margin: 0 auto 20px;
+}
+
+.ws-delete-modal h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #102c36;
+  margin: 0 0 12px;
+}
+
+.ws-delete-description {
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+
+.ws-delete-employee-info {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.ws-delete-employee-info h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #102c36;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.ws-delete-employee-info p {
+  font-size: 12px;
+  color: #64748b;
+  margin: 0;
+}
+
+.ws-delete-warning {
+  background: #fef2f2;
+  color: #b91c1c;
+
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  padding: 12px;
+
+  font-size: 12px;
+  line-height: 1.7;
+
+  margin: 0 0 18px;
+}
+
+.ws-delete-modal-actions {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+
+  margin-top: 22px;
+}
+
+.ws-delete-cancel,
+.ws-delete-confirm {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  padding: 12px 15px;
+
+  border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ws-delete-cancel {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.ws-delete-cancel:not(:disabled):hover {
+  background: #f1f5f9;
+}
+
+.ws-delete-confirm {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1px solid #dc2626;
+}
+
+.ws-delete-confirm:not(:disabled):hover {
+  background: #b91c1c;
+}
+
+.ws-delete-modal button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   KEYBOARD ACCESSIBILITY
+======================================== */
+
+.ws-employees button:focus-visible,
+.ws-employee-modal button:focus-visible,
+.ws-details-modal button:focus-visible,
+.ws-delete-modal button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 3px;
 }
 
 /* ========================================
@@ -461,13 +1224,89 @@
   .ws-add-employee {
     width: 100%;
   }
+
+  /* Responsive Modals */
+
+  dialog.ws-employee-modal,
+  dialog.ws-details-modal,
+  dialog.ws-delete-modal {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 12px;
+  }
+
+  .ws-employee-form-grid,
+  .ws-form-grid,
+  .ws-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-employee-modal-header,
+  .ws-employee-form-body,
+  .ws-employee-modal-footer,
+  .ws-employee-form-footer {
+    padding: 18px;
+  }
+
+  .ws-details-header {
+    padding: 20px;
+  }
+
+  .ws-details-body {
+    padding: 18px;
+  }
+
+  .ws-details-footer {
+    padding: 15px 18px;
+  }
+
+  .ws-details-profile {
+    gap: 12px;
+  }
+
+  .ws-details-avatar {
+    width: 55px;
+    height: 55px;
+    font-size: 20px;
+  }
+
+  .ws-details-profile-info h2 {
+    font-size: 18px;
+  }
+
+  .ws-details-profile-info p {
+    font-size: 12px;
+  }
+
+  .ws-details-close-btn {
+    width: 100%;
+  }
+
+  dialog.ws-delete-modal {
+    padding: 25px 20px;
+  }
+
+  .ws-delete-modal-actions {
+    flex-wrap: wrap;
+  }
+
+  .ws-delete-modal-actions button {
+    flex-basis: 130px;
+  }
 }
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .ws-employee-stat,
   .ws-employee-stat-icon,
   .ws-add-employee,
-  .ws-employee-actions button {
+  .ws-employee-actions button,
+  .ws-detail-item {
     transition: none;
   }
 
@@ -475,5 +1314,11 @@
   .ws-employee-stat:hover .ws-employee-stat-icon,
   .ws-add-employee:not(:disabled):hover {
     transform: none;
+  }
+
+  dialog.ws-employee-modal[open],
+  dialog.ws-details-modal[open],
+  dialog.ws-delete-modal[open] {
+    animation: none;
   }
 }

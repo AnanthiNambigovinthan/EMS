@@ -44,17 +44,21 @@ const priorities = [
 // ======================================
 
 async function loadEmployees(signal) {
-  const response = await fetch(
-    "http://127.0.0.1:8000/projects/available-employees",
-    { signal }
-  );
-  if (!response.ok) throw new Error("Unable to load employees");
+  const token = localStorage.getItem("access_token");
+  if (!token) throw new Error("Please login again.");
+  const response = await fetch("http://127.0.0.1:8000/admin/employees", {
+    signal,
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error(response.status === 401 ? "Session expired. Please login again." : "Unable to load employees");
   const data = await response.json();
   return data.map((employee) => ({
     id: employee.id,
     name: employee.full_name,
     employeeCode: employee.employee_id,
     designation: employee.designation,
+    department: employee.department_name,
+    isActive: employee.is_active === true,
   }));
 }
 
@@ -124,6 +128,7 @@ function Tasks() {
   const [employeeError, setEmployeeError] = useState(null);
 
   const [search, setSearch] = useState("");
+  const [employeeFilter, setEmployeeFilter] = useState("");
 
   const [statusFilter, setStatusFilter] =
     useState("");
@@ -151,7 +156,7 @@ function Tasks() {
     dispatch(fetchTasks());
     const controller = new AbortController();
     loadEmployees(controller.signal)
-      .then(setEmployees)
+      .then((data) => { if (!controller.signal.aborted) setEmployees(data); })
       .catch((err) => {
         if (!controller.signal.aborted) setEmployeeError(err.message);
       })
@@ -161,19 +166,16 @@ function Tasks() {
     return () => controller.abort();
   }, [dispatch]);
 
-  const activeEmployees = employees;
-
-  const employeeName = (task) => {
-    return (
-      employees.find(
-        (employee) =>
-          String(employee.id) ===
-          String(task.employeeId ?? task.employee_id)
-      )?.name ||
-      task.employeeName ||
-      `Employee #${task.employeeId ?? task.employee_id ?? "Unknown"}`
-    );
-  };
+  const activeEmployees = employees.filter((employee) => employee.isActive);
+  const assignedEmployee = (task) => employees.find(
+    (employee) => String(employee.id) === String(task.employeeId ?? task.employee_id)
+  );
+  const employeeName = (task) => assignedEmployee(task)?.name || task.employeeName ||
+    `Employee #${task.employeeId ?? task.employee_id ?? "Unknown"}`;
+  const employeeCode = (task) => assignedEmployee(task)?.employeeCode || "";
+  const formEmployees = editingTask
+    ? employees.filter((employee) => employee.isActive || String(employee.id) === String(editingTask.employeeId ?? editingTask.employee_id))
+    : activeEmployees;
 
   // ======================================
   // STATISTICS
@@ -222,7 +224,7 @@ function Tasks() {
       .toLowerCase();
 
     const matchesSearch =
-      `${task.title} ${task.description || ""} ${employeeName(task)}`
+      `${task.title} ${task.description || ""} ${employeeName(task)} ${employeeCode(task)}`
         .toLowerCase()
         .includes(searchValue);
 
@@ -237,7 +239,8 @@ function Tasks() {
     return (
       matchesSearch &&
       matchesStatus &&
-      matchesPriority
+      matchesPriority &&
+      (!employeeFilter || String(task.employeeId ?? task.employee_id) === employeeFilter)
     );
   });
 
@@ -264,7 +267,7 @@ function Tasks() {
     const employee = employees.find(
       (item) => String(item.id) === String(data.employeeId)
     );
-    if (!employee) return "Please select an active employee.";
+    if (!employee?.isActive) return "Please select an active employee.";
 
     const payload = {
       title: data.title.trim(),
@@ -386,7 +389,7 @@ function Tasks() {
               <input
                 type="text"
                 aria-label="Search tasks"
-                placeholder="Search tasks..."
+                placeholder="Search tasks or employees..."
                 value={search}
                 onChange={(e) =>
                   setSearch(e.target.value)
@@ -436,6 +439,15 @@ function Tasks() {
               ))}
             </select>
 
+            <select aria-label="Filter employee" value={employeeFilter}
+              onChange={(e) => setEmployeeFilter(e.target.value)}>
+              <option value="">All Employees</option>
+              {employees.map((employee) => (
+                <option key={employee.id} value={String(employee.id)}>
+                  {employee.name} ({employee.employeeCode}){employee.isActive ? "" : " — Inactive"}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -524,7 +536,12 @@ function Tasks() {
                     {/* ASSIGNED EMPLOYEE */}
 
                     <td>
-                      {employeeName(task)}
+                      <div>
+                        <strong>{employeeName(task)}</strong>
+                        <small style={{ display: "block", color: "#64748b" }}>
+                          {employeeCode(task)}{assignedEmployee(task)?.isActive === false ? " — Inactive" : ""}
+                        </small>
+                      </div>
                     </td>
 
                     {/* DEADLINE */}
@@ -643,7 +660,7 @@ function Tasks() {
         <TaskForm
           task={editingTask ? { ...editingTask, employeeId: editingTask.employeeId ?? editingTask.employee_id } : null}
           saving={saving}
-          employees={activeEmployees}
+          employees={formEmployees}
           onClose={closeForm}
           onSubmit={saveTask}
         />
@@ -655,6 +672,8 @@ function Tasks() {
         <TaskDetails
           task={selectedTask}
           employeeName={employeeName(selectedTask)}
+          employeeCode={employeeCode(selectedTask)}
+          assignedEmployee={assignedEmployee(selectedTask)}
           overdue={isOverdue(selectedTask)}
           onClose={() => setSelectedTask(null)}
         />

@@ -1,28 +1,23 @@
 from datetime import date, datetime
-from typing import Literal
+from typing import Literal, Annotated
 
 from pydantic import (
     BaseModel,
     ConfigDict,
-    Field
+    Field,
+    model_validator
 )
 
 
-# ========================================
-# TASK PRIORITY AND STATUS
-# ========================================
-
-TaskPriority = Literal[
-    "Low",
-    "Medium",
-    "High"
-]
+TaskPriority = Literal["Low", "Medium", "High"]
 
 TaskStatus = Literal[
     "Pending",
     "In Progress",
     "Completed"
 ]
+
+EmployeeId = Annotated[int, Field(gt=0)]
 
 
 # ========================================
@@ -41,14 +36,7 @@ class TaskBase(BaseModel):
         max_length=150
     )
 
-    description: str = Field(
-        min_length=1
-    )
-
-    employee_id: int = Field(
-        gt=0,
-        alias="employeeId"
-    )
+    description: str = Field(min_length=1)
 
     project_id: int | None = Field(
         default=None,
@@ -62,10 +50,81 @@ class TaskBase(BaseModel):
 
 
 # ========================================
+# TASK ASSIGNMENT REQUEST
+# ========================================
+
+class TaskAssignmentRequest(TaskBase):
+
+    employee_id: EmployeeId | None = Field(
+        default=None,
+        alias="employeeId"
+    )
+
+    employee_ids: list[EmployeeId] = Field(
+        default_factory=list,
+        alias="employeeIds"
+    )
+
+    @model_validator(mode="after")
+    def validate_employees(self):
+
+        # VALIDATE EXPLICIT MULTIPLE SELECTION
+
+        if "employee_ids" in self.model_fields_set:
+
+            if not self.employee_ids:
+                raise ValueError(
+                    "Select at least one employee."
+                )
+
+        # SUPPORT OLD SINGLE EMPLOYEE REQUESTS
+
+        else:
+
+            if self.employee_id is None:
+                raise ValueError(
+                    "Select at least one employee."
+                )
+
+            self.employee_ids = [self.employee_id]
+
+            # Preserve whether the client supplied
+            # the multiple employee field.
+            self.model_fields_set.discard("employee_ids")
+
+        # PREVENT DUPLICATE EMPLOYEES
+
+        if len(self.employee_ids) != len(
+            set(self.employee_ids)
+        ):
+            raise ValueError(
+                "Duplicate employee IDs are not allowed."
+            )
+
+        # VALIDATE PRIMARY EMPLOYEE
+
+        if (
+            self.employee_id is not None
+            and self.employee_id not in self.employee_ids
+        ):
+            raise ValueError(
+                "Primary employee must belong "
+                "to the selected employee list."
+            )
+
+        # SET PRIMARY EMPLOYEE
+
+        if self.employee_id is None:
+            self.employee_id = self.employee_ids[0]
+
+        return self
+
+
+# ========================================
 # CREATE TASK
 # ========================================
 
-class TaskCreate(TaskBase):
+class TaskCreate(TaskAssignmentRequest):
 
     pass
 
@@ -74,7 +133,7 @@ class TaskCreate(TaskBase):
 # UPDATE TASK
 # ========================================
 
-class TaskUpdate(TaskBase):
+class TaskUpdate(TaskAssignmentRequest):
 
     status: TaskStatus
 
@@ -105,6 +164,15 @@ class TaskResponse(TaskBase):
     )
 
     id: int
+
+    employee_id: EmployeeId = Field(
+        alias="employeeId"
+    )
+
+    employee_ids: list[EmployeeId] = Field(
+        default_factory=list,
+        alias="employeeIds"
+    )
 
     status: TaskStatus
 

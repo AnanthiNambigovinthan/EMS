@@ -1,11 +1,18 @@
 from fastapi import HTTPException
-from sqlalchemy import text, bindparam
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 
 from app.models.project_member import ProjectMember
 from app.schemas.project_member import ProjectMemberCreate
 from app.services.project_service import get_project
+
+from app.services.transaction_lock import (
+    lock_employees,
+    lock_projects,
+    validate_active_employees,
+    get_active_task_ids
+)
 
 
 # ========================================
@@ -75,48 +82,67 @@ def assign_employees(
     member_data: ProjectMemberCreate
 ):
 
-    get_project(db, project_id)
+    try:
 
-    employee_ids = member_data.employee_ids
+        employee_ids = member_data.employee_ids
 
-    query = text("""
-        SELECT id
-        FROM employees
-        WHERE id IN :employee_ids
-        AND is_active = 1
-    """).bindparams(
-        bindparam("employee_ids", expanding=True)
-    )
+        # VALIDATE EMPLOYEE SELECTION
 
-    valid_ids = set(
-        db.execute(
-            query,
-            {"employee_ids": employee_ids}
-        ).scalars().all()
-    )
+        if not employee_ids:
 
-    invalid_ids = set(employee_ids) - valid_ids
+            raise HTTPException(
+                status_code=400,
+                detail="Select at least one employee"
+            )
 
-    if invalid_ids:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Invalid or inactive employees: {sorted(invalid_ids)}"
+        if len(employee_ids) != len(set(employee_ids)):
+
+            raise HTTPException(
+                status_code=400,
+                detail="Duplicate employees are not allowed"
+            )
+
+        # LOCK AND VALIDATE EMPLOYEES
+
+        validate_active_employees(
+            db,
+            employee_ids
         )
 
-    existing_ids = {
-        member.employee_id
-        for member in db.query(ProjectMember)
-        .filter(ProjectMember.project_id == project_id)
-        .all()
-    }
+        # LOCK PROJECT
 
-    new_ids = [
-        employee_id
-        for employee_id in employee_ids
-        if employee_id not in existing_ids
-    ]
+        lock_projects(
+            db,
+            [project_id]
+        )
 
-    try:
+        # GET CURRENT PROJECT MEMBERS
+
+        existing_members = (
+            db.query(ProjectMember)
+            .filter(
+                ProjectMember.project_id == project_id
+            )
+            .order_by(ProjectMember.employee_id)
+            .populate_existing()
+            .with_for_update()
+            .all()
+        )
+
+        existing_ids = {
+            member.employee_id
+            for member in existing_members
+        }
+
+        # FILTER NEW EMPLOYEES
+
+        new_ids = [
+            employee_id
+            for employee_id in sorted(employee_ids)
+            if employee_id not in existing_ids
+        ]
+
+        # ASSIGN NEW EMPLOYEES
 
         for employee_id in new_ids:
 
@@ -127,14 +153,24 @@ def assign_employees(
 
             db.add(member)
 
+        # SAVE AND RELEASE LOCKS
+
         db.commit()
 
         return {
             "message": "Employee assignment completed",
             "project_id": project_id,
             "assigned_count": len(new_ids),
-            "skipped_count": len(employee_ids) - len(new_ids)
+            "skipped_count": (
+                len(employee_ids) - len(new_ids)
+            )
         }
+
+    except HTTPException:
+
+        db.rollback()
+
+        raise
 
     except IntegrityError:
 
@@ -142,7 +178,10 @@ def assign_employees(
 
         raise HTTPException(
             status_code=409,
-            detail="Assignment conflict. Refresh and try again."
+            detail=(
+                "Assignment conflict. "
+                "Refresh and try again."
+            )
         )
 
     except SQLAlchemyError:
@@ -157,6 +196,7 @@ def assign_employees(
 
 # ========================================
 # REMOVE EMPLOYEE FROM PROJECT
+# SUPPORT MULTIPLE TASK ASSIGNMENTS
 # ========================================
 
 def remove_employee(
@@ -165,58 +205,73 @@ def remove_employee(
     employee_id: int
 ):
 
-    get_project(db, project_id)
-
-    member = (
-        db.query(ProjectMember)
-        .filter(
-            ProjectMember.project_id == project_id,
-            ProjectMember.employee_id == employee_id
-        )
-        .first()
-    )
-
-    if not member:
-        raise HTTPException(
-            status_code=404,
-            detail="Employee assignment not found"
-        )
-
     try:
 
-        # Check for active tasks assigned to this employee
-        active_tasks_query = text("""
-            SELECT COUNT(*)
-            FROM tasks
-            WHERE project_id = :project_id
-            AND employee_id = :employee_id
-            AND is_deleted = 0
-            AND status IN ('Pending', 'In Progress')
-        """)
+        # LOCK EMPLOYEE
 
-        active_task_count = db.execute(
-            active_tasks_query,
-            {
-                "project_id": project_id,
-                "employee_id": employee_id
-            }
-        ).scalar_one()
+        lock_employees(
+            db,
+            [employee_id]
+        )
 
-        # Block removal if active tasks exist
+        # LOCK PROJECT
+
+        lock_projects(
+            db,
+            [project_id]
+        )
+
+        # FIND AND LOCK PROJECT MEMBER
+
+        member = (
+            db.query(ProjectMember)
+            .filter(
+                ProjectMember.project_id == project_id,
+                ProjectMember.employee_id == employee_id
+            )
+            .populate_existing()
+            .with_for_update()
+            .first()
+        )
+
+        if not member:
+
+            raise HTTPException(
+                status_code=404,
+                detail="Employee assignment not found"
+            )
+
+        # CHECK ACTIVE TASKS
+        # SUPPORT PRIMARY AND ADDITIONAL EMPLOYEES
+
+        active_task_ids = get_active_task_ids(
+            db,
+            employee_id,
+            project_id
+        )
+
+        active_task_count = len(active_task_ids)
+
+        # BLOCK REMOVAL IF ACTIVE TASKS EXIST
+
         if active_task_count > 0:
 
             raise HTTPException(
                 status_code=409,
                 detail=(
-                    f"Cannot remove employee. "
+                    "Cannot remove employee. "
                     f"This employee has {active_task_count} "
-                    f"active task(s) in this project. "
-                    f"Complete or reassign the tasks first."
+                    "active task(s) in this project. "
+                    "Complete or reassign the tasks first."
                 )
             )
 
-        # Remove employee if no active tasks exist
+        # REMOVE PROJECT MEMBER
+
         db.delete(member)
+
+        # SAVE AND RELEASE LOCKS
+
         db.commit()
 
         return {
@@ -228,6 +283,7 @@ def remove_employee(
     except HTTPException:
 
         db.rollback()
+
         raise
 
     except IntegrityError:
@@ -236,7 +292,9 @@ def remove_employee(
 
         raise HTTPException(
             status_code=409,
-            detail="Employee assignment has related records"
+            detail=(
+                "Employee assignment has related records"
+            )
         )
 
     except SQLAlchemyError:

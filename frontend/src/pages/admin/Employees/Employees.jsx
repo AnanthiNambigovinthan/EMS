@@ -1,7 +1,3 @@
-import {
-  saveEmployeeAccount,
-  deleteEmployeeAccount,
-} from "../../../data/authStorage";
 import { useState, useEffect } from "react";
 
 import {
@@ -15,44 +11,74 @@ import {
   Trash2,
 } from "lucide-react";
 
-import initialEmployees from "./EmployeeData";
+import {
+  getAllEmployeesAPI,
+  getEmployeeStatsAPI,
+  getEmployeeByIdAPI,
+  createEmployeeAPI,
+  updateEmployeeAPI,
+  deactivateEmployeeAPI,
+} from "../../../api/adminEmployeeApi";
+
 import EmployeeForm from "./EmployeeForm.jsx";
 import EmployeeDetails from "./EmployeeDetails.jsx";
 import DeleteEmployee from "./DeleteEmployee.jsx";
 
 import "./Employees.css";
-import { createEmployee } from "../../../api/employeeApi";
+
+// ========================================
+// FORMAT BACKEND EMPLOYEE DATA
+// ========================================
+
+const formatEmployee = (employee) => ({
+  dbId: employee.id,
+  id: employee.employee_id,
+  name: employee.full_name,
+  email: employee.email,
+  username: employee.username,
+  phone: employee.phone || "",
+  departmentId: employee.department_id,
+  department: employee.department_name || "Unassigned",
+  designation: employee.designation || "",
+  joiningDate: employee.joining_date || "",
+  employmentType: employee.employment_type || "",
+  dateOfBirth: employee.date_of_birth || "",
+  gender: employee.gender || "",
+  address: employee.address || "",
+  status: employee.is_active ? "Active" : "Inactive",
+});
+
 function Employees() {
 
   // ========================================
-  // LOAD EMPLOYEES FROM LOCAL STORAGE
+  // EMPLOYEE STATES
   // ========================================
 
-  const [employees, setEmployees] = useState(() => {
-    try {
-      const savedEmployees = localStorage.getItem(
-        "ws_employees"
-      );
+  const [employees, setEmployees] = useState([]);
 
-      if (savedEmployees) {
-        const parsed = JSON.parse(savedEmployees);
-
-        if (Array.isArray(parsed)) {
-          return parsed;
-        }
-      }
-    } catch (error) {
-      console.error("Error loading employees:", error);
-    }
-
-    return initialEmployees;
+  const [employeeStats, setEmployeeStats] = useState({
+    total_employees: 0,
+    active_employees: 0,
+    inactive_employees: 0,
+    total_departments: 0,
   });
+
+  const [loading, setLoading] = useState(true);
+
+  const [error, setError] = useState("");
+
+  const [actionLoading, setActionLoading] =
+    useState(false);
+
+  const [successMessage, setSuccessMessage] =
+    useState("");
 
   // ========================================
   // MODAL STATES
   // ========================================
 
-  const [showAddForm, setShowAddForm] = useState(false);
+  const [showAddForm, setShowAddForm] =
+    useState(false);
 
   const [selectedEmployee, setSelectedEmployee] =
     useState(null);
@@ -60,41 +86,118 @@ function Employees() {
   const [editingEmployee, setEditingEmployee] =
     useState(null);
 
-  const [deletingEmployee, setDeletingEmployee] =
+  const [deactivatingEmployee, setDeactivatingEmployee] =
     useState(null);
 
   // ========================================
-  // SAVE EMPLOYEES TO LOCAL STORAGE
+  // LOAD EMPLOYEES AND STATISTICS
   // ========================================
 
   useEffect(() => {
+
+    let cancelled = false;
+
+    const loadEmployees = async () => {
+
+      try {
+
+        setLoading(true);
+
+        setError("");
+
+        const [employeeData, statsData] =
+          await Promise.all([
+            getAllEmployeesAPI(),
+            getEmployeeStatsAPI(),
+          ]);
+
+        if (!cancelled) {
+
+          setEmployees(
+            employeeData.map(formatEmployee)
+          );
+
+          setEmployeeStats(statsData);
+        }
+
+      } catch (error) {
+
+        if (!cancelled) {
+
+          setError(
+            error.message ||
+            "Unable to load employees"
+          );
+        }
+
+      } finally {
+
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadEmployees();
+
+    return () => {
+      cancelled = true;
+    };
+
+  }, []);
+
+  // ========================================
+  // REFRESH EMPLOYEES AND STATISTICS
+  // ========================================
+
+  const refreshEmployees = async () => {
+
     try {
-      localStorage.setItem(
-        "ws_employees",
-        JSON.stringify(employees)
+
+      setLoading(true);
+
+      setError("");
+
+      const [employeeData, statsData] =
+        await Promise.all([
+          getAllEmployeesAPI(),
+          getEmployeeStatsAPI(),
+        ]);
+
+      setEmployees(
+        employeeData.map(formatEmployee)
       );
+
+      setEmployeeStats(statsData);
+
     } catch (error) {
-      console.error("Error saving employees:", error);
+
+      setError(
+        error.message ||
+        "Unable to refresh employees"
+      );
+
+    } finally {
+
+      setLoading(false);
     }
-  }, [employees]);
+  };
 
   // ========================================
-  // EMPLOYEE STATISTICS
+  // SUCCESS MESSAGE TIMER
   // ========================================
 
-  const totalEmployees = employees.length;
+  useEffect(() => {
 
-  const activeEmployees = employees.filter(
-    (employee) => employee.status === "Active"
-  ).length;
+    if (!successMessage) return;
 
-  const inactiveEmployees = employees.filter(
-    (employee) => employee.status === "Inactive"
-  ).length;
+    const timer = setTimeout(() => {
+      setSuccessMessage("");
+    }, 4000);
 
-  const totalDepartments = new Set(
-    employees.map((employee) => employee.department)
-  ).size;
+    return () => clearTimeout(timer);
+
+  }, [successMessage]);
 
   // ========================================
   // SUMMARY CARDS
@@ -104,28 +207,28 @@ function Employees() {
     {
       id: 1,
       title: "Total Employees",
-      value: totalEmployees,
+      value: employeeStats.total_employees,
       icon: Users,
       color: "teal",
     },
     {
       id: 2,
       title: "Active Employees",
-      value: activeEmployees,
+      value: employeeStats.active_employees,
       icon: UserCheck,
       color: "green",
     },
     {
       id: 3,
       title: "Inactive Employees",
-      value: inactiveEmployees,
+      value: employeeStats.inactive_employees,
       icon: UserX,
       color: "red",
     },
     {
       id: 4,
       title: "Departments",
-      value: totalDepartments,
+      value: employeeStats.total_departments,
       icon: Building2,
       color: "blue",
     },
@@ -135,11 +238,12 @@ function Employees() {
   // AVATAR INITIALS
   // ========================================
 
-  const getInitials = (name) => {
+  const getInitials = (name = "") => {
+
     return name
       .trim()
       .split(/\s+/)
-      .map((word) => word[0])
+      .map((word) => word[0] || "")
       .join("")
       .slice(0, 2)
       .toUpperCase();
@@ -150,118 +254,186 @@ function Employees() {
   // ========================================
 
   const generateEmployeeId = () => {
-    const maxId = employees.reduce((max, employee) => {
-      const number = Number(
-        employee.id.replace("EMP", "")
-      );
 
-      return Number.isFinite(number)
-        ? Math.max(max, number)
-        : max;
-    }, 0);
+    const maxId = employees.reduce(
+      (max, employee) => {
+
+        const match =
+          employee.id.match(/^EMP(\d+)$/i);
+
+        if (!match) {
+          return max;
+        }
+
+        const number = Number(match[1]);
+
+        return Math.max(max, number);
+
+      }, 0
+    );
 
     return `EMP${String(maxId + 1).padStart(3, "0")}`;
   };
-const handleAddEmployee = async (newEmployee) => {
-  try {
-    // Save employee details in MySQL through backend
-    const response = await createEmployee(newEmployee);
 
-    const {
-      password,
-      confirmPassword,
-      ...employeeDetails
-    } = newEmployee;
+  // ========================================
+  // ADD EMPLOYEE
+  // ========================================
 
-    setEmployees((prev) => [
-      ...prev,
-      employeeDetails,
-    ]);
+  const handleAddEmployee = async (payload) => {
+
+    await createEmployeeAPI(payload);
 
     setShowAddForm(false);
 
-    alert(response.message);
+    setSuccessMessage(
+      "Employee created successfully"
+    );
 
-  } catch (error) {
-    console.error("Employee creation error:", error);
-    alert(error.message || "Unable to create employee account");
-  }
-};
+    await refreshEmployees();
+  };
 
   // ========================================
   // VIEW EMPLOYEE
   // ========================================
 
-  const handleViewEmployee = (employee) => {
-    setSelectedEmployee(employee);
+  const handleViewEmployee = async (employee) => {
+
+    try {
+
+      setActionLoading(true);
+
+      const data = await getEmployeeByIdAPI(
+        employee.dbId
+      );
+
+      setSelectedEmployee(
+        formatEmployee(data)
+      );
+
+    } catch (error) {
+
+      alert(
+        error.message ||
+        "Unable to load employee details"
+      );
+
+    } finally {
+
+      setActionLoading(false);
+    }
   };
 
   // ========================================
-  // EDIT EMPLOYEE
+  // OPEN EDIT EMPLOYEE FORM
   // ========================================
 
-  const handleEditEmployee = (employee) => {
-    setEditingEmployee(employee);
+  const handleEditEmployee = async (employee) => {
+
+    try {
+
+      setActionLoading(true);
+
+      setSuccessMessage("");
+
+      const data = await getEmployeeByIdAPI(
+        employee.dbId
+      );
+
+      setEditingEmployee(
+        formatEmployee(data)
+      );
+
+    } catch (error) {
+
+      alert(
+        error.message ||
+        "Unable to load employee for editing"
+      );
+
+    } finally {
+
+      setActionLoading(false);
+    }
   };
 
   // ========================================
   // UPDATE EMPLOYEE
   // ========================================
 
- const handleUpdateEmployee = (updatedEmployee) => {
-  try {
-    saveEmployeeAccount(updatedEmployee);
+  const handleUpdateEmployee = async (payload) => {
 
-    const {
-      password,
-      confirmPassword,
-      ...employeeDetails
-    } = updatedEmployee;
+    if (!editingEmployee?.dbId) {
 
-    setEmployees((prev) =>
-      prev.map((employee) =>
-        employee.id === employeeDetails.id
-          ? employeeDetails
-          : employee
-      )
+      throw new Error("Employee ID is missing");
+    }
+
+    await updateEmployeeAPI(
+      editingEmployee.dbId,
+      payload
     );
 
     setEditingEmployee(null);
 
-  } catch (error) {
-    console.error(error);
-    alert("Unable to update employee account");
-  }
-};
-  // ========================================
-  // OPEN DELETE CONFIRMATION
-  // ========================================
+    setSuccessMessage(
+      "Employee updated successfully"
+    );
 
-  const handleDeleteEmployee = (employee) => {
-    setDeletingEmployee(employee);
+    await refreshEmployees();
   };
 
   // ========================================
-  // CONFIRM DELETE EMPLOYEE
+  // OPEN DEACTIVATION CONFIRMATION
   // ========================================
-const confirmDeleteEmployee = (employeeId) => {
-  try {
-    deleteEmployeeAccount(employeeId);
 
-    setEmployees((prev) =>
-      prev.filter(
-        (employee) => employee.id !== employeeId
-      )
+  const handleDeactivateClick = (employee) => {
+
+    if (employee.status === "Inactive") {
+      return;
+    }
+
+    setSuccessMessage("");
+
+    setDeactivatingEmployee(employee);
+  };
+
+  // ========================================
+  // DEACTIVATE EMPLOYEE
+  // ========================================
+
+  const handleDeactivateEmployee = async (
+    employeeDbId
+  ) => {
+
+    if (
+      !employeeDbId ||
+      employeeDbId !== deactivatingEmployee?.dbId
+    ) {
+
+      throw new Error("Invalid employee ID");
+    }
+
+    // Backend checks active tasks and projects.
+    // If validation fails, the API throws an error.
+    // The confirmation modal remains open.
+
+    await deactivateEmployeeAPI(employeeDbId);
+
+    // Close modal only after successful response.
+
+    setDeactivatingEmployee(null);
+
+    setSuccessMessage(
+      "Employee deactivated successfully"
     );
 
-    setDeletingEmployee(null);
+    // Reload employee list and summary cards.
 
-  } catch (error) {
-    console.error(error);
-    alert("Unable to delete employee account");
-  }
-};
- 
+    await refreshEmployees();
+  };
+
+  // ========================================
+  // PAGE UI
+  // ========================================
 
   return (
     <div className="ws-employees">
@@ -271,25 +443,92 @@ const confirmDeleteEmployee = (employeeId) => {
       <div className="ws-employees-heading">
 
         <div>
+
           <h1>Employee Management</h1>
+
           <p>Manage and monitor your workforce</p>
+
         </div>
 
         <button
           className="ws-add-employee"
-          onClick={() => setShowAddForm(true)}
+          onClick={() => {
+
+            setSuccessMessage("");
+
+            setShowAddForm(true);
+          }}
+          disabled={
+            loading ||
+            actionLoading ||
+            Boolean(error)
+          }
         >
+
           <Plus size={19} />
+
           Add Employee
+
         </button>
 
       </div>
+
+      {/* SUCCESS MESSAGE */}
+
+      {successMessage && (
+        <div
+          role="status"
+          style={{
+            padding: "15px",
+            marginBottom: "20px",
+            background: "#f0fdf4",
+            color: "#15803d",
+            border: "1px solid #bbf7d0",
+            borderRadius: "8px",
+          }}
+        >
+          {successMessage}
+        </div>
+      )}
+
+      {/* ERROR MESSAGE */}
+
+      {error && (
+        <div
+          role="alert"
+          style={{
+            padding: "15px",
+            marginBottom: "20px",
+            background: "#fef2f2",
+            color: "#b91c1c",
+            border: "1px solid #fecaca",
+            borderRadius: "8px",
+          }}
+        >
+
+          {error}
+
+          <button
+            type="button"
+            onClick={refreshEmployees}
+            disabled={loading}
+            style={{
+              marginLeft: "15px",
+              cursor: "pointer",
+            }}
+          >
+            Retry
+          </button>
+
+        </div>
+      )}
 
       {/* SUMMARY CARDS */}
 
       <div className="ws-employee-stats">
 
         {stats.map((stat) => {
+
           const Icon = stat.icon;
 
           return (
@@ -303,8 +542,15 @@ const confirmDeleteEmployee = (employeeId) => {
               </div>
 
               <div>
+
                 <p>{stat.title}</p>
-                <h2>{stat.value}</h2>
+
+                <h2>
+                  {loading || error
+                    ? "--"
+                    : stat.value}
+                </h2>
+
               </div>
 
             </div>
@@ -318,8 +564,11 @@ const confirmDeleteEmployee = (employeeId) => {
       <div className="ws-employee-table-card">
 
         <div className="ws-employee-table-heading">
+
           <h2>All Employees</h2>
+
           <p>View and manage employee information</p>
+
         </div>
 
         <div className="ws-employee-table-wrapper">
@@ -327,109 +576,210 @@ const confirmDeleteEmployee = (employeeId) => {
           <table className="ws-employee-table">
 
             <thead>
+
               <tr>
+
                 <th>Employee</th>
+
                 <th>Department</th>
+
                 <th>Designation</th>
+
                 <th>Employment Type</th>
+
                 <th>Status</th>
+
                 <th>Actions</th>
+
               </tr>
+
             </thead>
 
             <tbody>
 
-              {employees.length > 0 ? (
+              {loading ? (
+
+                <tr>
+
+                  <td
+                    colSpan={6}
+                    style={{
+                      textAlign: "center",
+                      padding: "30px",
+                    }}
+                  >
+                    Loading employees...
+                  </td>
+
+                </tr>
+
+              ) : error ? (
+
+                <tr>
+
+                  <td
+                    colSpan={6}
+                    style={{
+                      textAlign: "center",
+                      padding: "30px",
+                      color: "#b91c1c",
+                    }}
+                  >
+                    Unable to load employee records
+                  </td>
+
+                </tr>
+
+              ) : employees.length > 0 ? (
 
                 employees.map((employee) => (
-                  <tr key={employee.id}>
+
+                  <tr key={employee.dbId}>
+
+                    {/* EMPLOYEE INFORMATION */}
 
                     <td>
+
                       <div className="ws-employee-info">
 
                         <div className="ws-employee-avatar">
+
                           {getInitials(employee.name)}
+
                         </div>
 
                         <div className="ws-employee-name">
+
                           <h4>{employee.name}</h4>
+
                           <span>{employee.id}</span>
+
                         </div>
 
                       </div>
+
                     </td>
 
-                    <td>{employee.department}</td>
-
-                    <td>{employee.designation}</td>
-
-                    <td>{employee.employmentType}</td>
+                    {/* DEPARTMENT */}
 
                     <td>
+                      {employee.department}
+                    </td>
+
+                    {/* DESIGNATION */}
+
+                    <td>
+                      {employee.designation || "--"}
+                    </td>
+
+                    {/* EMPLOYMENT TYPE */}
+
+                    <td>
+                      {employee.employmentType || "--"}
+                    </td>
+
+                    {/* STATUS */}
+
+                    <td>
+
                       <span
                         className={`ws-employee-status ${
                           employee.status.toLowerCase()
                         }`}
                       >
+
                         <span className="ws-employee-status-dot" />
 
                         {employee.status}
+
                       </span>
+
                     </td>
 
                     {/* ACTION BUTTONS */}
 
                     <td>
+
                       <div className="ws-employee-actions">
 
-                        {/* VIEW */}
+                        {/* VIEW EMPLOYEE */}
 
                         <button
+                          type="button"
                           className="ws-view-btn"
                           title="View Employee"
                           aria-label="View employee"
+                          disabled={actionLoading}
                           onClick={() =>
                             handleViewEmployee(employee)
                           }
                         >
+
                           <Eye size={17} />
+
                         </button>
 
-                        {/* EDIT */}
+                        {/* EDIT EMPLOYEE */}
 
                         <button
+                          type="button"
                           className="ws-edit-btn"
                           title="Edit Employee"
                           aria-label="Edit employee"
+                          disabled={actionLoading}
                           onClick={() =>
                             handleEditEmployee(employee)
                           }
                         >
+
                           <Pencil size={17} />
+
                         </button>
 
-                        {/* DELETE */}
+                        {/* DEACTIVATE EMPLOYEE */}
 
                         <button
+                          type="button"
                           className="ws-delete-btn"
-                          title="Delete Employee"
-                          aria-label="Delete employee"
+                          title={
+                            employee.status === "Inactive"
+                              ? "Employee is already inactive"
+                              : "Deactivate Employee"
+                          }
+                          aria-label="Deactivate employee"
+                          disabled={
+                            actionLoading ||
+                            employee.status === "Inactive"
+                          }
                           onClick={() =>
-                            handleDeleteEmployee(employee)
+                            handleDeactivateClick(employee)
+                          }
+                          style={
+                            employee.status === "Inactive"
+                              ? {
+                                  opacity: 0.4,
+                                  cursor: "not-allowed",
+                                }
+                              : undefined
                           }
                         >
+
                           <Trash2 size={17} />
+
                         </button>
 
                       </div>
+
                     </td>
 
                   </tr>
+
                 ))
 
               ) : (
 
                 <tr>
+
                   <td
                     colSpan={6}
                     style={{
@@ -440,6 +790,7 @@ const confirmDeleteEmployee = (employeeId) => {
                   >
                     No employees found
                   </td>
+
                 </tr>
 
               )}
@@ -450,8 +801,16 @@ const confirmDeleteEmployee = (employeeId) => {
 
         </div>
 
+        {/* TABLE FOOTER */}
+
         <div className="ws-employee-table-footer">
-          Showing {employees.length} employees
+
+          {loading
+            ? "Loading employees..."
+            : error
+              ? "Employee records unavailable"
+              : `Showing ${employees.length} employees`}
+
         </div>
 
       </div>
@@ -459,44 +818,53 @@ const confirmDeleteEmployee = (employeeId) => {
       {/* ADD EMPLOYEE MODAL */}
 
       {showAddForm && (
+
         <EmployeeForm
           employeeId={generateEmployeeId()}
-          employees={employees}
           onClose={() => setShowAddForm(false)}
           onSave={handleAddEmployee}
         />
+
       )}
 
       {/* VIEW EMPLOYEE MODAL */}
 
       {selectedEmployee && (
+
         <EmployeeDetails
           employee={selectedEmployee}
           onClose={() => setSelectedEmployee(null)}
         />
+
       )}
 
       {/* EDIT EMPLOYEE MODAL */}
 
       {editingEmployee && (
+
         <EmployeeForm
-          key={editingEmployee.id}
+          key={editingEmployee.dbId}
           employeeId={editingEmployee.id}
-          employees={employees}
           editingEmployee={editingEmployee}
           onClose={() => setEditingEmployee(null)}
           onSave={handleUpdateEmployee}
         />
+
       )}
 
-      {/* DELETE EMPLOYEE MODAL */}
+      {/* DEACTIVATE EMPLOYEE MODAL */}
 
-      {deletingEmployee && (
+      {deactivatingEmployee && (
+
         <DeleteEmployee
-          employee={deletingEmployee}
-          onClose={() => setDeletingEmployee(null)}
-          onConfirm={confirmDeleteEmployee}
+          key={deactivatingEmployee.dbId}
+          employee={deactivatingEmployee}
+          onClose={() =>
+            setDeactivatingEmployee(null)
+          }
+          onConfirm={handleDeactivateEmployee}
         />
+
       )}
 
     </div>

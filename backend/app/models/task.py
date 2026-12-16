@@ -11,7 +11,10 @@ from sqlalchemy import (
     func
 )
 
+from sqlalchemy.orm import relationship
+
 from app.database.connection import Base
+from app.models.task_member import TaskMember
 
 
 class Task(Base):
@@ -35,7 +38,8 @@ class Task(Base):
         index=True
     )
 
-    # ASSIGNED EMPLOYEE
+    # EXISTING EMPLOYEE ID
+    # Retained for backward compatibility
 
     employee_id = Column(
         Integer,
@@ -78,7 +82,7 @@ class Task(Base):
         server_default="Medium"
     )
 
-    # TASK STATUS
+    # SHARED TASK STATUS
 
     status = Column(
         Enum(
@@ -123,3 +127,20 @@ class Task(Base):
         DateTime,
         nullable=True
     )
+
+    # MULTIPLE ASSIGNED EMPLOYEES
+
+    members = relationship(
+        TaskMember,
+        lazy="selectin",
+        viewonly=True
+    )
+
+    # GET ALL ASSIGNED EMPLOYEE IDS
+
+    @property
+    def employee_ids(self):
+        return [
+            member.employee_id
+            for member in self.members
+        ]

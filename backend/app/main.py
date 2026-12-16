@@ -2,22 +2,64 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-# Import database models
+
+# ==========================================
+# DATABASE MODELS
+# ==========================================
+
 from app.models import Employee, Department, Attendance
 from app.models.admin import Admin
+from app.models.task_member import TaskMember
 
-# Import teammate routers
+
+# ==========================================
+# AUTHENTICATION AND EMPLOYEE ROUTERS
+# ==========================================
+
 from app.routers import auth, employee, admin_router
+
+
+# ==========================================
+# ADMIN EMPLOYEE MANAGEMENT ROUTER
+# ==========================================
+
+from app.routers.admin_employee_router import (
+    router as admin_employee_router
+)
+
+
+# ==========================================
+# ADMIN PROJECTS AND TASKS ROUTERS
+# ==========================================
+
 from app.routers.admin import projects, tasks
 
-# Import your employee routers
-from app.routers.employee_attendance import router as attendance_router
-from app.routers.employee_leaves import router as leave_router
-from app.routers.employee_task import router as employee_tasks_router
-from app.routers.employee_profile import router as employee_profile_router
+
+# ==========================================
+# EMPLOYEE PANEL ROUTERS
+# ==========================================
+
+from app.routers.employee_attendance import (
+    router as attendance_router
+)
+
+from app.routers.employee_leaves import (
+    router as leave_router
+)
+
+from app.routers.employee_task import (
+    router as employee_tasks_router
+)
+
+from app.routers.employee_profile import (
+    router as employee_profile_router
+)
 
 
-# FastAPI application
+# ==========================================
+# FASTAPI APPLICATION
+# ==========================================
+
 app = FastAPI(
     title="WorkSync EMS Backend",
     description="Employee Management System APIs",
@@ -25,7 +67,10 @@ app = FastAPI(
 )
 
 
-# CORS configuration
+# ==========================================
+# CORS CONFIGURATION
+# ==========================================
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -38,25 +83,44 @@ app.add_middleware(
 )
 
 
-# Authentication and employee APIs
+# ==========================================
+# AUTHENTICATION AND EMPLOYEE APIs
+# ==========================================
+
 app.include_router(auth.router)
 app.include_router(employee.router)
 
-# Admin APIs
-app.include_router(admin_router.router)
 
-# Projects and tasks APIs
+# ==========================================
+# ADMIN APIs
+# ==========================================
+
+app.include_router(admin_router.router)
+app.include_router(admin_employee_router)
+
+
+# ==========================================
+# PROJECTS AND TASKS APIs
+# ==========================================
+
 app.include_router(projects.router)
 app.include_router(tasks.router)
 
-# Your employee APIs
+
+# ==========================================
+# EMPLOYEE PANEL APIs
+# ==========================================
+
 app.include_router(attendance_router)
 app.include_router(leave_router)
 app.include_router(employee_tasks_router)
 app.include_router(employee_profile_router)
 
 
-# Home endpoint
+# ==========================================
+# HOME ENDPOINT
+# ==========================================
+
 @app.get("/")
 def home():
     return {

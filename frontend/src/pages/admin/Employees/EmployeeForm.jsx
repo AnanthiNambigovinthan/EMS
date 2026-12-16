@@ -1,100 +1,84 @@
-import { Eye, EyeOff } from "lucide-react";
-
-import {
-  getUsers,
-  isLoginAvailable,
-} from "../../../data/authStorage";
 import { useState, useEffect, useRef } from "react";
 
 import {
+  Eye,
+  EyeOff,
   UserPlus,
   Pencil,
   X,
   Check,
 } from "lucide-react";
 
-import initialDepartments from "../Departments/DepartmentData";
-import "./EmployeeForm.css";
+import {
+  getEmployeeDepartmentsAPI,
+} from "../../../api/adminEmployeeApi";
 
-function loadDepartments() {
-  const saved = localStorage.getItem("ws_departments");
-  if (saved === null) return initialDepartments;
-  const parsed = JSON.parse(saved);
-  if (!Array.isArray(parsed)) throw new Error("Invalid department records");
-  return parsed;
-}
+import "./EmployeeForm.css";
 
 function EmployeeForm({
   onClose,
   onSave,
   employeeId,
-  employees,
   editingEmployee = null,
 }) {
-
   const dialogRef = useRef(null);
-
-  const [departments, setDepartments] = useState(() => {
-    try {
-      return loadDepartments();
-    } catch (error) {
-      console.error("Unable to load departments:", error);
-      return [];
-    }
-  });
-
-  useEffect(() => {
-    const refreshDepartments = (event) => {
-      if (event.key !== "ws_departments" && event.key !== null) return;
-      try {
-        setDepartments(loadDepartments());
-      } catch (error) {
-        console.error(error);
-        setDepartments([]);
-      }
-    };
-    window.addEventListener("storage", refreshDepartments);
-    return () => window.removeEventListener("storage", refreshDepartments);
-  }, []);
+  const submittingRef = useRef(false);
 
   const isEditing = Boolean(editingEmployee);
 
-  // Initialize Form Data
+  // ========================================
+  // STATES
+  // ========================================
 
-  const [formData, setFormData] = useState(() =>
-  editingEmployee
-    ? {
-        ...editingEmployee,
-        username: editingEmployee.username || "",
-        password: "",
-        confirmPassword: "",
-      }
-    : {
-        id: employeeId,
-        name: "",
-        email: "",
-        phone: "",
-        department: "",
-        designation: "",
-        joiningDate: "",
-        employmentType: "Full Time",
-        status: "Active",
-        username: "",
-        password: "",
-        confirmPassword: "",
-      }
-);
-const [showPassword, setShowPassword] = useState(false);
+  const [departments, setDepartments] = useState([]);
 
-const [showConfirmPassword, setShowConfirmPassword] =
-  useState(false);
+  const [departmentLoading, setDepartmentLoading] =
+    useState(true);
 
-const hasAccount = getUsers().some(
-  (user) => user.employeeId === employeeId
-);
+  const [departmentError, setDepartmentError] =
+    useState("");
+
+  const [saving, setSaving] = useState(false);
+
+  const [submitError, setSubmitError] = useState("");
+
   const [errors, setErrors] = useState({});
 
-  // Open Modal
+  const [showPassword, setShowPassword] =
+    useState(false);
+
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState(false);
+
+  // ========================================
+  // INITIAL FORM DATA
+  // ========================================
+
+  const [formData, setFormData] = useState(() => ({
+    dbId: editingEmployee?.dbId ?? null,
+    id: editingEmployee?.id ?? employeeId,
+    name: editingEmployee?.name ?? "",
+    email: editingEmployee?.email ?? "",
+    phone: editingEmployee?.phone ?? "",
+    departmentId: editingEmployee?.departmentId
+      ? String(editingEmployee.departmentId)
+      : "",
+    designation: editingEmployee?.designation ?? "",
+    joiningDate: editingEmployee?.joiningDate ?? "",
+    employmentType:
+      editingEmployee?.employmentType ?? "Full Time",
+    status: editingEmployee?.status ?? "Active",
+    dateOfBirth: editingEmployee?.dateOfBirth ?? "",
+    gender: editingEmployee?.gender ?? "",
+    address: editingEmployee?.address ?? "",
+    username: editingEmployee?.username ?? "",
+    password: "",
+    confirmPassword: "",
+  }));
+
+  // ========================================
+  // OPEN MODAL
+  // ========================================
 
   useEffect(() => {
     if (dialogRef.current && !dialogRef.current.open) {
@@ -102,7 +86,46 @@ const hasAccount = getUsers().some(
     }
   }, []);
 
-  // Handle Input Changes
+  // ========================================
+  // LOAD DEPARTMENTS FROM MYSQL
+  // ========================================
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadDepartments = async () => {
+      try {
+        setDepartmentLoading(true);
+        setDepartmentError("");
+
+        const data = await getEmployeeDepartmentsAPI();
+
+        if (!cancelled) {
+          setDepartments(data);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setDepartmentError(
+            error.message || "Unable to load departments"
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setDepartmentLoading(false);
+        }
+      }
+    };
+
+    loadDepartments();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // ========================================
+  // HANDLE INPUT CHANGES
+  // ========================================
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -116,15 +139,27 @@ const hasAccount = getUsers().some(
       ...prev,
       [name]: "",
     }));
+
+    setSubmitError("");
   };
 
-  // Form Validation
+  // ========================================
+  // FORM VALIDATION
+  // ========================================
 
   const validateForm = () => {
     const newErrors = {};
 
+    if (!formData.id?.trim()) {
+      newErrors.id = "Employee ID is required";
+    } else if (formData.id.trim().length > 50) {
+      newErrors.id = "Maximum 50 characters allowed";
+    }
+
     if (!formData.name.trim()) {
       newErrors.name = "Employee name is required";
+    } else if (formData.name.trim().length > 100) {
+      newErrors.name = "Maximum 100 characters allowed";
     }
 
     if (!formData.email.trim()) {
@@ -135,40 +170,30 @@ const hasAccount = getUsers().some(
       )
     ) {
       newErrors.email = "Enter a valid email address";
-    } else if (
-      employees.some(
-        (employee) =>
-          employee.id !== formData.id &&
-          employee.email.toLowerCase() ===
-            formData.email.trim().toLowerCase()
-      )
-    ) {
-      newErrors.email = "Email address already exists";
+    } else if (formData.email.trim().length > 150) {
+      newErrors.email = "Maximum 150 characters allowed";
     }
 
-    if (!formData.phone.trim()) {
-      newErrors.phone = "Phone number is required";
-    } else if (!/^\d{10}$/.test(formData.phone.trim())) {
+    if (!/^\d{10}$/.test(formData.phone.trim())) {
       newErrors.phone = "Enter a valid 10-digit phone number";
     }
 
-    if (!formData.department) {
-      newErrors.department = "Select a department";
-    } else {
-      try {
-        const latestDepartments = loadDepartments();
-        setDepartments(latestDepartments);
-        if (!latestDepartments.some((department) => department.name === formData.department)) {
-          newErrors.department = "Select an existing department";
-        }
-      } catch (error) {
-        console.error(error);
-        newErrors.department = "Unable to load departments";
-      }
+    if (!formData.departmentId) {
+      newErrors.departmentId = "Select a department";
+    } else if (
+      !departments.some(
+        (department) =>
+          String(department.id) === formData.departmentId
+      )
+    ) {
+      newErrors.departmentId = "Select an active department";
     }
 
     if (!formData.designation.trim()) {
       newErrors.designation = "Designation is required";
+    } else if (formData.designation.trim().length > 100) {
+      newErrors.designation =
+        "Maximum 100 characters allowed";
     }
 
     if (!formData.joiningDate) {
@@ -176,71 +201,134 @@ const hasAccount = getUsers().some(
     }
 
     if (!formData.employmentType) {
-      newErrors.employmentType = "Select employment type";
+      newErrors.employmentType =
+        "Select employment type";
     }
-    // Username validation
 
-if (!formData.username.trim()) {
-  newErrors.username = "Username is required";
-} else if (
-  !/^[a-zA-Z0-9_]{4,20}$/.test(
-    formData.username.trim()
-  )
-) {
-  newErrors.username =
-    "Use 4-20 letters, numbers or underscores";
-} else if (
-  !isLoginAvailable(
-    formData.username,
-    formData.email,
-    formData.id
-  )
-) {
-  newErrors.username =
-    "Username or email is already registered";
-}
+    if (!formData.username.trim()) {
+      newErrors.username = "Username is required";
+    } else if (
+      !/^[a-zA-Z0-9_]{4,20}$/.test(
+        formData.username.trim()
+      )
+    ) {
+      newErrors.username =
+        "Use 4-20 letters, numbers or underscores";
+    }
 
-// Password validation
+    if (formData.dateOfBirth) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
 
-if (!hasAccount || formData.password) {
-  if (!formData.password) {
-    newErrors.password = "Password is required";
-  } else if (formData.password.length < 8) {
-    newErrors.password =
-      "Password must contain at least 8 characters";
-  }
-}
+      const birthDate = new Date(
+        `${formData.dateOfBirth}T00:00:00`
+      );
 
-// Confirm password validation
+      if (birthDate >= today) {
+        newErrors.dateOfBirth =
+          "Date of birth must be in the past";
+      }
+    }
 
-if (
-  formData.password !== formData.confirmPassword
-) {
-  newErrors.confirmPassword =
-    "Passwords do not match";
-}
+    // Password required only for new employees
+
+    if (!isEditing) {
+      if (!formData.password) {
+        newErrors.password = "Password is required";
+      } else if (formData.password.length < 8) {
+        newErrors.password =
+          "Password must contain at least 8 characters";
+      } else if (
+        new TextEncoder().encode(formData.password).length > 72
+      ) {
+        newErrors.password =
+          "Password must not exceed 72 bytes";
+      } else if (
+        formData.password !== formData.password.trim()
+      ) {
+        newErrors.password =
+          "Password cannot start or end with spaces";
+      }
+
+      if (formData.password !== formData.confirmPassword) {
+        newErrors.confirmPassword =
+          "Passwords do not match";
+      }
+    }
+
     setErrors(newErrors);
 
     return Object.keys(newErrors).length === 0;
   };
 
-  // Save or Update Employee
-const handleSubmit = (e) => {
-  e.preventDefault();
+  // ========================================
+  // SUBMIT FORM
+  // ========================================
 
-  if (!validateForm()) {
-    return;
-  }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  onSave({
-    ...formData,
-    name: formData.name.trim(),
-    email: formData.email.trim().toLowerCase(),
-    phone: formData.phone.trim(),
-    designation: formData.designation.trim(),
-    username: formData.username.trim().toLowerCase(),
-  });
-};
+    if (
+      submittingRef.current ||
+      departmentLoading ||
+      departmentError
+    ) {
+      return;
+    }
+
+    setSubmitError("");
+
+    if (!validateForm()) {
+      return;
+    }
+
+    submittingRef.current = true;
+    setSaving(true);
+
+    try {
+      // Convert frontend fields to backend fields
+
+      const payload = {
+        employee_id: formData.id.trim(),
+        full_name: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
+        username: formData.username.trim().toLowerCase(),
+        phone: formData.phone.trim(),
+        department_id: Number(formData.departmentId),
+        designation: formData.designation.trim(),
+        joining_date: formData.joiningDate,
+        employment_type: formData.employmentType,
+        date_of_birth: formData.dateOfBirth || null,
+        gender: formData.gender || null,
+        address: formData.address.trim() || null,
+        is_active: formData.status === "Active",
+      };
+
+      if (!isEditing) {
+        payload.password = formData.password;
+      }
+
+      await onSave(payload);
+
+    } catch (error) {
+      setSubmitError(
+        error.message || "Unable to save employee"
+      );
+    } finally {
+      submittingRef.current = false;
+      setSaving(false);
+    }
+  };
+
+  const handleClose = () => {
+    if (!submittingRef.current) {
+      onClose();
+    }
+  };
+
+  // ========================================
+  // FORM UI
+  // ========================================
 
   return (
     <dialog
@@ -249,11 +337,11 @@ const handleSubmit = (e) => {
       aria-labelledby="employee-form-title"
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        handleClose();
       }}
     >
 
-      {/* Modal Header */}
+      {/* MODAL HEADER */}
 
       <div className="ws-employee-modal-header">
 
@@ -273,7 +361,7 @@ const handleSubmit = (e) => {
                 ? "Edit Employee"
                 : "Add New Employee"}
             </h2>
-            
+
             <p>
               {isEditing
                 ? "Update employee information"
@@ -286,7 +374,8 @@ const handleSubmit = (e) => {
         <button
           type="button"
           className="ws-modal-close"
-          onClick={onClose}
+          onClick={handleClose}
+          disabled={saving}
           aria-label="Close employee form"
         >
           <X size={22} />
@@ -298,13 +387,33 @@ const handleSubmit = (e) => {
 
         <div className="ws-employee-modal-body">
 
+          {/* BACKEND ERROR */}
+
+          {submitError && (
+            <div
+              role="alert"
+              style={{
+                background: "#fef2f2",
+                color: "#b91c1c",
+                padding: "12px",
+                borderRadius: "8px",
+                marginBottom: "15px",
+                whiteSpace: "pre-line",
+              }}
+            >
+              {submitError}
+            </div>
+          )}
+
+          {/* PERSONAL INFORMATION */}
+
           <h3 className="ws-form-section-title">
             Personal Information
           </h3>
 
           <div className="ws-form-grid">
 
-            {/* Employee ID */}
+            {/* EMPLOYEE ID */}
 
             <div className="ws-form-group">
               <label htmlFor="employee-id">
@@ -317,9 +426,11 @@ const handleSubmit = (e) => {
                 value={formData.id}
                 readOnly
               />
+
+              {errors.id && <small>{errors.id}</small>}
             </div>
 
-            {/* Full Name */}
+            {/* FULL NAME */}
 
             <div className="ws-form-group">
               <label htmlFor="employee-name">
@@ -333,18 +444,18 @@ const handleSubmit = (e) => {
                 placeholder="Enter full name"
                 value={formData.name}
                 onChange={handleChange}
+                maxLength={100}
+                disabled={saving}
                 className={
                   errors.name ? "ws-input-error" : ""
                 }
                 required
               />
 
-              {errors.name && (
-                <small>{errors.name}</small>
-              )}
+              {errors.name && <small>{errors.name}</small>}
             </div>
 
-            {/* Email */}
+            {/* EMAIL */}
 
             <div className="ws-form-group">
               <label htmlFor="employee-email">
@@ -358,18 +469,18 @@ const handleSubmit = (e) => {
                 placeholder="Enter email address"
                 value={formData.email}
                 onChange={handleChange}
+                maxLength={150}
+                disabled={saving}
                 className={
                   errors.email ? "ws-input-error" : ""
                 }
                 required
               />
 
-              {errors.email && (
-                <small>{errors.email}</small>
-              )}
+              {errors.email && <small>{errors.email}</small>}
             </div>
 
-            {/* Phone */}
+            {/* PHONE */}
 
             <div className="ws-form-group">
               <label htmlFor="employee-phone">
@@ -385,18 +496,101 @@ const handleSubmit = (e) => {
                 inputMode="numeric"
                 value={formData.phone}
                 onChange={handleChange}
+                disabled={saving}
                 className={
                   errors.phone ? "ws-input-error" : ""
                 }
                 required
               />
 
-              {errors.phone && (
-                <small>{errors.phone}</small>
+              {errors.phone && <small>{errors.phone}</small>}
+            </div>
+
+            {/* DATE OF BIRTH */}
+
+            <div className="ws-form-group">
+              <label htmlFor="employee-dob">
+                Date of Birth
+              </label>
+
+              <input
+                id="employee-dob"
+                type="date"
+                name="dateOfBirth"
+                value={formData.dateOfBirth}
+                onChange={handleChange}
+                disabled={saving}
+                className={
+                  errors.dateOfBirth ? "ws-input-error" : ""
+                }
+              />
+
+              {errors.dateOfBirth && (
+                <small>{errors.dateOfBirth}</small>
               )}
             </div>
 
+            {/* GENDER */}
+
+            <div className="ws-form-group">
+              <label htmlFor="employee-gender">
+                Gender
+              </label>
+
+              <select
+                id="employee-gender"
+                name="gender"
+                value={formData.gender}
+                onChange={handleChange}
+                disabled={saving}
+              >
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">
+                  Prefer not to say
+                </option>
+
+                {formData.gender &&
+                  ![
+                    "Male",
+                    "Female",
+                    "Other",
+                    "Prefer not to say",
+                  ].includes(formData.gender) && (
+                    <option value={formData.gender}>
+                      {formData.gender}
+                    </option>
+                  )}
+              </select>
+            </div>
+
+            {/* ADDRESS */}
+
+            <div
+              className="ws-form-group"
+              style={{ gridColumn: "1 / -1" }}
+            >
+              <label htmlFor="employee-address">
+                Address
+              </label>
+
+              <textarea
+                id="employee-address"
+                name="address"
+                placeholder="Enter employee address"
+                value={formData.address}
+                onChange={handleChange}
+                maxLength={1000}
+                disabled={saving}
+                rows={3}
+              />
+            </div>
+
           </div>
+
+          {/* EMPLOYMENT INFORMATION */}
 
           <h3 className="ws-form-section-title">
             Employment Information
@@ -404,7 +598,7 @@ const handleSubmit = (e) => {
 
           <div className="ws-form-grid">
 
-            {/* Department */}
+            {/* DEPARTMENT */}
 
             <div className="ws-form-group">
               <label htmlFor="employee-department">
@@ -413,32 +607,53 @@ const handleSubmit = (e) => {
 
               <select
                 id="employee-department"
-                name="department"
-                value={formData.department}
+                name="departmentId"
+                value={formData.departmentId}
                 onChange={handleChange}
+                disabled={
+                  departmentLoading ||
+                  saving ||
+                  Boolean(departmentError)
+                }
                 className={
-                  errors.department ? "ws-input-error" : ""
+                  errors.departmentId ? "ws-input-error" : ""
                 }
                 required
               >
-                <option value="">Select Department</option>
+                <option value="">
+                  {departmentLoading
+                    ? "Loading departments..."
+                    : "Select Department"}
+                </option>
+
                 {departments.map((department) => (
-                  <option key={department.id} value={department.name}>
-                    {department.name}
+                  <option
+                    key={department.id}
+                    value={String(department.id)}
+                  >
+                    {department.department_name}
                   </option>
                 ))}
               </select>
 
-              {departments.length === 0 && (
-                <small>No departments available. Add a department first.</small>
+              {departmentError && (
+                <small>{departmentError}</small>
               )}
 
-              {errors.department && (
-                <small>{errors.department}</small>
+              {!departmentLoading &&
+                !departmentError &&
+                departments.length === 0 && (
+                  <small>
+                    No active departments available.
+                  </small>
+                )}
+
+              {errors.departmentId && (
+                <small>{errors.departmentId}</small>
               )}
             </div>
 
-            {/* Designation */}
+            {/* DESIGNATION */}
 
             <div className="ws-form-group">
               <label htmlFor="employee-designation">
@@ -452,6 +667,8 @@ const handleSubmit = (e) => {
                 placeholder="Enter designation"
                 value={formData.designation}
                 onChange={handleChange}
+                maxLength={100}
+                disabled={saving}
                 className={
                   errors.designation ? "ws-input-error" : ""
                 }
@@ -463,7 +680,7 @@ const handleSubmit = (e) => {
               )}
             </div>
 
-            {/* Joining Date */}
+            {/* JOINING DATE */}
 
             <div className="ws-form-group">
               <label htmlFor="employee-joining-date">
@@ -476,6 +693,7 @@ const handleSubmit = (e) => {
                 name="joiningDate"
                 value={formData.joiningDate}
                 onChange={handleChange}
+                disabled={saving}
                 className={
                   errors.joiningDate ? "ws-input-error" : ""
                 }
@@ -487,7 +705,7 @@ const handleSubmit = (e) => {
               )}
             </div>
 
-            {/* Employment Type */}
+            {/* EMPLOYMENT TYPE */}
 
             <div className="ws-form-group">
               <label htmlFor="employee-type">
@@ -499,12 +717,26 @@ const handleSubmit = (e) => {
                 name="employmentType"
                 value={formData.employmentType}
                 onChange={handleChange}
+                disabled={saving}
                 required
               >
+                <option value="">Select Employment Type</option>
                 <option value="Full Time">Full Time</option>
                 <option value="Part Time">Part Time</option>
                 <option value="Contract">Contract</option>
                 <option value="Intern">Intern</option>
+
+                {formData.employmentType &&
+                  ![
+                    "Full Time",
+                    "Part Time",
+                    "Contract",
+                    "Intern",
+                  ].includes(formData.employmentType) && (
+                    <option value={formData.employmentType}>
+                      {formData.employmentType}
+                    </option>
+                  )}
               </select>
 
               {errors.employmentType && (
@@ -512,7 +744,7 @@ const handleSubmit = (e) => {
               )}
             </div>
 
-            {/* Status */}
+            {/* STATUS */}
 
             <div className="ws-form-group">
               <label htmlFor="employee-status">
@@ -524,6 +756,7 @@ const handleSubmit = (e) => {
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
+                disabled={saving}
               >
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
@@ -532,26 +765,23 @@ const handleSubmit = (e) => {
 
           </div>
 
-
           {/* LOGIN CREDENTIALS */}
 
           <h3 className="ws-form-section-title">
             Login Credentials
           </h3>
 
-          {hasAccount && (
+          {isEditing && (
             <p className="ws-password-note">
-              Leave password fields empty to keep the
-              existing password.
+              The existing password will remain unchanged.
             </p>
           )}
 
           <div className="ws-form-grid">
 
-            {/* Username */}
+            {/* USERNAME */}
 
             <div className="ws-form-group">
-
               <label htmlFor="employee-username">
                 Username <span>*</span>
               </label>
@@ -563,123 +793,129 @@ const handleSubmit = (e) => {
                 placeholder="Enter username"
                 value={formData.username}
                 onChange={handleChange}
+                autoComplete="off"
+                maxLength={20}
+                disabled={saving}
                 className={
                   errors.username ? "ws-input-error" : ""
                 }
-                autoComplete="off"
                 required
               />
 
               {errors.username && (
                 <small>{errors.username}</small>
               )}
-
             </div>
 
-            {/* Password */}
+            {/* PASSWORD - ONLY FOR ADD EMPLOYEE */}
+
+            {!isEditing && (
+              <>
+                <div className="ws-form-group">
+                  <label htmlFor="employee-password">
+                    Password <span>*</span>
+                  </label>
+
+                  <div className="ws-password-wrapper">
+
+                    <input
+                      id="employee-password"
+                      type={showPassword ? "text" : "password"}
+                      name="password"
+                      placeholder="Enter password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      autoComplete="new-password"
+                      disabled={saving}
+                      className={
+                        errors.password ? "ws-input-error" : ""
+                      }
+                      required
+                    />
+
+                    <button
+                      type="button"
+                      className="ws-password-toggle"
+                      aria-label={
+                        showPassword
+                          ? "Hide password"
+                          : "Show password"
+                      }
+                      onClick={() =>
+                        setShowPassword((prev) => !prev)
+                      }
+                    >
+                      {showPassword
+                        ? <EyeOff size={18} />
+                        : <Eye size={18} />}
+                    </button>
+
+                  </div>
+
+                  {errors.password && (
+                    <small>{errors.password}</small>
+                  )}
+                </div>
+
+                {/* CONFIRM PASSWORD */}
+
+                <div className="ws-form-group">
+                  <label htmlFor="employee-confirm-password">
+                    Confirm Password <span>*</span>
+                  </label>
+
+                  <div className="ws-password-wrapper">
+
+                    <input
+                      id="employee-confirm-password"
+                      type={
+                        showConfirmPassword
+                          ? "text"
+                          : "password"
+                      }
+                      name="confirmPassword"
+                      placeholder="Confirm password"
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      autoComplete="new-password"
+                      disabled={saving}
+                      className={
+                        errors.confirmPassword
+                          ? "ws-input-error"
+                          : ""
+                      }
+                      required
+                    />
+
+                    <button
+                      type="button"
+                      className="ws-password-toggle"
+                      aria-label={
+                        showConfirmPassword
+                          ? "Hide confirm password"
+                          : "Show confirm password"
+                      }
+                      onClick={() =>
+                        setShowConfirmPassword((prev) => !prev)
+                      }
+                    >
+                      {showConfirmPassword
+                        ? <EyeOff size={18} />
+                        : <Eye size={18} />}
+                    </button>
+
+                  </div>
+
+                  {errors.confirmPassword && (
+                    <small>{errors.confirmPassword}</small>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* ROLE */}
 
             <div className="ws-form-group">
-
-              <label htmlFor="employee-password">
-                Password {!hasAccount && <span>*</span>}
-              </label>
-
-              <div className="ws-password-wrapper">
-
-                <input
-                  id="employee-password"
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  placeholder="Enter password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className={
-                    errors.password ? "ws-input-error" : ""
-                  }
-                  autoComplete="new-password"
-                  required={!hasAccount}
-                />
-
-                <button
-                  type="button"
-                  className="ws-password-toggle"
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
-                  onClick={() =>
-                    setShowPassword(!showPassword)
-                  }
-                >
-                  {showPassword
-                    ? <EyeOff size={18} />
-                    : <Eye size={18} />}
-                </button>
-
-              </div>
-
-              {errors.password && (
-                <small>{errors.password}</small>
-              )}
-
-            </div>
-
-            {/* Confirm Password */}
-
-            <div className="ws-form-group">
-
-              <label htmlFor="employee-confirm-password">
-                Confirm Password {!hasAccount && <span>*</span>}
-              </label>
-
-              <div className="ws-password-wrapper">
-
-                <input
-                  id="employee-confirm-password"
-                  type={
-                    showConfirmPassword ? "text" : "password"
-                  }
-                  name="confirmPassword"
-                  placeholder="Confirm password"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  className={
-                    errors.confirmPassword
-                      ? "ws-input-error"
-                      : ""
-                  }
-                  autoComplete="new-password"
-                  required={!hasAccount}
-                />
-
-                <button
-                  type="button"
-                  className="ws-password-toggle"
-                  aria-label={
-                    showConfirmPassword
-                      ? "Hide confirm password"
-                      : "Show confirm password"
-                  }
-                  onClick={() =>
-                    setShowConfirmPassword(!showConfirmPassword)
-                  }
-                >
-                  {showConfirmPassword
-                    ? <EyeOff size={18} />
-                    : <Eye size={18} />}
-                </button>
-
-              </div>
-
-              {errors.confirmPassword && (
-                <small>{errors.confirmPassword}</small>
-              )}
-
-            </div>
-
-            {/* Role */}
-
-            <div className="ws-form-group">
-
               <label>Role</label>
 
               <input
@@ -687,21 +923,21 @@ const handleSubmit = (e) => {
                 value="Employee"
                 readOnly
               />
-
             </div>
 
           </div>
 
         </div>
 
-        {/* Modal Footer */}
+        {/* MODAL FOOTER */}
 
         <div className="ws-employee-modal-footer">
 
           <button
             type="button"
             className="ws-form-cancel"
-            onClick={onClose}
+            onClick={handleClose}
+            disabled={saving}
           >
             Cancel
           </button>
@@ -709,12 +945,20 @@ const handleSubmit = (e) => {
           <button
             type="submit"
             className="ws-form-save"
+            disabled={
+              saving ||
+              departmentLoading ||
+              Boolean(departmentError) ||
+              departments.length === 0
+            }
           >
             <Check size={18} />
 
-            {isEditing
-              ? "Update Employee"
-              : "Save Employee"}
+            {saving
+              ? "Saving..."
+              : isEditing
+                ? "Update Employee"
+                : "Save Employee"}
           </button>
 
         </div>

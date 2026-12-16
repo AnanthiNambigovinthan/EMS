@@ -1,12 +1,15 @@
-
 from fastapi import HTTPException
-from sqlalchemy import text, func
+from sqlalchemy import func, text
 from sqlalchemy.orm import Session
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.exc import (
+    IntegrityError,
+    SQLAlchemyError,
+    OperationalError
+)
 
 from app.models.task import Task
+from app.models.task_member import TaskMember
 from app.models.task_history import TaskHistory
-from app.models.project import Project
 from app.models.project_member import ProjectMember
 
 from app.schemas.task import (
@@ -15,34 +18,70 @@ from app.schemas.task import (
     TaskStatusUpdate
 )
 
+from app.services.transaction_lock import (
+    lock_employees,
+    lock_projects
+)
+
+
+# ========================================
+# HANDLE DATABASE ERRORS
+# ========================================
+
+def handle_database_error(db, error, message):
+
+    db.rollback()
+
+    if isinstance(error, IntegrityError):
+
+        raise HTTPException(
+            status_code=409,
+            detail="Database record conflict. Refresh and try again."
+        )
+
+    if isinstance(error, OperationalError):
+
+        args = getattr(error.orig, "args", ())
+
+        if args and args[0] in (1205, 1213):
+
+            raise HTTPException(
+                status_code=409,
+                detail="Concurrent operation detected. Please try again."
+            )
+
+    print("TASK SERVICE ERROR:", type(error).__name__)
+
+    raise HTTPException(
+        status_code=500,
+        detail=message
+    )
+
 
 # ========================================
 # VALIDATE EMPLOYEE
 # ========================================
 
-def validate_employee(db: Session, employee_id: int):
+def validate_employee(
+    db: Session,
+    employee_id: int
+):
 
-    query = text("""
-        SELECT id
-        FROM employees
-        WHERE id = :employee_id
-        AND is_active = 1
-    """)
+    employees = lock_employees(
+        db,
+        [employee_id]
+    )
 
-    employee = db.execute(
-        query,
-        {"employee_id": employee_id}
-    ).first()
+    if not employees[0]["is_active"]:
 
-    if not employee:
         raise HTTPException(
             status_code=400,
-            detail="Employee does not exist or is inactive"
+            detail=f"Employee {employee_id} is inactive"
         )
 
 
 # ========================================
-# VALIDATE PROJECT AND MEMBERSHIP
+# VALIDATE PROJECT MEMBERSHIP
 # ========================================
 
 def validate_project(
@@ -54,26 +93,150 @@ def validate_project(
     if project_id is None:
         return
 
-    project = db.query(Project).filter(
-        Project.id == project_id
-    ).first()
+    lock_projects(db, [project_id])
 
-    if not project:
-        raise HTTPException(
-            status_code=404,
-            detail="Project not found"
+    member = (
+        db.query(ProjectMember)
+        .filter(
+            ProjectMember.project_id == project_id,
+            ProjectMember.employee_id == employee_id
         )
-
-    member = db.query(ProjectMember).filter(
-        ProjectMember.project_id == project_id,
-        ProjectMember.employee_id == employee_id
-    ).first()
+        .populate_existing()
+        .with_for_update()
+        .first()
+    )
 
     if not member:
+
         raise HTTPException(
             status_code=400,
-            detail="Employee is not assigned to this project"
+            detail=(
+                f"Employee {employee_id} is not "
+                "assigned to this project"
+            )
         )
+
+
+# ========================================
+# VALIDATE MULTIPLE EMPLOYEES
+# ========================================
+
+def validate_employees(
+    db: Session,
+    employee_ids: list[int],
+    project_id: int | None
+):
+
+    if not employee_ids:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Select at least one employee"
+        )
+
+    if len(employee_ids) != len(set(employee_ids)):
+
+        raise HTTPException(
+            status_code=400,
+            detail="Duplicate employees are not allowed"
+        )
+
+    employees = lock_employees(
+        db,
+        employee_ids
+    )
+
+    inactive_ids = [
+        employee["id"]
+        for employee in employees
+        if not employee["is_active"]
+    ]
+
+    if inactive_ids:
+
+        raise HTTPException(
+            status_code=400,
+            detail=f"Inactive employees: {inactive_ids}"
+        )
+
+    if project_id is not None:
+
+        lock_projects(db, [project_id])
+
+        for employee_id in sorted(employee_ids):
+
+            validate_project(
+                db,
+                project_id,
+                employee_id
+            )
+
+
+# ========================================
+# GET TASK MEMBERS
+# ========================================
+
+def get_task_members(
+    db: Session,
+    task_id: int,
+    lock: bool = False
+):
+
+    query = (
+        db.query(TaskMember)
+        .filter(TaskMember.task_id == task_id)
+        .order_by(TaskMember.employee_id)
+    )
+
+    if lock:
+
+        query = (
+            query
+            .populate_existing()
+            .with_for_update()
+        )
+
+    return query.all()
+
+
+# ========================================
+# GET ASSIGNED EMPLOYEE IDS
+# ========================================
+
+def get_assigned_employee_ids(
+    db: Session,
+    task: Task,
+    lock: bool = False
+):
+
+    members = get_task_members(
+        db,
+        task.id,
+        lock=lock
+    )
+
+    employee_ids = [
+        member.employee_id
+        for member in members
+    ]
+
+    # LEGACY SINGLE EMPLOYEE SUPPORT
+
+    if not employee_ids:
+
+        employee_ids = [task.employee_id]
+
+    elif task.employee_id not in employee_ids:
+
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Task assignment records are inconsistent. "
+                "Contact the administrator."
+            )
+        )
+
+    return employee_ids
 
 
 # ========================================
@@ -108,31 +271,138 @@ def record_history(
 
 def get_all_tasks(db: Session):
 
-    return db.query(Task).filter(
-        Task.is_deleted.is_(False)
-    ).order_by(
-        Task.id.desc()
-    ).all()
+    return (
+        db.query(Task)
+        .filter(Task.is_deleted.is_(False))
+        .order_by(Task.id.desc())
+        .all()
+    )
 
 
 # ========================================
 # GET SINGLE TASK
 # ========================================
 
-def get_task(db: Session, task_id: int):
+def get_task(
+    db: Session,
+    task_id: int,
+    lock: bool = False
+):
 
-    task = db.query(Task).filter(
+    query = db.query(Task).filter(
         Task.id == task_id,
         Task.is_deleted.is_(False)
-    ).first()
+    )
+
+    if lock:
+
+        query = (
+            query
+            .populate_existing()
+            .with_for_update()
+        )
+
+    task = query.first()
 
     if not task:
+
         raise HTTPException(
             status_code=404,
             detail="Task not found"
         )
 
     return task
+
+
+# ========================================
+# LOCK TASK AND RELATED RECORDS
+# ========================================
+
+def lock_task_context(
+    db: Session,
+    task_id: int,
+    new_employee_ids: list[int] | None = None,
+    new_project_id: int | None = None
+):
+
+    # DISCOVER CURRENT ASSIGNMENTS
+
+    existing_task = get_task(db, task_id)
+
+    old_project_id = existing_task.project_id
+
+    old_primary_id = existing_task.employee_id
+
+    old_employee_ids = set(
+        get_assigned_employee_ids(
+            db,
+            existing_task
+        )
+    )
+
+    # LOCK OLD AND NEW EMPLOYEES FIRST
+
+    all_employee_ids = (
+        old_employee_ids |
+        set(new_employee_ids or [])
+    )
+
+    lock_employees(
+        db,
+        sorted(all_employee_ids)
+    )
+
+    # LOCK OLD AND NEW PROJECTS SECOND
+
+    project_ids = {
+        project_id
+        for project_id in [
+            old_project_id,
+            new_project_id
+        ]
+        if project_id is not None
+    }
+
+    lock_projects(
+        db,
+        sorted(project_ids)
+    )
+
+    # LOCK TASK THIRD
+
+    task = get_task(
+        db,
+        task_id,
+        lock=True
+    )
+
+    # READ CURRENT ASSIGNMENTS
+
+    current_employee_ids = set(
+        get_assigned_employee_ids(
+            db,
+            task,
+            lock=True
+        )
+    )
+
+    # DETECT CONCURRENT ASSIGNMENT CHANGES
+
+    if (
+        old_employee_ids != current_employee_ids
+        or old_project_id != task.project_id
+        or old_primary_id != task.employee_id
+    ):
+
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Task assignments changed during "
+                "this operation. Refresh and try again."
+            )
+        )
+
+    return task, current_employee_ids
 
 
 # ========================================
@@ -144,63 +414,65 @@ def create_task(
     task_data: TaskCreate
 ):
 
-    validate_employee(
-        db,
-        task_data.employee_id
-    )
-
-    validate_project(
-        db,
-        task_data.project_id,
-        task_data.employee_id
-    )
-
     try:
 
+        employee_ids = task_data.employee_ids
+
+        validate_employees(
+            db,
+            employee_ids,
+            task_data.project_id
+        )
+
+        task_fields = task_data.model_dump(
+            exclude={"employee_ids"}
+        )
+
         task = Task(
-            **task_data.model_dump(),
+            **task_fields,
             status="Pending",
             is_deleted=False
         )
 
         db.add(task)
-
-        # Generate task ID before recording history
         db.flush()
 
-        record_history(
-            db=db,
-            task_id=task.id,
-            employee_id=task.employee_id,
-            action="Created",
-            new_status="Pending",
-            remarks="Task created and assigned"
-        )
+        # ASSIGN ALL SELECTED EMPLOYEES
+
+        for employee_id in sorted(employee_ids):
+
+            db.add(
+                TaskMember(
+                    task_id=task.id,
+                    employee_id=employee_id
+                )
+            )
+
+            record_history(
+                db=db,
+                task_id=task.id,
+                employee_id=employee_id,
+                action="Created",
+                new_status="Pending",
+                remarks="Task created and assigned"
+            )
 
         db.commit()
         db.refresh(task)
 
         return task
 
-    except IntegrityError:
+    except HTTPException:
 
         db.rollback()
+        raise
 
-        raise HTTPException(
-            status_code=409,
-            detail="Task creation conflict"
-        )
+    except SQLAlchemyError as error:
 
-    except SQLAlchemyError as e:
-
-        db.rollback()
-
-        print("TASK CREATION ERROR:", type(e).__name__)
-        print("ERROR DETAILS:", getattr(e, "orig", e))
-
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to create task"
+        handle_database_error(
+            db,
+            error,
+            "Unable to create task"
         )
 
 
@@ -214,61 +486,141 @@ def update_task(
     task_data: TaskUpdate
 ):
 
-    task = get_task(db, task_id)
-
-    validate_employee(
-        db,
-        task_data.employee_id
-    )
-
-    validate_project(
-        db,
-        task_data.project_id,
-        task_data.employee_id
-    )
-
-    old_status = task.status
-    old_employee_id = task.employee_id
-
     try:
 
-        for key, value in task_data.model_dump().items():
+        task, old_employee_ids = lock_task_context(
+            db,
+            task_id,
+            new_employee_ids=task_data.employee_ids,
+            new_project_id=task_data.project_id
+        )
+
+        old_status = task.status
+
+        new_employee_ids = set(
+            task_data.employee_ids
+        )
+
+        # PROTECT MULTIPLE ASSIGNMENTS
+        # FROM OLD SINGLE EMPLOYEE CLIENTS
+
+        if (
+            len(old_employee_ids) > 1
+            and "employee_ids"
+            not in task_data.model_fields_set
+        ):
+
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "This task has multiple employees. "
+                    "Use the multiple employee "
+                    "assignment form to edit it."
+                )
+            )
+
+        validate_employees(
+            db,
+            task_data.employee_ids,
+            task_data.project_id
+        )
+
+        # GET CURRENT MEMBER RECORDS
+
+        existing_members = get_task_members(
+            db,
+            task.id,
+            lock=True
+        )
+
+        existing_member_ids = {
+            member.employee_id
+            for member in existing_members
+        }
+
+        # UPDATE COMMON TASK FIELDS
+
+        task_fields = task_data.model_dump(
+            exclude={"employee_ids"}
+        )
+
+        for key, value in task_fields.items():
 
             setattr(task, key, value)
 
-        record_history(
-            db=db,
-            task_id=task.id,
-            employee_id=task.employee_id,
-            action="Updated",
-            old_status=old_status,
-            new_status=task.status,
-            remarks="Task details updated"
+        # IDENTIFY ASSIGNMENT CHANGES
+
+        added_employees = (
+            new_employee_ids - old_employee_ids
         )
 
-        # Record employee reassignment
+        removed_employees = (
+            old_employee_ids - new_employee_ids
+        )
 
-        if old_employee_id != task.employee_id:
+        retained_employees = (
+            old_employee_ids & new_employee_ids
+        )
 
-            record_history(
-                db=db,
-                task_id=task.id,
-                employee_id=old_employee_id,
-                action="Unassigned",
-                old_status=old_status,
-                remarks="Task reassigned to another employee"
+        # REMOVE UNSELECTED EMPLOYEES
+
+        for member in existing_members:
+
+            if member.employee_id not in new_employee_ids:
+
+                db.delete(member)
+
+        # ADD NEW OR MISSING EMPLOYEES
+
+        for employee_id in sorted(
+            new_employee_ids - existing_member_ids
+        ):
+
+            db.add(
+                TaskMember(
+                    task_id=task.id,
+                    employee_id=employee_id
+                )
             )
 
+        # RECORD REMOVED EMPLOYEES
+
+        for employee_id in sorted(removed_employees):
+
             record_history(
                 db=db,
                 task_id=task.id,
-                employee_id=task.employee_id,
-                action="Reassigned",
+                employee_id=employee_id,
+                action="Unassigned",
+                old_status=old_status,
+                remarks="Employee removed from task"
+            )
+
+        # RECORD NEW EMPLOYEES
+
+        for employee_id in sorted(added_employees):
+
+            record_history(
+                db=db,
+                task_id=task.id,
+                employee_id=employee_id,
+                action="Assigned",
                 new_status=task.status,
-                remarks=(
-                    f"Task reassigned from employee "
-                    f"{old_employee_id}"
-                )
+                remarks="Employee assigned to task"
+            )
+
+        # RECORD RETAINED EMPLOYEES
+
+        for employee_id in sorted(retained_employees):
+
+            record_history(
+                db=db,
+                task_id=task.id,
+                employee_id=employee_id,
+                action="Updated",
+                old_status=old_status,
+                new_status=task.status,
+                remarks="Task details updated"
             )
 
         db.commit()
@@ -276,29 +628,22 @@ def update_task(
 
         return task
 
-    except IntegrityError:
+    except HTTPException:
 
         db.rollback()
+        raise
 
-        raise HTTPException(
-            status_code=409,
-            detail="Task update conflict"
-        )
+    except SQLAlchemyError as error:
 
-    except SQLAlchemyError as e:
-
-        db.rollback()
-
-        print("TASK UPDATE ERROR:", str(e))
-
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to update task"
+        handle_database_error(
+            db,
+            error,
+            "Unable to update task"
         )
 
 
 # ========================================
-# UPDATE TASK STATUS
+# UPDATE SHARED TASK STATUS
 # ========================================
 
 def update_task_status(
@@ -307,41 +652,71 @@ def update_task_status(
     status_data: TaskStatusUpdate
 ):
 
-    task = get_task(db, task_id)
-
-    old_status = task.status
-
-    if old_status == status_data.status:
-        return task
-
     try:
+
+        task, employee_ids = lock_task_context(
+            db,
+            task_id
+        )
+
+        old_status = task.status
+
+        # PREVENT DUPLICATE STATUS HISTORY
+
+        if old_status == status_data.status:
+
+            db.commit()
+            db.refresh(task)
+
+            return task
+
+        # VALIDATE BEFORE REOPENING TASK
+
+        if status_data.status in [
+            "Pending",
+            "In Progress"
+        ]:
+
+            validate_employees(
+                db,
+                sorted(employee_ids),
+                task.project_id
+            )
+
+        # UPDATE ONE SHARED STATUS
 
         task.status = status_data.status
 
-        record_history(
-            db=db,
-            task_id=task.id,
-            employee_id=task.employee_id,
-            action="Status Updated",
-            old_status=old_status,
-            new_status=task.status,
-            remarks=status_data.remarks
-        )
+        # RECORD STATUS FOR EVERY EMPLOYEE
+
+        for employee_id in sorted(employee_ids):
+
+            record_history(
+                db=db,
+                task_id=task.id,
+                employee_id=employee_id,
+                action="Status Updated",
+                old_status=old_status,
+                new_status=task.status,
+                remarks=status_data.remarks
+            )
 
         db.commit()
         db.refresh(task)
 
         return task
 
-    except SQLAlchemyError as e:
+    except HTTPException:
 
         db.rollback()
+        raise
 
-        print("TASK STATUS UPDATE ERROR:", str(e))
+    except SQLAlchemyError as error:
 
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to update task status"
+        handle_database_error(
+            db,
+            error,
+            "Unable to update task status"
         )
 
 
@@ -354,12 +729,25 @@ def get_employee_tasks(
     employee_id: int
 ):
 
-    return db.query(Task).filter(
-        Task.employee_id == employee_id,
-        Task.is_deleted.is_(False)
-    ).order_by(
-        Task.deadline.asc()
-    ).all()
+    return (
+        db.query(Task)
+        .filter(
+            Task.is_deleted.is_(False),
+            (
+                Task.members.any(
+                    TaskMember.employee_id == employee_id
+                )
+                |
+                (
+                    ~Task.members.any()
+                    &
+                    (Task.employee_id == employee_id)
+                )
+            )
+        )
+        .order_by(Task.deadline.asc())
+        .all()
+    )
 
 
 # ========================================
@@ -371,24 +759,26 @@ def get_task_history(
     task_id: int
 ):
 
-    # Include deleted tasks when checking history
-
     task = db.query(Task).filter(
         Task.id == task_id
     ).first()
 
     if not task:
+
         raise HTTPException(
             status_code=404,
             detail="Task not found"
         )
 
-    return db.query(TaskHistory).filter(
-        TaskHistory.task_id == task_id
-    ).order_by(
-        TaskHistory.changed_at.desc(),
-        TaskHistory.id.desc()
-    ).all()
+    return (
+        db.query(TaskHistory)
+        .filter(TaskHistory.task_id == task_id)
+        .order_by(
+            TaskHistory.changed_at.desc(),
+            TaskHistory.id.desc()
+        )
+        .all()
+    )
 
 
 # ========================================
@@ -400,12 +790,17 @@ def get_employee_task_history(
     employee_id: int
 ):
 
-    return db.query(TaskHistory).filter(
-        TaskHistory.employee_id == employee_id
-    ).order_by(
-        TaskHistory.changed_at.desc(),
-        TaskHistory.id.desc()
-    ).all()
+    return (
+        db.query(TaskHistory)
+        .filter(
+            TaskHistory.employee_id == employee_id
+        )
+        .order_by(
+            TaskHistory.changed_at.desc(),
+            TaskHistory.id.desc()
+        )
+        .all()
+    )
 
 
 # ========================================
@@ -419,37 +814,29 @@ def delete_task(
 
     try:
 
-        # Find an active task and lock the row
+        task, employee_ids = lock_task_context(
+            db,
+            task_id
+        )
 
-        task = db.query(Task).filter(
-            Task.id == task_id,
-            Task.is_deleted.is_(False)
-        ).with_for_update().first()
-
-        if not task:
-            raise HTTPException(
-                status_code=404,
-                detail="Task not found or already deleted"
-            )
-
-        # Mark task as deleted
+        # SOFT DELETE TASK
 
         task.is_deleted = True
         task.deleted_at = func.now()
 
-        # Record deletion history
+        # PRESERVE HISTORY FOR ALL EMPLOYEES
 
-        record_history(
-            db=db,
-            task_id=task.id,
-            employee_id=task.employee_id,
-            action="Deleted",
-            old_status=task.status,
-            new_status=task.status,
-            remarks="Task deleted successfully"
-        )
+        for employee_id in sorted(employee_ids):
 
-        # Save task and history together
+            record_history(
+                db=db,
+                task_id=task.id,
+                employee_id=employee_id,
+                action="Deleted",
+                old_status=task.status,
+                new_status=task.status,
+                remarks="Task deleted successfully"
+            )
 
         db.commit()
 
@@ -463,14 +850,10 @@ def delete_task(
         db.rollback()
         raise
 
-    except SQLAlchemyError as e:
+    except SQLAlchemyError as error:
 
-        db.rollback()
-
-        print("TASK DELETE ERROR:", type(e).__name__)
-        print("ERROR DETAILS:", getattr(e, "orig", e))
-
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to delete task"
+        handle_database_error(
+            db,
+            error,
+            "Unable to delete task"
         )

@@ -9,6 +9,9 @@ import {
   X,
   Save,
   Loader2,
+  ChevronDown,
+  Search,
+  Users,
 } from "lucide-react";
 
 import "./TaskForm.css";
@@ -20,21 +23,94 @@ function TaskForm({
   onSubmit,
 }) {
   const ref = useRef(null);
+  const dropdownRef = useRef(null);
   const submittingRef = useRef(false);
 
-  const [data, setData] = useState(() => ({
-    title: task?.title || "",
-    description: task?.description || "",
-    employeeId: String(
-      task?.employeeId ?? task?.employee_id ?? ""
-    ),
-    deadline: task?.deadline || "",
-    priority: task?.priority || "Medium",
-  }));
+  // ======================================
+  // INITIAL FORM DATA
+  // ======================================
+
+  const [data, setData] = useState(() => {
+    const existingIds =
+      task?.employeeIds ?? task?.employee_ids;
+
+    const primaryId =
+      task?.employeeId ?? task?.employee_id;
+
+    const selectedIds =
+      Array.isArray(existingIds) &&
+      existingIds.length > 0
+        ? existingIds
+        : primaryId
+          ? [primaryId]
+          : [];
+
+    return {
+      title: task?.title || "",
+      description: task?.description || "",
+      employeeIds: [
+        ...new Set(
+          selectedIds
+            .map(Number)
+            .filter(
+              (id) => Number.isInteger(id) && id > 0
+            )
+        ),
+      ],
+      deadline: task?.deadline || "",
+      priority: task?.priority || "Medium",
+    };
+  });
 
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const [dropdownOpen, setDropdownOpen] =
+    useState(false);
+
+  const [employeeSearch, setEmployeeSearch] =
+    useState("");
+
+  // ======================================
+  // ACTIVE EMPLOYEES
+  // ======================================
+
+  const activeEmployees = employees.filter(
+    (employee) =>
+      employee.is_active !== false &&
+      employee.is_active !== 0 &&
+      employee.isActive !== false &&
+      employee.isActive !== 0 &&
+      String(employee.status || "")
+        .toLowerCase() !== "inactive"
+  );
+
+  // ======================================
+  // SEARCH EMPLOYEES
+  // ======================================
+
+  const searchText = employeeSearch
+    .trim()
+    .toLowerCase();
+
+  const filteredEmployees = activeEmployees.filter(
+    (employee) => {
+      const name = String(
+        employee.name || employee.full_name || ""
+      ).toLowerCase();
+
+      const code = String(
+        employee.employeeCode ||
+        employee.employee_id ||
+        employee.id
+      ).toLowerCase();
+
+      return (
+        name.includes(searchText) ||
+        code.includes(searchText)
+      );
+    }
+  );
 
   // ======================================
   // OPEN DIALOG
@@ -54,6 +130,32 @@ function TaskForm({
     };
   }, []);
 
+  // ======================================
+  // CLOSE DROPDOWN OUTSIDE CLICK
+  // ======================================
+
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
+        setDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener(
+      "mousedown",
+      handleOutsideClick
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleOutsideClick
+      );
+    };
+  }, []);
 
   // ======================================
   // HANDLE INPUT CHANGES
@@ -70,6 +172,85 @@ function TaskForm({
     setError("");
   };
 
+  // ======================================
+  // SELECT OR UNSELECT EMPLOYEE
+  // ======================================
+
+  const toggleEmployee = (employeeId) => {
+    if (submittingRef.current) return;
+
+    const id = Number(employeeId);
+
+    setData((previous) => ({
+      ...previous,
+
+      employeeIds: previous.employeeIds.includes(id)
+        ? previous.employeeIds.filter(
+            (selectedId) => selectedId !== id
+          )
+        : [...previous.employeeIds, id],
+    }));
+
+    setError("");
+  };
+
+  // ======================================
+  // REMOVE SELECTED EMPLOYEE
+  // ======================================
+
+  const removeEmployee = (employeeId) => {
+    if (submittingRef.current) return;
+
+    setData((previous) => ({
+      ...previous,
+
+      employeeIds: previous.employeeIds.filter(
+        (id) => id !== Number(employeeId)
+      ),
+    }));
+
+    setError("");
+  };
+
+  // ======================================
+  // SELECT ALL ACTIVE EMPLOYEES
+  // ======================================
+
+  const selectAllEmployees = () => {
+    if (submittingRef.current) return;
+
+    const allIds = activeEmployees.map(
+      (employee) => Number(employee.id)
+    );
+
+    setData((previous) => ({
+      ...previous,
+
+      employeeIds: [
+        ...new Set([
+          ...previous.employeeIds,
+          ...allIds,
+        ]),
+      ],
+    }));
+
+    setError("");
+  };
+
+  // ======================================
+  // CLEAR ALL EMPLOYEES
+  // ======================================
+
+  const clearAllEmployees = () => {
+    if (submittingRef.current) return;
+
+    setData((previous) => ({
+      ...previous,
+      employeeIds: [],
+    }));
+
+    setError("");
+  };
 
   // ======================================
   // CLOSE FORM
@@ -80,7 +261,6 @@ function TaskForm({
       onClose();
     }
   };
-
 
   // ======================================
   // HANDLE FORM SUBMISSION
@@ -95,8 +275,10 @@ function TaskForm({
 
     const title = data.title.trim();
     const description = data.description.trim();
-    const employeeId = Number(data.employeeId);
 
+    const employeeIds = [
+      ...new Set(data.employeeIds.map(Number)),
+    ];
 
     // VALIDATE TITLE
 
@@ -112,7 +294,6 @@ function TaskForm({
       return;
     }
 
-
     // VALIDATE DESCRIPTION
 
     if (!description) {
@@ -120,27 +301,30 @@ function TaskForm({
       return;
     }
 
+    // VALIDATE EMPLOYEES
 
-    // VALIDATE EMPLOYEE
-
-    if (
-      !Number.isInteger(employeeId) ||
-      employeeId <= 0
-    ) {
-      setError("Please select an employee.");
+    if (employeeIds.length === 0) {
+      setError(
+        "Please select at least one employee."
+      );
       return;
     }
 
-    const selectedEmployee = employees.find(
-      (employee) =>
-        Number(employee.id) === employeeId
+    const invalidEmployees = employeeIds.filter(
+      (id) =>
+        !Number.isInteger(id) ||
+        id <= 0 ||
+        !activeEmployees.some(
+          (employee) => Number(employee.id) === id
+        )
     );
 
-    if (!selectedEmployee) {
-      setError("Please select an active employee.");
+    if (invalidEmployees.length > 0) {
+      setError(
+        "Please remove inactive or unavailable employees."
+      );
       return;
     }
-
 
     // VALIDATE DEADLINE
 
@@ -148,7 +332,6 @@ function TaskForm({
       setError("Please select a deadline.");
       return;
     }
-
 
     // VALIDATE PRIORITY
 
@@ -161,22 +344,34 @@ function TaskForm({
       return;
     }
 
+    // PRESERVE PRIMARY EMPLOYEE
+
+    const existingPrimaryId = Number(
+      task?.employeeId ?? task?.employee_id
+    );
+
+    const primaryEmployeeId =
+      employeeIds.includes(existingPrimaryId)
+        ? existingPrimaryId
+        : employeeIds[0];
 
     // PREPARE API PAYLOAD
 
     const payload = {
       title,
       description,
-      employeeId,
+      employeeId: primaryEmployeeId,
+      employeeIds,
       deadline: data.deadline,
       priority: data.priority,
     };
 
-
     // SAVE TASK
 
     submittingRef.current = true;
+
     setSaving(true);
+    setDropdownOpen(false);
 
     try {
       const result = await onSubmit(payload);
@@ -184,20 +379,17 @@ function TaskForm({
       if (typeof result === "string" && result) {
         setError(result);
       }
-
     } catch (err) {
       setError(
         typeof err === "string"
           ? err
           : err?.message || "Unable to save task."
       );
-
     } finally {
       submittingRef.current = false;
       setSaving(false);
     }
   };
-
 
   // ======================================
   // USER INTERFACE
@@ -210,22 +402,23 @@ function TaskForm({
       aria-labelledby="ws-tf-title"
       onCancel={(e) => {
         e.preventDefault();
-        handleClose();
+
+        if (dropdownOpen) {
+          setDropdownOpen(false);
+        } else {
+          handleClose();
+        }
       }}
     >
-
       {/* HEADER */}
 
       <header className="ws-tf-header">
-
         <div>
           <h2 id="ws-tf-title">
             {task ? "Edit Task" : "Assign New Task"}
           </h2>
 
-          <p>
-            Enter the task information below
-          </p>
+          <p>Enter the task information below</p>
         </div>
 
         <button
@@ -236,30 +429,19 @@ function TaskForm({
         >
           <X size={22} />
         </button>
-
       </header>
-
 
       {/* FORM */}
 
-      <form
-        onSubmit={submit}
-        aria-busy={saving}
-      >
-
+      <form onSubmit={submit} aria-busy={saving}>
         <div className="ws-tf-body">
-
           {/* ERROR MESSAGE */}
 
           {error && (
-            <p
-              className="ws-tf-error"
-              role="alert"
-            >
+            <p className="ws-tf-error" role="alert">
               {error}
             </p>
           )}
-
 
           {/* TASK TITLE */}
 
@@ -279,53 +461,217 @@ function TaskForm({
             />
           </label>
 
+          {/* MULTIPLE EMPLOYEE SELECTION */}
 
-          {/* ASSIGN EMPLOYEE */}
+          <div
+            className="ws-tf-employee-field"
+            ref={dropdownRef}
+          >
+            <label id="ws-tf-employee-label">
+              Assign To *
+            </label>
 
-          <label>
-            Assign To *
+            {/* SELECTED EMPLOYEE CHIPS */}
 
-            <select
-              name="employeeId"
-              value={data.employeeId}
-              onChange={change}
-              required
-              disabled={saving}
+            {data.employeeIds.length > 0 && (
+              <div className="ws-tf-selected-employees">
+                {data.employeeIds.map((id) => {
+                  const employee = employees.find(
+                    (item) => Number(item.id) === id
+                  );
+
+                  const name =
+                    employee?.name ||
+                    employee?.full_name ||
+                    `Employee #${id}`;
+
+                  return (
+                    <span
+                      key={id}
+                      className="ws-tf-employee-chip"
+                    >
+                      {name}
+
+                      <button
+                        type="button"
+                        aria-label={`Remove ${name}`}
+                        onClick={() =>
+                          removeEmployee(id)
+                        }
+                        disabled={saving}
+                      >
+                        <X size={14} />
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* DROPDOWN BUTTON */}
+
+            <button
+              type="button"
+              className="ws-tf-employee-trigger"
+              aria-expanded={dropdownOpen}
+              aria-controls="ws-tf-employee-dropdown"
+              aria-labelledby="ws-tf-employee-label ws-tf-employee-value"
+              disabled={
+                saving ||
+                activeEmployees.length === 0
+              }
+              onClick={() =>
+                setDropdownOpen((previous) => !previous)
+              }
             >
-              <option value="">
-                Select Employee
-              </option>
+              <span className="ws-tf-trigger-content">
+                <Users size={18} />
 
-              {employees.map((employee) => (
-                <option
-                  key={employee.id}
-                  value={String(employee.id)}
-                >
-                  {employee.name} -{" "}
-                  {employee.employeeCode ||
-                    employee.id}
-                </option>
-              ))}
+                <span id="ws-tf-employee-value">
+                  {data.employeeIds.length === 0
+                    ? "Select employees"
+                    : `${data.employeeIds.length} employee(s) selected`}
+                </span>
+              </span>
 
-            </select>
-          </label>
+              <ChevronDown
+                size={18}
+                className={
+                  dropdownOpen
+                    ? "ws-tf-chevron-open"
+                    : ""
+                }
+              />
+            </button>
 
+            {/* EMPLOYEE DROPDOWN */}
+
+            {dropdownOpen && (
+              <div
+                className="ws-tf-employee-dropdown"
+                id="ws-tf-employee-dropdown"
+                role="group"
+                aria-labelledby="ws-tf-employee-label"
+              >
+                {/* SEARCH */}
+
+                <div className="ws-tf-employee-search">
+                  <Search size={17} />
+
+                  <input
+                    type="text"
+                    placeholder="Search name or employee ID"
+                    aria-label="Search employees"
+                    value={employeeSearch}
+                    onChange={(e) =>
+                      setEmployeeSearch(e.target.value)
+                    }
+                    disabled={saving}
+                  />
+                </div>
+
+                {/* SELECT ALL AND CLEAR ALL */}
+
+                <div className="ws-tf-selection-actions">
+                  <button
+                    type="button"
+                    onClick={selectAllEmployees}
+                    disabled={saving}
+                  >
+                    Select All
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={clearAllEmployees}
+                    disabled={saving}
+                  >
+                    Clear All
+                  </button>
+                </div>
+
+                {/* EMPLOYEE LIST */}
+
+                <div className="ws-tf-employee-list">
+                  {filteredEmployees.length === 0 ? (
+                    <p className="ws-tf-no-results">
+                      No employees found.
+                    </p>
+                  ) : (
+                    filteredEmployees.map((employee) => {
+                      const id = Number(employee.id);
+
+                      const checked =
+                        data.employeeIds.includes(id);
+
+                      return (
+                        <label
+                          key={id}
+                          className={`ws-tf-employee-option ${
+                            checked
+                              ? "ws-tf-employee-selected"
+                              : ""
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              toggleEmployee(id)
+                            }
+                            disabled={saving}
+                          />
+
+                          <div className="ws-tf-employee-info">
+                            <strong>
+                              {employee.name ||
+                                employee.full_name}
+                            </strong>
+
+                            <span>
+                              {employee.employeeCode ||
+                                employee.employee_id ||
+                                employee.id}
+
+                              {employee.designation
+                                ? ` • ${employee.designation}`
+                                : ""}
+                            </span>
+                          </div>
+                        </label>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* SELECTED COUNT */}
+
+                <div className="ws-tf-selection-count">
+                  {data.employeeIds.length} employee(s)
+                  selected
+                </div>
+              </div>
+            )}
+
+            <small className="ws-tf-employee-help">
+              You can assign this task to one or
+              multiple employees.
+            </small>
+          </div>
 
           {/* NO EMPLOYEES MESSAGE */}
 
-          {employees.length === 0 && (
+          {activeEmployees.length === 0 && (
             <p className="ws-tf-error">
               No active employees available.
-              Check employee data or add an
-              active employee first.
+              Check employee data or add an active
+              employee first.
             </p>
           )}
-
 
           {/* DEADLINE AND PRIORITY */}
 
           <div className="ws-tf-grid">
-
             <label>
               Deadline *
 
@@ -348,23 +694,16 @@ function TaskForm({
                 onChange={change}
                 disabled={saving}
               >
-                <option value="Low">
-                  Low
-                </option>
+                <option value="Low">Low</option>
 
                 <option value="Medium">
                   Medium
                 </option>
 
-                <option value="High">
-                  High
-                </option>
+                <option value="High">High</option>
               </select>
-
             </label>
-
           </div>
-
 
           {/* DESCRIPTION */}
 
@@ -380,16 +719,12 @@ function TaskForm({
               required
               disabled={saving}
             />
-
           </label>
-
         </div>
-
 
         {/* FOOTER */}
 
         <footer className="ws-tf-footer">
-
           <button
             type="button"
             onClick={handleClose}
@@ -402,12 +737,14 @@ function TaskForm({
             type="submit"
             disabled={
               saving ||
-              employees.length === 0
+              activeEmployees.length === 0
             }
           >
-
             {saving ? (
-              <Loader2 size={17} />
+              <Loader2
+                size={17}
+                className="ws-tf-spinner"
+              />
             ) : (
               <Save size={17} />
             )}
@@ -417,13 +754,9 @@ function TaskForm({
               : task
                 ? "Update Task"
                 : "Assign Task"}
-
           </button>
-
         </footer>
-
       </form>
-
     </dialog>
   );
 }
