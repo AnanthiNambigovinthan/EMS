@@ -15,6 +15,7 @@ from app.routers.employee_attendance import router as attendance_router
 from app.routers.employee_leaves import router as leave_router
 from app.routers.employee_task import router as employee_tasks_router
 from app.routers.employee_profile import router as employee_profile_router
+from app.routers.employee_notification import router as employee_notifications_router
 
 
 # FastAPI application
@@ -54,6 +55,7 @@ app.include_router(attendance_router)
 app.include_router(leave_router)
 app.include_router(employee_tasks_router)
 app.include_router(employee_profile_router)
+app.include_router(employee_notifications_router)
 
 
 # Home endpoint
