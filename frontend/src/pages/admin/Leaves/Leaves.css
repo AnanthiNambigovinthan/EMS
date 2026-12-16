@@ -362,6 +362,23 @@
   font-size: 14px;
 }
 
+.ws-leaves-error {
+  padding: 28px;
+  color: #b91c1c;
+  text-align: center;
+}
+
+.ws-leaves-message {
+  padding: 28px !important;
+  color: #64748b !important;
+  text-align: center;
+  white-space: normal !important;
+}
+
+.ws-leave-balances-card {
+  margin-top: 24px;
+}
+
 /* Table Footer */
 
 .ws-leaves-table-footer {

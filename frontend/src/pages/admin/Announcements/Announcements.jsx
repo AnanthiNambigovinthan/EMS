@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
@@ -11,13 +11,16 @@ import {
   Eye,
   Pencil,
   Trash2,
+  LoaderCircle,
 } from "lucide-react";
 
 import {
-  addAnnouncement,
-  updateAnnouncement,
-  deleteAnnouncement,
-} from "../../../redux/features/announcements/announcementSlice";
+  createAdminAnnouncement,
+  deleteAdminAnnouncement,
+  fetchAdminAnnouncements,
+  updateAdminAnnouncement,
+  clearAdminAnnouncementError,
+} from "../../../redux/features/adminAnnouncements/adminAnnouncementsSlice";
 
 import AnnouncementForm from "./AnnouncementForm";
 import AnnouncementDetails from "./AnnouncementDetails";
@@ -55,32 +58,18 @@ function formatDate(value) {
   });
 }
 
-// GET TODAY'S DATE
-
-function getToday() {
-  const date = new Date();
-
-  const year = date.getFullYear();
-
-  const month = String(
-    date.getMonth() + 1
-  ).padStart(2, "0");
-
-  const day = String(
-    date.getDate()
-  ).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
 // MAIN COMPONENT
 
 function Announcements() {
   const dispatch = useDispatch();
 
-  const announcements = useSelector(
-    (state) => state.announcements.announcements
-  );
+  const {
+    announcements,
+    statistics,
+    loading,
+    saving,
+    error,
+  } = useSelector((state) => state.adminAnnouncements);
 
   const [search, setSearch] = useState("");
 
@@ -101,25 +90,24 @@ function Announcements() {
 
   const [deleteItem, setDeleteItem] =
     useState(null);
+  const [successMessage, setSuccessMessage] = useState("");
 
-  const today = getToday();
+  useEffect(() => {
+    dispatch(fetchAdminAnnouncements());
+  }, [dispatch]);
 
   // STATISTICS CARDS
 
   const stats = [
     {
       title: "Total Announcements",
-      value: announcements.length,
+      value: statistics?.totalAnnouncements ?? 0,
       icon: Megaphone,
       color: "teal",
     },
     {
       title: "Upcoming Events",
-      value: announcements.filter(
-        (item) =>
-          item.eventDate &&
-          item.eventDate >= today
-      ).length,
+      value: statistics?.upcomingAnnouncements ?? 0,
       icon: CalendarClock,
       color: "blue",
     },
@@ -173,6 +161,8 @@ function Announcements() {
   // ADD ANNOUNCEMENT
 
   const handleAdd = () => {
+    dispatch(clearAdminAnnouncementError());
+    setSuccessMessage("");
     setEditingAnnouncement(null);
     setShowForm(true);
   };
@@ -180,6 +170,8 @@ function Announcements() {
   // EDIT ANNOUNCEMENT
 
   const handleEdit = (announcement) => {
+    dispatch(clearAdminAnnouncementError());
+    setSuccessMessage("");
     setEditingAnnouncement(announcement);
     setShowForm(true);
   };
@@ -193,32 +185,41 @@ function Announcements() {
 
   // SAVE ANNOUNCEMENT
 
-  const handleSubmit = (data) => {
-    if (editingAnnouncement) {
-      dispatch(
-        updateAnnouncement({
-          ...editingAnnouncement,
-          ...data,
+  const handleSubmit = async (data) => {
+    try {
+      if (editingAnnouncement) {
+        await dispatch(updateAdminAnnouncement({
           id: editingAnnouncement.id,
-        })
+          data,
+        })).unwrap();
+      } else {
+        await dispatch(createAdminAnnouncement(data)).unwrap();
+      }
+      await dispatch(fetchAdminAnnouncements()).unwrap();
+      closeForm();
+      setSuccessMessage(
+        editingAnnouncement
+          ? "Announcement updated successfully."
+          : "Announcement published successfully."
       );
-    } else {
-      dispatch(addAnnouncement(data));
+    } catch {
+      // The Redux slice exposes the API error in the form.
     }
-
-    closeForm();
   };
 
   // DELETE ANNOUNCEMENT
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleteItem) return;
-
-    dispatch(
-      deleteAnnouncement(deleteItem.id)
-    );
-
-    setDeleteItem(null);
+    dispatch(clearAdminAnnouncementError());
+    try {
+      await dispatch(deleteAdminAnnouncement(deleteItem.id)).unwrap();
+      await dispatch(fetchAdminAnnouncements()).unwrap();
+      setDeleteItem(null);
+      setSuccessMessage("Announcement deleted successfully.");
+    } catch {
+      // The Redux slice exposes the API error on the page.
+    }
   };
 
   return (
@@ -235,6 +236,20 @@ function Announcements() {
             Create, manage and publish company announcements
           </p>
         </div>
+
+        {successMessage && (
+          <div className="ws-ann-success" role="status">
+            {successMessage}
+          </div>
+        )}
+        {error && !showForm && !deleteItem && (
+          <div className="ws-ann-error" role="alert">
+            {error}
+            <button type="button" onClick={() => dispatch(fetchAdminAnnouncements())}>
+              Retry
+            </button>
+          </div>
+        )}
 
         <button
           className="ws-ann-add"
@@ -385,7 +400,14 @@ function Announcements() {
 
             <tbody>
 
-              {filteredAnnouncements.length === 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="ws-ann-loading">
+                    <LoaderCircle className="ws-ann-spinner" size={22} />
+                    Loading announcements...
+                  </td>
+                </tr>
+              ) : filteredAnnouncements.length === 0 ? (
 
                 <tr>
 
@@ -576,6 +598,8 @@ function Announcements() {
           announcement={editingAnnouncement}
           onClose={closeForm}
           onSubmit={handleSubmit}
+          isSaving={saving}
+          submissionError={error}
         />
 
       )}
@@ -601,6 +625,8 @@ function Announcements() {
           announcement={deleteItem}
           onClose={() => setDeleteItem(null)}
           onConfirm={handleDelete}
+          isSaving={saving}
+          error={error}
         />
 
       )}

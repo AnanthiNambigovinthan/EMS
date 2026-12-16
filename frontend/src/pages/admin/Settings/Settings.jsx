@@ -164,7 +164,7 @@ function Settings() {
 
               <div>
                 <small>Data Storage</small>
-                <h4>LocalStorage</h4>
+                <h4>FastAPI + MySQL (module-dependent)</h4>
               </div>
 
               <div>

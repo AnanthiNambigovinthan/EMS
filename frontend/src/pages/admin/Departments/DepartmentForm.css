@@ -211,6 +211,16 @@
   color: #64748b;
 }
 
+.ws-department-form-error {
+  padding: 10px 12px;
+  margin: 0 0 16px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
 /* FOOTER */
 
 .ws-department-modal-footer {
@@ -255,6 +265,13 @@
 .ws-department-save:hover {
   background: #0f766e;
   border-color: #0f766e;
+}
+
+.ws-department-save:disabled,
+.ws-department-cancel:disabled,
+.ws-department-modal-close:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* RESPONSIVE DESIGN */

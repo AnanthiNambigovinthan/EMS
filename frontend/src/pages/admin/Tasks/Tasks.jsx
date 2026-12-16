@@ -20,6 +20,7 @@ import {
   updateTask,
   deleteTask,
 } from "../../../redux/features/Task/taskSlice";
+import { fetchProjects } from "../../../redux/features/projects/projectSlice";
 
 import TaskForm from "./TaskForm";
 import TaskDetails from "./TaskDetails";
@@ -66,7 +67,7 @@ async function loadEmployees(signal) {
 // FORMAT DATE
 // ======================================
 
-export function formatDate(value) {
+function formatDate(value) {
   if (!value) return "—";
 
   const date = new Date(`${value}T00:00:00`);
@@ -106,6 +107,20 @@ function isOverdue(task) {
   );
 }
 
+function taskEmployeeIds(task) {
+  const assignedIds = task.employeeIds ?? task.employee_ids;
+  const ids = Array.isArray(assignedIds)
+    ? assignedIds.map(Number).filter((id) => Number.isInteger(id) && id > 0)
+    : [];
+  const primaryId = Number(task.employeeId ?? task.employee_id);
+
+  return ids.length > 0
+    ? [...new Set(ids)]
+    : Number.isInteger(primaryId) && primaryId > 0
+      ? [primaryId]
+      : [];
+}
+
 const slug = (value) =>
   String(value || "")
     .toLowerCase()
@@ -121,6 +136,11 @@ function Tasks() {
   const { tasks, loading, saving, error } = useSelector(
     (state) => state.tasks
   );
+  const {
+    projects,
+    loading: projectsLoading,
+    error: projectsError,
+  } = useSelector((state) => state.projects);
 
   const [employees, setEmployees] =
     useState([]);
@@ -154,6 +174,7 @@ function Tasks() {
 
   useEffect(() => {
     dispatch(fetchTasks());
+    dispatch(fetchProjects());
     const controller = new AbortController();
     loadEmployees(controller.signal)
       .then((data) => { if (!controller.signal.aborted) setEmployees(data); })
@@ -167,14 +188,38 @@ function Tasks() {
   }, [dispatch]);
 
   const activeEmployees = employees.filter((employee) => employee.isActive);
-  const assignedEmployee = (task) => employees.find(
-    (employee) => String(employee.id) === String(task.employeeId ?? task.employee_id)
-  );
-  const employeeName = (task) => assignedEmployee(task)?.name || task.employeeName ||
-    `Employee #${task.employeeId ?? task.employee_id ?? "Unknown"}`;
-  const employeeCode = (task) => assignedEmployee(task)?.employeeCode || "";
+  const assignedEmployees = (task) =>
+    taskEmployeeIds(task).map((id) =>
+      employees.find((employee) => Number(employee.id) === id)
+    );
+  const employeeNames = (task) => {
+    const ids = taskEmployeeIds(task);
+    const assigned = assignedEmployees(task);
+
+    return ids.map((id, index) =>
+      assigned[index]?.name ||
+      (ids.length === 1 ? task.employeeName : null) ||
+      `Employee #${id}`
+    );
+  };
+  const employeeName = (task) => employeeNames(task).join(", ");
+  const employeeCode = (task) =>
+    assignedEmployees(task)
+      .map((employee) => employee?.employeeCode)
+      .filter(Boolean)
+      .join(", ");
+  const projectName = (task) => {
+    const projectId = task.projectId ?? task.project_id;
+    return projects.find(
+      (project) => Number(project.id) === Number(projectId)
+    )?.name || (projectId ? `Project #${projectId}` : "Standalone");
+  };
   const formEmployees = editingTask
-    ? employees.filter((employee) => employee.isActive || String(employee.id) === String(editingTask.employeeId ?? editingTask.employee_id))
+    ? employees.filter(
+        (employee) =>
+          employee.isActive ||
+          taskEmployeeIds(editingTask).includes(Number(employee.id))
+      )
     : activeEmployees;
 
   // ======================================
@@ -224,7 +269,7 @@ function Tasks() {
       .toLowerCase();
 
     const matchesSearch =
-      `${task.title} ${task.description || ""} ${employeeName(task)} ${employeeCode(task)}`
+      `${task.title} ${task.description || ""} ${employeeName(task)} ${employeeCode(task)} ${projectName(task)}`
         .toLowerCase()
         .includes(searchValue);
 
@@ -240,7 +285,8 @@ function Tasks() {
       matchesSearch &&
       matchesStatus &&
       matchesPriority &&
-      (!employeeFilter || String(task.employeeId ?? task.employee_id) === employeeFilter)
+      (!employeeFilter ||
+        taskEmployeeIds(task).some((id) => String(id) === employeeFilter))
     );
   });
 
@@ -264,18 +310,26 @@ function Tasks() {
 
   const saveTask = async (data) => {
     if (saving) return "Please wait for the current request.";
-    const employee = employees.find(
-      (item) => String(item.id) === String(data.employeeId)
+    const employeeIds = [...new Set((data.employeeIds || []).map(Number))];
+    if (employeeIds.length === 0) return "Please select at least one employee.";
+    const invalidEmployee = employeeIds.find(
+      (id) => !employees.some(
+        (employee) => Number(employee.id) === id && employee.isActive
+      )
     );
-    if (!employee?.isActive) return "Please select an active employee.";
+    if (invalidEmployee) return "Please select only active employees.";
+    const employeeId = employeeIds.includes(Number(data.employeeId))
+      ? Number(data.employeeId)
+      : employeeIds[0];
 
     const payload = {
       title: data.title.trim(),
       description: data.description.trim(),
-      employeeId: Number(employee.id),
+      employeeId,
+      employeeIds,
+      projectId: data.projectId ? Number(data.projectId) : null,
       deadline: data.deadline,
       priority: data.priority,
-      projectId: editingTask?.projectId ?? editingTask?.project_id ?? null,
     };
 
     try {
@@ -330,7 +384,7 @@ function Tasks() {
 
         <button
           className="ws-task-add"
-          disabled={loading || saving || employeeLoading || !!employeeError}
+          disabled={loading || saving || employeeLoading || !!employeeError || projectsLoading}
           onClick={() => openForm()}
         >
           <Plus size={19} />
@@ -343,6 +397,7 @@ function Tasks() {
       {error && <p role="alert">{error}</p>}
       {employeeLoading && <p role="status">Loading employees...</p>}
       {employeeError && <p role="alert">{employeeError}</p>}
+      {projectsError && <p role="alert">{projectsError}</p>}
 
       {/* STATISTICS CARDS */}
 
@@ -461,6 +516,7 @@ function Tasks() {
               <tr>
                 <th>Task Name</th>
                 <th>Assigned To</th>
+                <th>Project</th>
                 <th>Deadline</th>
                 <th>Priority</th>
                 <th>Status</th>
@@ -471,11 +527,11 @@ function Tasks() {
             <tbody>
 
               {loading ? (
-                <tr><td colSpan={6}>Loading tasks...</td></tr>
+                <tr><td colSpan={7}>Loading tasks...</td></tr>
               ) : filtered.length === 0 ? (
 
                 <tr>
-                  <td colSpan={6}>
+                  <td colSpan={7}>
 
                     <div className="ws-task-empty">
 
@@ -492,8 +548,8 @@ function Tasks() {
                       {tasks.length === 0 && (
                         <button
                           className="ws-task-add"
-                          disabled={loading || saving || employeeLoading || !!employeeError}
-          onClick={() => openForm()}
+                          disabled={loading || saving || employeeLoading || !!employeeError || projectsLoading}
+                          onClick={() => openForm()}
                         >
                           <Plus size={17} />
                           Add Task
@@ -539,10 +595,12 @@ function Tasks() {
                       <div>
                         <strong>{employeeName(task)}</strong>
                         <small style={{ display: "block", color: "#64748b" }}>
-                          {employeeCode(task)}{assignedEmployee(task)?.isActive === false ? " — Inactive" : ""}
+                          {employeeCode(task)}
                         </small>
                       </div>
                     </td>
+
+                    <td>{projectName(task)}</td>
 
                     {/* DEADLINE */}
 
@@ -609,7 +667,7 @@ function Tasks() {
 
                         <button
                           className="edit"
-                          disabled={saving || employeeLoading || !!employeeError}
+                          disabled={saving || employeeLoading || !!employeeError || projectsLoading}
                           title="Edit Task"
                           aria-label="Edit Task"
                           onClick={() =>
@@ -658,9 +716,15 @@ function Tasks() {
 
       {showForm && (
         <TaskForm
-          task={editingTask ? { ...editingTask, employeeId: editingTask.employeeId ?? editingTask.employee_id } : null}
+          task={editingTask ? {
+            ...editingTask,
+            employeeId: editingTask.employeeId ?? editingTask.employee_id,
+            employeeIds: editingTask.employeeIds ?? editingTask.employee_ids,
+            projectId: editingTask.projectId ?? editingTask.project_id,
+          } : null}
           saving={saving}
           employees={formEmployees}
+          projects={projects}
           onClose={closeForm}
           onSubmit={saveTask}
         />
@@ -672,8 +736,9 @@ function Tasks() {
         <TaskDetails
           task={selectedTask}
           employeeName={employeeName(selectedTask)}
+          employeeNames={employeeNames(selectedTask)}
           employeeCode={employeeCode(selectedTask)}
-          assignedEmployee={assignedEmployee(selectedTask)}
+          projectName={projectName(selectedTask)}
           overdue={isOverdue(selectedTask)}
           onClose={() => setSelectedTask(null)}
         />

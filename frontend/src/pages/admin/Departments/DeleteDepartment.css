@@ -67,6 +67,11 @@
   color: #dc2626;
 }
 
+.ws-delete-department-close:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* ICON */
 
 .ws-delete-department-icon {
@@ -146,6 +151,17 @@
   color: #c2410c;
 }
 
+.ws-delete-department-error {
+  padding: 10px;
+  margin: 0 0 18px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* ACTION BUTTONS */
 
 .ws-delete-department-actions {
@@ -207,6 +223,11 @@
 .ws-delete-department-blocked:hover {
   background: #0f766e;
   border-color: #0f766e;
+}
+
+.ws-delete-department-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* RESPONSIVE DESIGN */

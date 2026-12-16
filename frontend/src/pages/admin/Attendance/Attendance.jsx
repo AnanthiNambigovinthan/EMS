@@ -8,158 +8,165 @@ import {
   Clock,
   ClipboardList,
   Search,
+  Eye,
 } from "lucide-react";
 
-import {
-  getAttendanceByDate,
-  getTodayDate,
-  formatTime,
-  formatWorkingHours,
-} from "../../../data/attendanceStorage";
+import { getAdminAttendanceAPI } from "../../../api/adminAttendanceApi";
+import AttendanceHistory from "./AttendanceHistory";
 
 import "./Attendance.css";
 
+const getTodayDate = () => {
+  const today = new Date();
+  const offset = today.getTimezoneOffset();
+  return new Date(today.getTime() - offset * 60000)
+    .toISOString()
+    .slice(0, 10);
+};
+
+const formatTime = (value) => {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      });
+};
+
+const formatWorkingHours = (hours) => {
+  const minutes = Math.floor((hours || 0) * 60);
+  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+};
+
+const emptyStatistics = {
+  totalEmployees: 0,
+  present: 0,
+  absent: 0,
+  late: 0,
+  halfDay: 0,
+  onLeave: 0,
+  notMarked: 0,
+  incomplete: 0,
+  currentlyWorking: 0,
+};
+
 function Attendance() {
-  const [selectedDate, setSelectedDate] =
-    useState(getTodayDate);
-
+  const [selectedDate, setSelectedDate] = useState(getTodayDate);
   const [attendance, setAttendance] = useState([]);
-
   const [searchTerm, setSearchTerm] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [statistics, setStatistics] = useState(emptyStatistics);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [selectedEmployee, setSelectedEmployee] = useState(null);
 
-  const [departmentFilter, setDepartmentFilter] =
-    useState("");
-
-  // Automatically refresh attendance
   useEffect(() => {
-    const refreshAttendance = () => {
-      setAttendance(
-        getAttendanceByDate(selectedDate)
-      );
+    let active = true;
+
+    const refreshAttendance = async () => {
+      try {
+        const response = await getAdminAttendanceAPI({
+          date: selectedDate,
+          departmentId: departmentFilter,
+          status: statusFilter,
+          search: searchTerm.trim(),
+        });
+        if (!active) return;
+        setAttendance(response.records || []);
+        setStatistics(response.statistics || emptyStatistics);
+        setError("");
+      } catch (requestError) {
+        if (active) {
+          setError(requestError.message || "Unable to load attendance.");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
     };
 
     refreshAttendance();
-
-    const interval = setInterval(
-      refreshAttendance,
-      1000
-    );
-
-    window.addEventListener(
-      "storage",
-      refreshAttendance
-    );
+    const interval = setInterval(refreshAttendance, 30000);
 
     return () => {
+      active = false;
       clearInterval(interval);
-
-      window.removeEventListener(
-        "storage",
-        refreshAttendance
-      );
     };
-  }, [selectedDate]);
-
-  // Calculate statistics
-  const totalEmployees = attendance.length;
-
-  const present = attendance.filter(
-    (record) => record.status === "Present"
-  ).length;
-
-  const currentlyWorking = attendance.filter(
-    (record) => record.isWorking
-  ).length;
-
-  const absent = attendance.filter(
-    (record) => record.status === "Absent"
-  ).length;
-
-  const onLeave = attendance.filter(
-    (record) => record.status === "On Leave"
-  ).length;
-
-  const notMarked = attendance.filter(
-    (record) => record.status === "Not Marked"
-  ).length;
+  }, [selectedDate, departmentFilter, statusFilter, searchTerm]);
 
   const stats = [
     {
       id: 1,
       title: "Total Employees",
-      value: totalEmployees,
+      value: statistics.totalEmployees,
       icon: Users,
       color: "teal",
     },
     {
       id: 2,
       title: "Present",
-      value: present,
+      value: statistics.present,
       icon: UserCheck,
       color: "green",
     },
     {
       id: 3,
       title: "Absent",
-      value: absent,
+      value: statistics.absent,
       icon: UserX,
       color: "red",
     },
     {
       id: 4,
       title: "Currently Working",
-      value: currentlyWorking,
+      value: statistics.currentlyWorking,
       icon: Clock,
       color: "blue",
     },
     {
       id: 5,
       title: "On Leave",
-      value: onLeave,
+      value: statistics.onLeave,
       icon: CalendarDays,
       color: "orange",
     },
     {
       id: 6,
       title: "Not Marked",
-      value: notMarked,
+      value: statistics.notMarked,
       icon: ClipboardList,
       color: "gray",
     },
+    {
+      id: 7,
+      title: "Late",
+      value: statistics.late,
+      icon: Clock,
+      color: "orange",
+    },
+    {
+      id: 8,
+      title: "Half Day",
+      value: statistics.halfDay,
+      icon: CalendarDays,
+      color: "blue",
+    },
   ];
 
-  // Dynamic department list
-  const departments = [
-    ...new Set(
-      attendance.map(
-        (record) => record.department
-      )
+  const departments = Array.from(
+    new Map(
+      attendance
+        .filter((record) => record.departmentId && record.department)
+        .map((record) => [record.departmentId, record.department])
     ),
-  ].filter(Boolean);
-
-  // Search and department filter
-  const filteredAttendance = attendance.filter(
-    (record) => {
-      const search = searchTerm.trim().toLowerCase();
-
-      const matchesSearch = [
-        record.name,
-        record.employeeId,
-        record.email,
-      ].some((value) =>
-        (value || "").toLowerCase().includes(search)
-      );
-
-      const matchesDepartment =
-        !departmentFilter ||
-        record.department === departmentFilter;
-
-      return matchesSearch && matchesDepartment;
-    }
+    ([id, name]) => ({ id, name })
   );
 
   const getInitials = (name) => {
-    return name
+    return (name || "Employee")
       .trim()
       .split(/\s+/)
       .map((word) => word[0])
@@ -195,6 +202,7 @@ function Attendance() {
                 e.target.value &&
                 e.target.value <= getTodayDate()
               ) {
+                setLoading(true);
                 setSelectedDate(e.target.value);
               }
             }}
@@ -257,18 +265,20 @@ function Attendance() {
               placeholder="Search employees..."
               aria-label="Search employees"
               value={searchTerm}
-              onChange={(e) =>
-                setSearchTerm(e.target.value)
-              }
+              onChange={(e) => {
+                setLoading(true);
+                setSearchTerm(e.target.value);
+              }}
             />
           </div>
 
           <select
             aria-label="Filter by department"
             value={departmentFilter}
-            onChange={(e) =>
-              setDepartmentFilter(e.target.value)
-            }
+            onChange={(e) => {
+              setLoading(true);
+              setDepartmentFilter(e.target.value);
+            }}
           >
             <option value="">
               All Departments
@@ -276,10 +286,35 @@ function Attendance() {
 
             {departments.map((department) => (
               <option
-                key={department}
-                value={department}
+                key={department.id}
+                value={department.id}
               >
-                {department}
+                {department.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by attendance status"
+            value={statusFilter}
+            onChange={(e) => {
+              setLoading(true);
+              setStatusFilter(e.target.value);
+            }}
+          >
+            <option value="">All Statuses</option>
+            {[
+              "Present",
+              "Absent",
+              "Late",
+              "Half Day",
+              "On Leave",
+              "Incomplete",
+              "Not Marked",
+              "Not Scheduled",
+            ].map((status) => (
+              <option key={status} value={status}>
+                {status}
               </option>
             ))}
           </select>
@@ -300,30 +335,45 @@ function Attendance() {
                 <th>Logout Time</th>
                 <th>Working Hours</th>
                 <th>Status</th>
+                <th>History</th>
               </tr>
             </thead>
 
             <tbody>
-              {filteredAttendance.length > 0 ? (
-                filteredAttendance.map((record) => (
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="ws-attendance-message">
+                    Loading attendance...
+                  </td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td colSpan={7}>
+                    <div className="ws-attendance-error" role="alert">
+                      {error}
+                    </div>
+                  </td>
+                </tr>
+              ) : attendance.length > 0 ? (
+                attendance.map((record) => (
                   <tr key={record.employeeId}>
 
                     <td>
                       <div className="ws-attendance-employee">
 
                         <div className="ws-attendance-avatar">
-                          {getInitials(record.name)}
+                          {getInitials(record.employeeName)}
                         </div>
 
                         <div>
-                          <h4>{record.name}</h4>
-                          <span>{record.employeeId}</span>
+                          <h4>{record.employeeName}</h4>
+                          <span>{record.employeeCode}</span>
                         </div>
 
                       </div>
                     </td>
 
-                    <td>{record.department}</td>
+                    <td>{record.department || "—"}</td>
 
                     <td>
                       {formatTime(record.loginTime)}
@@ -343,7 +393,7 @@ function Attendance() {
                     <td>
                       <span className="ws-attendance-hours">
                         {formatWorkingHours(
-                          record.workingTime
+                          record.workedHours
                         )}
                       </span>
                     </td>
@@ -351,20 +401,32 @@ function Attendance() {
                     <td>
                       <span
                         className={`ws-attendance-status ${
-                          record.status === "Present"
-                            ? "present"
-                            : "not-marked"
+                          record.status.toLowerCase().replaceAll(" ", "-")
                         }`}
                       >
                         {record.status}
+                        {record.additionalStatuses?.length > 0 &&
+                          ` · ${record.additionalStatuses.join(", ")}`}
                       </span>
+                    </td>
+
+                    <td>
+                      <button
+                        type="button"
+                        className="ws-attendance-history-button"
+                        aria-label={`View ${record.employeeName} attendance history`}
+                        onClick={() => setSelectedEmployee(record)}
+                      >
+                        <Eye size={17} />
+                        History
+                      </button>
                     </td>
 
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6}>
+                  <td colSpan={7}>
                     <div className="ws-attendance-placeholder">
                       <ClipboardList size={40} />
                       <h3>No employees found</h3>
@@ -380,9 +442,16 @@ function Attendance() {
         </div>
 
         <div className="ws-attendance-table-footer">
-          Showing {filteredAttendance.length} of{" "}
-          {totalEmployees} employees
+          Showing {attendance.length} of{" "}
+          {statistics.totalEmployees} employees
         </div>
+
+        {selectedEmployee && (
+          <AttendanceHistory
+            employee={selectedEmployee}
+            onClose={() => setSelectedEmployee(null)}
+          />
+        )}
 
       </div>
 

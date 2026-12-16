@@ -32,14 +32,14 @@ function DepartmentDetails({
 
   const departmentEmployees = employees.filter(
     (employee) =>
-      employee.department === department.name
+      Number(employee.departmentId) === Number(department.id)
   );
 
   // GET ACTIVE DEPARTMENT HEAD
 
   const departmentHead = departmentEmployees.find(
     (employee) =>
-      employee.id === department.headId &&
+      Number(employee.id) === Number(department.headId) &&
       employee.status === "Active"
   );
 
@@ -60,7 +60,7 @@ function DepartmentDetails({
   const details = [
     {
       label: "Department Head",
-      value: departmentHead?.name || "Unassigned",
+      value: departmentHead?.name || department.headName || "Unassigned",
       icon: UserRound,
     },
     {
@@ -124,7 +124,7 @@ function DepartmentDetails({
 
             <h2>{department.name}</h2>
 
-            <p>{department.id}</p>
+            <p>{department.code || department.id}</p>
 
             <span>
               {departmentEmployees.length}{" "}
@@ -225,7 +225,8 @@ function DepartmentDetails({
                     <h4>{employee.name}</h4>
 
                     <p>
-                      {employee.id} · {employee.designation}
+                      {employee.employeeCode || employee.id}
+                      {employee.designation ? ` · ${employee.designation}` : ""}
                     </p>
 
                   </div>

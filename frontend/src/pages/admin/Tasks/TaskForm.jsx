@@ -14,11 +14,14 @@ import {
   Users,
 } from "lucide-react";
 
+import { getProjectMembersAPI } from "../../../api/projectApi";
+
 import "./TaskForm.css";
 
 function TaskForm({
   task,
   employees = [],
+  projects = [],
   onClose,
   onSubmit,
 }) {
@@ -57,6 +60,7 @@ function TaskForm({
             )
         ),
       ],
+      projectId: task?.projectId ?? task?.project_id ?? "",
       deadline: task?.deadline || "",
       priority: task?.priority || "Medium",
     };
@@ -69,6 +73,13 @@ function TaskForm({
     useState(false);
 
   const [employeeSearch, setEmployeeSearch] =
+    useState("");
+
+  const [projectMemberIds, setProjectMemberIds] =
+    useState([]);
+  const [projectMembersLoading, setProjectMembersLoading] =
+    useState(Boolean(data.projectId));
+  const [projectMembersError, setProjectMembersError] =
     useState("");
 
   // ======================================
@@ -85,6 +96,46 @@ function TaskForm({
         .toLowerCase() !== "inactive"
   );
 
+  useEffect(() => {
+    if (!data.projectId) {
+      return undefined;
+    }
+
+    const controller = new AbortController();
+
+    getProjectMembersAPI(data.projectId, {
+      signal: controller.signal,
+    })
+      .then((members) => {
+        if (!controller.signal.aborted) {
+          setProjectMemberIds(
+            members.map((member) => Number(member.employee_id))
+          );
+        }
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setProjectMemberIds([]);
+          setProjectMembersError(
+            err.message || "Unable to load project members."
+          );
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setProjectMembersLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [data.projectId]);
+
+  const assignableEmployees = data.projectId
+    ? activeEmployees.filter((employee) =>
+        projectMemberIds.includes(Number(employee.id))
+      )
+    : activeEmployees;
+
   // ======================================
   // SEARCH EMPLOYEES
   // ======================================
@@ -93,7 +144,7 @@ function TaskForm({
     .trim()
     .toLowerCase();
 
-  const filteredEmployees = activeEmployees.filter(
+  const filteredEmployees = assignableEmployees.filter(
     (employee) => {
       const name = String(
         employee.name || employee.full_name || ""
@@ -172,6 +223,23 @@ function TaskForm({
     setError("");
   };
 
+  const changeProject = (e) => {
+    const projectId = e.target.value;
+    setProjectMemberIds([]);
+    setProjectMembersError("");
+    setProjectMembersLoading(Boolean(projectId));
+
+    setData((previous) => ({
+      ...previous,
+      projectId,
+      employeeIds: String(projectId) === String(previous.projectId)
+        ? previous.employeeIds
+        : [],
+    }));
+
+    setError("");
+  };
+
   // ======================================
   // SELECT OR UNSELECT EMPLOYEE
   // ======================================
@@ -219,7 +287,7 @@ function TaskForm({
   const selectAllEmployees = () => {
     if (submittingRef.current) return;
 
-    const allIds = activeEmployees.map(
+    const allIds = assignableEmployees.map(
       (employee) => Number(employee.id)
     );
 
@@ -273,6 +341,15 @@ function TaskForm({
 
     setError("");
 
+    if (projectMembersLoading || projectMembersError) {
+      setError(
+        projectMembersLoading
+          ? "Wait for project members to finish loading."
+          : projectMembersError
+      );
+      return;
+    }
+
     const title = data.title.trim();
     const description = data.description.trim();
 
@@ -314,7 +391,7 @@ function TaskForm({
       (id) =>
         !Number.isInteger(id) ||
         id <= 0 ||
-        !activeEmployees.some(
+        !assignableEmployees.some(
           (employee) => Number(employee.id) === id
         )
     );
@@ -362,6 +439,7 @@ function TaskForm({
       description,
       employeeId: primaryEmployeeId,
       employeeIds,
+      projectId: data.projectId ? Number(data.projectId) : null,
       deadline: data.deadline,
       priority: data.priority,
     };
@@ -461,6 +539,40 @@ function TaskForm({
             />
           </label>
 
+          {/* PROJECT */}
+
+          <label>
+            Project (optional)
+
+            <select
+              name="projectId"
+              value={data.projectId}
+              onChange={changeProject}
+              disabled={saving}
+            >
+              <option value="">Standalone task</option>
+              {data.projectId &&
+                !projects.some(
+                  (project) => String(project.id) === String(data.projectId)
+                ) && (
+                  <option value={data.projectId}>
+                    Project #{data.projectId}
+                  </option>
+                )}
+              {projects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {data.projectId && (
+            <small className="ws-tf-project-help">
+              Changing the project clears the selected employees. Choose employees assigned to the selected project.
+            </small>
+          )}
+
           {/* MULTIPLE EMPLOYEE SELECTION */}
 
           <div
@@ -518,7 +630,9 @@ function TaskForm({
               aria-labelledby="ws-tf-employee-label ws-tf-employee-value"
               disabled={
                 saving ||
-                activeEmployees.length === 0
+                assignableEmployees.length === 0 ||
+                projectMembersLoading ||
+                Boolean(projectMembersError)
               }
               onClick={() =>
                 setDropdownOpen((previous) => !previous)
@@ -657,15 +771,30 @@ function TaskForm({
               You can assign this task to one or
               multiple employees.
             </small>
+
+            {projectMembersLoading && (
+              <small role="status">
+                Loading project members...
+              </small>
+            )}
+
+            {projectMembersError && (
+              <p className="ws-tf-error" role="alert">
+                {projectMembersError}
+              </p>
+            )}
+
           </div>
 
           {/* NO EMPLOYEES MESSAGE */}
 
-          {activeEmployees.length === 0 && (
+          {assignableEmployees.length === 0 &&
+            !projectMembersLoading &&
+            !projectMembersError && (
             <p className="ws-tf-error">
-              No active employees available.
-              Check employee data or add an active
-              employee first.
+              {data.projectId
+                ? "No active project members are available for assignment."
+                : "No active employees available. Check employee data or add an active employee first."}
             </p>
           )}
 
@@ -737,7 +866,9 @@ function TaskForm({
             type="submit"
             disabled={
               saving ||
-              activeEmployees.length === 0
+              assignableEmployees.length === 0 ||
+              projectMembersLoading ||
+              Boolean(projectMembersError)
             }
           >
             {saving ? (

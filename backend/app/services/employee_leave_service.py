@@ -1,12 +1,14 @@
 
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
 
 from app.models.employee import Employee
 from app.models.leave import Leave
 from app.models.leave_balance import LeaveBalance
+from app.models.leave_setting import LeaveSetting
 from app.models.leave_type import LeaveType
+from app.services.notification_service import create_event_notifications
 
 
 def calculate_working_days(start_date: date, end_date: date) -> int:
@@ -20,6 +22,18 @@ def calculate_working_days(start_date: date, end_date: date) -> int:
         current_date += timedelta(days=1)
 
     return total_days
+
+
+def calculate_leave_days_for_year(leave: Leave, year: int) -> float:
+    year_start = date(year, 1, 1)
+    year_end = date(year, 12, 31)
+    start = max(leave.from_date, year_start)
+    end = min(leave.to_date, year_end)
+    if start > end:
+        return 0
+    if float(leave.total_days) == 0.5 and leave.from_date == leave.to_date:
+        return 0.5
+    return calculate_working_days(start, end)
 
 
 def ensure_employee_balances(
@@ -96,11 +110,7 @@ def get_leave_balance(
         )
 
         for leave in leaves:
-            start = max(leave.from_date, year_start)
-            end = min(leave.to_date, year_end)
-
-            if start <= end:
-                used_days += calculate_working_days(start, end)
+            used_days += calculate_leave_days_for_year(leave, year)
 
         limit = (
             float(allocated_days)
@@ -165,17 +175,40 @@ def apply_leave(
     leave_type: str,
     start_date: date,
     end_date: date,
-    reason: str
+    reason: str,
+    half_day: bool = False,
 ):
     """Save a new employee leave request in MySQL."""
-
-    if start_date < date.today():
-        raise ValueError("Leave start date cannot be in the past!")
 
     if end_date < start_date:
         raise ValueError("End date cannot be before start date!")
 
-    if not reason or len(reason.strip()) < 5:
+    settings = db.query(LeaveSetting).filter(LeaveSetting.id == 1).first()
+    max_consecutive_days = settings.max_consecutive_days if settings else 15
+    advance_notice_days = settings.advance_notice_days if settings else 2
+    require_reason = settings.require_reason if settings else True
+    allow_half_day = settings.allow_half_day if settings else True
+
+    if start_date < date.today() + timedelta(days=advance_notice_days):
+        raise ValueError(
+            f"Leave must be requested at least {advance_notice_days} day(s) in advance."
+        )
+
+    if (end_date - start_date).days + 1 > max_consecutive_days:
+        raise ValueError(
+            f"Leave requests cannot exceed {max_consecutive_days} consecutive days."
+        )
+
+    if half_day:
+        if not allow_half_day:
+            raise ValueError("Half-day leave is not allowed by the current policy.")
+        if start_date != end_date:
+            raise ValueError("Half-day leave must be requested for a single date.")
+        if start_date.weekday() >= 5:
+            raise ValueError("Half-day leave must be on a working day.")
+
+    normalized_reason = (reason or "").strip()
+    if require_reason and len(normalized_reason) < 5:
         raise ValueError("Reason must contain at least 5 characters!")
 
     selected_type = (
@@ -206,7 +239,9 @@ def apply_leave(
             "You already have a leave request for these dates!"
         )
 
-    total_days = calculate_working_days(start_date, end_date)
+    total_days = (
+        0.5 if half_day else calculate_working_days(start_date, end_date)
+    )
 
     if total_days == 0:
         raise ValueError("Leave must include at least one working day!")
@@ -218,7 +253,7 @@ def apply_leave(
             requested_start = max(start_date, date(year, 1, 1))
             requested_end = min(end_date, date(year, 12, 31))
 
-            requested_days = calculate_working_days(
+            requested_days = 0.5 if half_day else calculate_working_days(
                 requested_start,
                 requested_end
             )
@@ -241,11 +276,25 @@ def apply_leave(
         from_date=start_date,
         to_date=end_date,
         total_days=total_days,
-        reason=reason.strip(),
+        reason=normalized_reason,
         status="Pending"
     )
 
     db.add(new_leave)
+    db.flush()
+    create_event_notifications(
+        db,
+        recipient_ids=[None],
+        recipient_role="admin",
+        notification_type="leave_request_submitted",
+        title="New leave request",
+        message=(
+            f"{employee.full_name} ({employee.employee_id}) requested "
+            f"{leave_type} leave from {start_date.isoformat()} to "
+            f"{end_date.isoformat()} (request #{new_leave.id})."
+        ),
+        setting_key="new_leave_request",
+    )
     db.commit()
     db.refresh(new_leave)
 

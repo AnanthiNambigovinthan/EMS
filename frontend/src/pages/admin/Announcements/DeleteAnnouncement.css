@@ -130,6 +130,16 @@
   text-align: left;
 }
 
+.ws-da-error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
 .ws-da-warning svg {
   flex-shrink: 0;
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   Clock,
@@ -14,15 +14,35 @@ import {
 } from "lucide-react";
 
 import {
-  defaultAttendanceSettings,
-  getAttendanceSettings,
-  saveAttendanceSettings,
-  calculateWorkingMinutes,
-  formatRequiredHours,
-  timeToMinutes,
-} from "../../../data/attendanceSettingsStorage";
+  getAdminAttendanceSettingsAPI,
+  updateAdminAttendanceSettingsAPI,
+} from "../../../api/adminAttendanceApi";
 
 import "./AttendanceSettings.css";
+
+const defaultAttendanceSettings = {
+  startTime: "09:00",
+  endTime: "18:00",
+  breakDuration: 60,
+  gracePeriod: 15,
+  workingDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+};
+
+const timeToMinutes = (value) => {
+  const [hours, minutes] = value.split(":").map(Number);
+  return hours * 60 + minutes;
+};
+
+const calculateWorkingMinutes = (settings) =>
+  Math.max(
+    0,
+    timeToMinutes(settings.endTime)
+      - timeToMinutes(settings.startTime)
+      - Number(settings.breakDuration)
+  );
+
+const formatRequiredHours = (minutes) =>
+  `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 
 // ======================================
 // WORKING DAYS
@@ -43,22 +63,37 @@ const weekDays = [
 // ======================================
 
 function AttendanceSettings() {
-  const [settings, setSettings] =
-    useState(getAttendanceSettings);
+  const [settings, setSettings] = useState(defaultAttendanceSettings);
+  const [formData, setFormData] = useState(defaultAttendanceSettings);
+  const [isEditing, setIsEditing] = useState(false);
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
-  const [formData, setFormData] =
-    useState(() => ({
-      ...settings,
-    }));
+  useEffect(() => {
+    let active = true;
+    getAdminAttendanceSettingsAPI()
+      .then((response) => {
+        if (!active) return;
+        setSettings(response);
+        setFormData(response);
+        setLoaded(true);
+      })
+      .catch((requestError) => {
+        if (active) {
+          setError(requestError.message || "Unable to load attendance settings.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-  const [isEditing, setIsEditing] =
-    useState(false);
-
-  const [success, setSuccess] =
-    useState("");
-
-  const [error, setError] =
-    useState("");
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // ======================================
   // CALCULATE WORKING HOURS
@@ -199,7 +234,7 @@ function AttendanceSettings() {
   // SAVE ATTENDANCE SETTINGS
   // ======================================
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!isEditing) return;
@@ -282,9 +317,13 @@ function AttendanceSettings() {
       return;
     }
 
+    setSaving(true);
     try {
-      const updatedSettings =
-        saveAttendanceSettings(formData);
+      const updatedSettings = await updateAdminAttendanceSettingsAPI({
+        ...formData,
+        breakDuration,
+        gracePeriod,
+      });
 
       setSettings(updatedSettings);
 
@@ -296,15 +335,10 @@ function AttendanceSettings() {
         "Attendance settings saved successfully!"
       );
 
-    } catch (error) {
-      console.error(
-        "Unable to save attendance settings:",
-        error
-      );
-
-      setError(
-        "Unable to save attendance settings."
-      );
+    } catch (requestError) {
+      setError(requestError.message || "Unable to save attendance settings.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -361,6 +395,12 @@ function AttendanceSettings() {
         </div>
       )}
 
+      {loading && (
+        <div className="ws-as-info" role="status">
+          Loading attendance settings...
+        </div>
+      )}
+
       {/* SUMMARY CARDS */}
 
       <div className="ws-as-stats">
@@ -413,6 +453,7 @@ function AttendanceSettings() {
             type="button"
             className="ws-as-primary"
             onClick={handleEdit}
+            disabled={loading || saving || !loaded}
           >
 
             <Pencil size={17} />
@@ -454,7 +495,7 @@ function AttendanceSettings() {
                 name="startTime"
                 value={formData.startTime}
                 onChange={handleChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving || loading || !loaded}
                 required
               />
 
@@ -469,7 +510,7 @@ function AttendanceSettings() {
                 name="endTime"
                 value={formData.endTime}
                 onChange={handleChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving || loading || !loaded}
                 required
               />
 
@@ -487,7 +528,7 @@ function AttendanceSettings() {
                 min="0"
                 max="1439"
                 step="1"
-                disabled={!isEditing}
+                disabled={!isEditing || saving || loading || !loaded}
                 required
               />
 
@@ -553,7 +594,7 @@ function AttendanceSettings() {
                     day.value
                   )
                 }
-                disabled={!isEditing}
+                disabled={!isEditing || saving || loading || !loaded}
                 onClick={() =>
                   toggleWorkingDay(day.value)
                 }
@@ -602,7 +643,7 @@ function AttendanceSettings() {
                 min="0"
                 max="120"
                 step="1"
-                disabled={!isEditing}
+                disabled={!isEditing || saving || loading || !loaded}
                 required
               />
 
@@ -646,6 +687,7 @@ function AttendanceSettings() {
               type="button"
               className="ws-as-reset"
               onClick={handleReset}
+              disabled={saving || loading || !loaded}
             >
 
               <RotateCcw size={17} />
@@ -660,6 +702,7 @@ function AttendanceSettings() {
                 type="button"
                 className="ws-as-cancel"
                 onClick={handleCancel}
+                disabled={saving || loading || !loaded}
               >
 
                 <X size={17} />
@@ -671,11 +714,12 @@ function AttendanceSettings() {
               <button
                 type="submit"
                 className="ws-as-primary"
+                disabled={saving || loading || !loaded}
               >
 
                 <Save size={17} />
 
-                Save Settings
+                {saving ? "Saving..." : "Save Settings"}
 
               </button>
 

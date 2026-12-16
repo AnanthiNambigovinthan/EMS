@@ -13,6 +13,7 @@ from app.services.transaction_lock import (
     validate_active_employees,
     get_active_task_ids
 )
+from app.services.notification_service import create_event_notifications
 
 
 # ========================================
@@ -152,6 +153,21 @@ def assign_employees(
             )
 
             db.add(member)
+
+        if new_ids:
+            project = get_project(db, project_id)
+            create_event_notifications(
+                db,
+                recipient_ids=new_ids,
+                recipient_role="employee",
+                notification_type="project_assigned",
+                title="Project assignment updated",
+                message=(
+                    f"You have been assigned to project #{project.id} "
+                    f"({project.name})."
+                ),
+                setting_key="project_status",
+            )
 
         # SAVE AND RELEASE LOCKS
 

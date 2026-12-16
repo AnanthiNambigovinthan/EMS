@@ -238,6 +238,180 @@
   overflow: hidden;
 }
 
+.ws-performance-chart-card {
+  margin-bottom: 25px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.ws-performance-chart-list {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+}
+
+.ws-performance-chart-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(220px, 2fr) minmax(220px, 2fr);
+  align-items: center;
+  gap: 24px;
+  color: #334155;
+  font-size: 13px;
+}
+
+.ws-performance-chart-metric {
+  display: grid;
+  grid-template-columns: 76px minmax(50px, 1fr) 100px;
+  align-items: center;
+  gap: 10px;
+}
+
+.ws-performance-chart-metric span,
+.ws-performance-chart-metric b {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.ws-performance-chart-metric b {
+  text-align: right;
+}
+
+.ws-performance-chart-track {
+  height: 8px;
+  overflow: hidden;
+  background: #e2e8f0;
+  border-radius: 8px;
+}
+
+.ws-performance-chart-fill {
+  height: 100%;
+  border-radius: inherit;
+}
+
+.ws-performance-chart-fill.task {
+  background: #0d9488;
+}
+
+.ws-performance-chart-fill.attendance {
+  background: #2563eb;
+}
+
+.ws-performance-chart-empty {
+  padding: 0 22px 22px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.ws-performance-notices {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.ws-performance-error {
+  margin: 0 0 16px;
+  padding: 12px 15px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: pre-line;
+}
+
+.ws-performance-loading {
+  margin: 0;
+  padding: 14px 22px;
+  color: #0f766e;
+  font-size: 13px;
+}
+
+.ws-performance-employee small {
+  display: block;
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.ws-performance-rate small {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.ws-performance-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 20px 22px;
+  background: #f8fafc;
+}
+
+.ws-performance-detail-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ws-performance-detail-stats strong {
+  color: #102c36;
+  font-size: 16px;
+}
+
+.ws-performance-detail-stats span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.ws-performance-detail-section {
+  padding: 20px 22px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ws-performance-detail-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: #102c36;
+  font-size: 15px;
+}
+
+.ws-performance-detail-section > p,
+.ws-performance-project-list > p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.ws-performance-project-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ws-performance-project {
+  display: flex;
+  min-width: 190px;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 15px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.ws-performance-project strong {
+  color: #102c36;
+  font-size: 13px;
+}
+
+.ws-performance-project span,
+.ws-performance-project small {
+  color: #64748b;
+  font-size: 11px;
+}
+
 .ws-performance-table-heading {
   display: flex;
   align-items: center;
@@ -576,6 +750,15 @@
 
   .ws-performance-heading h1 {
     font-size: 23px;
+  }
+
+  .ws-performance-chart-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .ws-performance-detail-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

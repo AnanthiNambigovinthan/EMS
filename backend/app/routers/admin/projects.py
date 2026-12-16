@@ -18,6 +18,11 @@ from app.services import (
     project_service,
     project_member_service
 )
+from app.services.auth_dependency import (
+    authorize_employee_id,
+    get_current_admin,
+    get_current_user,
+)
 
 
 router = APIRouter(
@@ -32,7 +37,8 @@ router = APIRouter(
 
 @router.get(
     "/",
-    response_model=list[ProjectResponse]
+    response_model=list[ProjectResponse],
+    dependencies=[Depends(get_current_admin)],
 )
 def get_all_projects(
     db: Session = Depends(get_db)
@@ -46,7 +52,8 @@ def get_all_projects(
 
 @router.get(
     "/available-employees",
-    response_model=list[EmployeeOption]
+    response_model=list[EmployeeOption],
+    dependencies=[Depends(get_current_admin)],
 )
 def get_available_employees(
     db: Session = Depends(get_db)
@@ -61,8 +68,10 @@ def get_available_employees(
 @router.get("/employee/{employee_id}")
 def get_employee_projects(
     employee_id: int,
+    current_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    authorize_employee_id(employee_id, current_user, db)
     return project_member_service.get_employee_projects(
         db,
         employee_id
@@ -75,7 +84,8 @@ def get_employee_projects(
 
 @router.get(
     "/{project_id}",
-    response_model=ProjectResponse
+    response_model=ProjectResponse,
+    dependencies=[Depends(get_current_admin)],
 )
 def get_project(
     project_id: int,
@@ -94,7 +104,8 @@ def get_project(
 @router.post(
     "/",
     response_model=ProjectResponse,
-    status_code=status.HTTP_201_CREATED
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(get_current_admin)],
 )
 def create_project(
     project_data: ProjectCreate,
@@ -112,7 +123,8 @@ def create_project(
 
 @router.put(
     "/{project_id}",
-    response_model=ProjectResponse
+    response_model=ProjectResponse,
+    dependencies=[Depends(get_current_admin)],
 )
 def update_project(
     project_id: int,
@@ -130,7 +142,10 @@ def update_project(
 # DELETE PROJECT
 # ========================================
 
-@router.delete("/{project_id}")
+@router.delete(
+    "/{project_id}",
+    dependencies=[Depends(get_current_admin)],
+)
 def delete_project(
     project_id: int,
     db: Session = Depends(get_db)
@@ -145,7 +160,10 @@ def delete_project(
 # GET ASSIGNED PROJECT MEMBERS
 # ========================================
 
-@router.get("/{project_id}/members")
+@router.get(
+    "/{project_id}/members",
+    dependencies=[Depends(get_current_admin)],
+)
 def get_project_members(
     project_id: int,
     db: Session = Depends(get_db)
@@ -160,7 +178,10 @@ def get_project_members(
 # ASSIGN EMPLOYEES TO PROJECT
 # ========================================
 
-@router.post("/{project_id}/members")
+@router.post(
+    "/{project_id}/members",
+    dependencies=[Depends(get_current_admin)],
+)
 def assign_employees(
     project_id: int,
     member_data: ProjectMemberCreate,
@@ -177,7 +198,10 @@ def assign_employees(
 # REMOVE EMPLOYEE FROM PROJECT
 # ========================================
 
-@router.delete("/{project_id}/members/{employee_id}")
+@router.delete(
+    "/{project_id}/members/{employee_id}",
+    dependencies=[Depends(get_current_admin)],
+)
 def remove_employee(
     project_id: int,
     employee_id: int,

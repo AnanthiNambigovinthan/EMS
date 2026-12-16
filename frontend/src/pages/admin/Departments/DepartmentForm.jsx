@@ -1,6 +1,12 @@
 
 import { useState, useEffect, useRef } from "react";
-import { Building2, X, Check, Pencil } from "lucide-react";
+import {
+  Building2,
+  X,
+  Check,
+  Pencil,
+  Loader2,
+} from "lucide-react";
 
 import "./DepartmentForm.css";
 
@@ -18,7 +24,7 @@ function DepartmentForm({
 
   const [formData, setFormData] = useState(() =>
     editingDepartment
-      ? { ...editingDepartment }
+      ? { ...editingDepartment, id: departmentId }
       : {
           id: departmentId,
           name: "",
@@ -30,6 +36,8 @@ function DepartmentForm({
   );
 
   const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   // Open modal
 
@@ -42,16 +50,13 @@ function DepartmentForm({
   // Get eligible department heads
 
   
-  const departmentEmployees = employees.filter(
-  (employee) =>
-    (employee.department || "")
-      .trim()
-      .toLowerCase() ===
-    (editingDepartment?.name || formData.name || "")
-      .trim()
-      .toLowerCase() &&
-    employee.status === "Active"
-);
+  const departmentEmployees = editingDepartment
+    ? employees.filter(
+        (employee) =>
+          Number(employee.departmentId) === Number(editingDepartment.id) &&
+          employee.status === "Active"
+      )
+    : [];
 
   // Handle input changes
 
@@ -70,6 +75,7 @@ function DepartmentForm({
       ...prev,
       [name]: "",
     }));
+    setFormError("");
   };
 
   // Form validation
@@ -82,7 +88,7 @@ function DepartmentForm({
     } else if (
       departments.some(
         (department) =>
-          department.id !== formData.id &&
+          department.id !== editingDepartment?.id &&
           department.name.trim().toLowerCase() ===
             formData.name.trim().toLowerCase()
       )
@@ -93,7 +99,8 @@ function DepartmentForm({
     if (
       formData.headId &&
       !departmentEmployees.some(
-        (employee) => employee.id === formData.headId
+        (employee) =>
+          Number(employee.id) === Number(formData.headId)
       )
     ) {
       newErrors.headId = "Select an eligible employee";
@@ -106,17 +113,26 @@ function DepartmentForm({
 
   // Save department
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!validateForm()) return;
 
-    onSave({
-      ...formData,
-      name: formData.name.trim(),
-      location: formData.location.trim(),
-      description: formData.description.trim(),
-    });
+    setSaving(true);
+    setFormError("");
+
+    try {
+      await onSave({
+        ...formData,
+        name: formData.name.trim(),
+        location: formData.location.trim(),
+        description: formData.description.trim(),
+      });
+    } catch (error) {
+      setFormError(error.message || "Unable to save department.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -126,7 +142,7 @@ function DepartmentForm({
       aria-labelledby="ws-department-form-title"
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        if (!saving) onClose();
       }}
     >
 
@@ -164,6 +180,7 @@ function DepartmentForm({
           type="button"
           className="ws-department-modal-close"
           onClick={onClose}
+          disabled={saving}
           aria-label="Close department form"
         >
           <X size={22} />
@@ -176,6 +193,12 @@ function DepartmentForm({
       <form onSubmit={handleSubmit} noValidate>
 
         <div className="ws-department-modal-body">
+
+          {formError && (
+            <p className="ws-department-form-error" role="alert">
+              {formError}
+            </p>
+          )}
 
           <h3 className="ws-department-section-title">
             Department Information
@@ -215,6 +238,8 @@ function DepartmentForm({
                 placeholder="Enter department name"
                 value={formData.name}
                 onChange={handleChange}
+                maxLength={100}
+                disabled={saving}
                 className={
                   errors.name ? "ws-dept-input-error" : ""
                 }
@@ -240,6 +265,7 @@ function DepartmentForm({
                 name="headId"
                 value={formData.headId}
                 onChange={handleChange}
+                disabled={saving || !departmentEmployees.length}
                 className={
                   errors.headId ? "ws-dept-input-error" : ""
                 }
@@ -252,7 +278,7 @@ function DepartmentForm({
                     key={employee.id}
                     value={employee.id}
                   >
-                    {employee.name} ({employee.id})
+                    {employee.name} ({employee.employeeCode || employee.id})
                   </option>
                 ))}
 
@@ -285,6 +311,7 @@ function DepartmentForm({
                 name="establishedDate"
                 value={formData.establishedDate}
                 onChange={handleChange}
+                disabled={saving}
               />
 
             </div>
@@ -304,6 +331,8 @@ function DepartmentForm({
                 placeholder="Enter department location"
                 value={formData.location}
                 onChange={handleChange}
+                maxLength={255}
+                disabled={saving}
               />
 
             </div>
@@ -323,6 +352,8 @@ function DepartmentForm({
                 value={formData.description}
                 onChange={handleChange}
                 rows={4}
+                maxLength={255}
+                disabled={saving}
               />
 
             </div>
@@ -339,6 +370,7 @@ function DepartmentForm({
             type="button"
             className="ws-department-cancel"
             onClick={onClose}
+            disabled={saving}
           >
             Cancel
           </button>
@@ -346,10 +378,17 @@ function DepartmentForm({
           <button
             type="submit"
             className="ws-department-save"
+            disabled={saving}
           >
-            <Check size={18} />
+            {saving ? (
+              <Loader2 size={18} className="ws-department-spinner" />
+            ) : (
+              <Check size={18} />
+            )}
 
-            {isEditing
+            {saving
+              ? "Saving..."
+              : isEditing
               ? "Update Department"
               : "Save Department"}
 

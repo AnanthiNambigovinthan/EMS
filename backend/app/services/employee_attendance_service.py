@@ -7,6 +7,10 @@ from sqlalchemy.orm import Session
 
 from app.models.attendance import Attendance
 from app.models.employee import Employee
+from app.services.attendance_policy import (
+    get_attendance_settings,
+    required_working_minutes,
+)
 
 
 def get_employee(db: Session, employee_email: str):
@@ -134,8 +138,10 @@ def check_out(db: Session, employee_email: str):
             str(round(worked_hours, 2))
         )
 
+        settings = get_attendance_settings(db)
+        required_hours = required_working_minutes(settings) / 60
         active_session.status = (
-            "Present" if worked_hours >= 8 else "Incomplete"
+            "Present" if worked_hours >= required_hours else "Incomplete"
         )
 
         db.commit()

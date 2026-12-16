@@ -370,6 +370,17 @@ def update_employee(
                 employee_id
             )
 
+        if (
+            employee.department_id != data.department_id
+            or not data.is_active
+        ):
+            db.query(Department).filter(
+                Department.head_employee_id == employee_id
+            ).update(
+                {Department.head_employee_id: None},
+                synchronize_session=False
+            )
+
         # UPDATE EMPLOYEE DETAILS
 
         for field, value in data.model_dump().items():
@@ -441,6 +452,13 @@ def delete_employee(
         validate_employee_deactivation(
             db,
             employee_id
+        )
+
+        db.query(Department).filter(
+            Department.head_employee_id == employee_id
+        ).update(
+            {Department.head_employee_id: None},
+            synchronize_session=False
         )
 
         # SOFT DELETE

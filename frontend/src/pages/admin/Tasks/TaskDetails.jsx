@@ -123,6 +123,8 @@ function statusClass(status) {
 function TaskDetails({
   task,
   employeeName,
+  employeeNames = [],
+  projectName,
   overdue,
   onClose,
 }) {
@@ -196,6 +198,9 @@ function TaskDetails({
     task.updated_at ?? task.updatedAt;
 
   const date = formatDate(task.deadline);
+  const assignedNames = employeeNames.length
+    ? employeeNames
+    : [employeeName || task.employeeName || `Employee #${employeeId ?? "—"}`];
 
   const details = [
     {
@@ -203,19 +208,16 @@ function TaskDetails({
       value: task.id,
     },
     {
-      label: "Assigned To",
-      value:
-        employeeName ||
-        task.employeeName ||
-        `Employee #${employeeId ?? "—"}`,
+      label: "Assigned Employees",
+      value: assignedNames.join(", "),
     },
     {
-      label: "Employee Database ID",
+      label: "Primary Employee ID",
       value: employeeId ?? "—",
     },
     {
-      label: "Project ID",
-      value: projectId ?? "Standalone Task",
+      label: "Project",
+      value: projectName || (projectId ? `Project #${projectId}` : "Standalone"),
     },
     {
       label: "Deadline",

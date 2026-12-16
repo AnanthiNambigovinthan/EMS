@@ -1,4 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import {
   LayoutDashboard,
   Users,
@@ -10,12 +11,15 @@ import {
   TrendingUp,
   BarChart3,
   Megaphone,
-  CalendarRange,
+  Bell,
   Settings,
   LogOut,
 } from "lucide-react";
 
 import "./Sidebar.css";
+import { clearAdminSession } from "../utils/adminSession";
+import { clearAdminSettings } from "../redux/features/settings/settingsSlice";
+import { clearAdminDashboard } from "../redux/features/dashboard/dashboardSlice";
 
 const menuItems = [
   { name: "Dashboard", path: "/admin", icon: LayoutDashboard },
@@ -28,14 +32,19 @@ const menuItems = [
   { name: "Performance", path: "/admin/performance", icon: TrendingUp },
   { name: "Reports & Analytics", path: "/admin/reports", icon: BarChart3 },
   { name: "Announcements", path: "/admin/announcements", icon: Megaphone },
+  { name: "Notifications", path: "/admin/notifications", icon: Bell },
 
   { name: "Settings", path: "/admin/settings", icon: Settings },
 ];
 
 function Sidebar() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const handleLogout = () => {
+    clearAdminSession();
+    dispatch(clearAdminSettings());
+    dispatch(clearAdminDashboard());
     navigate("/", { replace: true });
   };
 

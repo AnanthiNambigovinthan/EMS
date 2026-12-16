@@ -15,6 +15,8 @@ function DeleteAnnouncement({
   announcement,
   onClose,
   onConfirm,
+  isSaving = false,
+  error = "",
 }) {
   const dialogRef = useRef(null);
 
@@ -106,6 +108,11 @@ function DeleteAnnouncement({
           </span>
 
         </div>
+        {error && (
+          <div className="ws-da-error" role="alert">
+            {error}
+          </div>
+        )}
 
       </div>
 
@@ -117,6 +124,7 @@ function DeleteAnnouncement({
           type="button"
           onClick={onClose}
           autoFocus
+          disabled={isSaving}
         >
           Cancel
         </button>
@@ -124,11 +132,12 @@ function DeleteAnnouncement({
         <button
           type="button"
           onClick={onConfirm}
+          disabled={isSaving}
         >
 
           <Trash2 size={17} />
 
-          Delete Announcement
+          {isSaving ? "Deleting..." : "Delete Announcement"}
 
         </button>
 

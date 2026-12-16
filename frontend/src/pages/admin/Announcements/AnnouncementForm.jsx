@@ -26,6 +26,8 @@ function AnnouncementForm({
   announcement,
   onClose,
   onSubmit,
+  isSaving = false,
+  submissionError = "",
 }) {
   const dialogRef = useRef(null);
 
@@ -192,6 +194,11 @@ function AnnouncementForm({
             </div>
 
           )}
+          {submissionError && (
+            <div className="ws-af-error" role="alert">
+              {submissionError}
+            </div>
+          )}
 
           {/* ANNOUNCEMENT TITLE */}
 
@@ -282,6 +289,7 @@ function AnnouncementForm({
                 type="date"
                 name="announcementDate"
                 value={formData.announcementDate}
+                max={getToday()}
                 onChange={handleChange}
                 required
               />
@@ -352,15 +360,18 @@ function AnnouncementForm({
           <button
             type="button"
             onClick={onClose}
+            disabled={isSaving}
           >
             Cancel
           </button>
 
-          <button type="submit">
+          <button type="submit" disabled={isSaving}>
 
-            <Save size={17} />
+            {isSaving ? <span className="ws-af-spinner" /> : <Save size={17} />}
 
-            {announcement
+            {isSaving
+              ? "Saving..."
+              : announcement
               ? "Update Announcement"
               : "Publish Announcement"}
 

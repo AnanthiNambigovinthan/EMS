@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   Bell,
@@ -14,10 +14,9 @@ import {
 } from "lucide-react";
 
 import {
-  getNotificationSettings,
-  saveNotificationSettings,
-  resetNotificationSettings,
-} from "../../../data/notificationSettingsStorage";
+  getAdminNotificationSettingsAPI,
+  updateAdminNotificationSettingsAPI,
+} from "../../../api/communicationApi";
 
 import "./NotificationSettings.css";
 
@@ -44,9 +43,9 @@ const notificationGroups = [
       },
       {
         key: "taskDeadline",
-        title: "Task Deadline Reminder",
+        title: "Task Deadline Changes",
         description:
-          "Receive reminders about upcoming deadlines.",
+          "Notify when a task deadline changes. Upcoming deadline reminders are not implemented.",
       },
     ],
   },
@@ -82,13 +81,15 @@ const notificationGroups = [
         key: "lateAttendance",
         title: "Late Attendance Alert",
         description:
-          "Notify when an employee arrives late.",
+          "Not currently wired to an attendance notification event.",
+        implemented: false,
       },
       {
         key: "absentEmployee",
         title: "Absent Employee Alert",
         description:
-          "Notify about absent employees.",
+          "Not currently wired to an attendance notification event.",
+        implemented: false,
       },
     ],
   },
@@ -109,22 +110,23 @@ const notificationGroups = [
         key: "newEmployee",
         title: "New Employee Added",
         description:
-          "Notify when a new employee is registered.",
+          "Not currently wired to an employee-created notification event.",
+        implemented: false,
       },
       {
         key: "projectStatus",
-        title: "Project Status Updates",
+        title: "Project Assignment",
         description:
-          "Receive notifications about project changes.",
+          "Notify about project assignments. Project status-change events are not currently handled.",
       },
     ],
   },
 ];
 
 function NotificationSettings() {
-  const [settings, setSettings] = useState(
-    getNotificationSettings
-  );
+  const [settings, setSettings] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [isEditing, setIsEditing] =
     useState(false);
@@ -135,13 +137,43 @@ function NotificationSettings() {
   const [error, setError] =
     useState("");
 
+  const loadSettings = async () => {
+    setIsLoading(true);
+    try {
+      const currentSettings = await getAdminNotificationSettingsAPI();
+      setSettings(currentSettings);
+      setError("");
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    getAdminNotificationSettingsAPI()
+      .then((currentSettings) => {
+        if (active) setSettings(currentSettings);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Calculate notification counts
 
   const totalNotifications =
-    Object.keys(settings).length;
+    settings ? Object.keys(settings).length : 0;
 
   const enabledNotifications =
-    Object.values(settings).filter(
+    Object.values(settings || {}).filter(
       (value) => value === true
     ).length;
 
@@ -163,32 +195,28 @@ function NotificationSettings() {
   // Save preferences
 
   const handleSave = () => {
-    try {
-      saveNotificationSettings(settings);
-
-      setIsEditing(false);
-
-      setMessage(
-        "Notification preferences saved successfully!"
-      );
-
-      setError("");
-
-    } catch (error) {
-      setError(
-        "Unable to save notification preferences."
-      );
-    }
+    setIsSaving(true);
+    updateAdminNotificationSettingsAPI(settings)
+      .then((updatedSettings) => {
+        setSettings(updatedSettings);
+        setIsEditing(false);
+        setMessage("Notification preferences saved successfully!");
+        setError("");
+      })
+      .catch((requestError) => {
+        setError(requestError.message);
+      })
+      .finally(() => {
+        setIsSaving(false);
+      });
   };
 
   // Cancel editing
 
-  const handleCancel = () => {
-    setSettings(getNotificationSettings());
-
+  const handleCancel = async () => {
+    await loadSettings();
     setIsEditing(false);
     setMessage("");
-    setError("");
   };
 
   // Reset defaults
@@ -200,22 +228,25 @@ function NotificationSettings() {
 
     if (!confirmed) return;
 
-    try {
-      setSettings(resetNotificationSettings());
-
-      setIsEditing(false);
-
-      setMessage(
-        "Default notification preferences restored."
-      );
-
-      setError("");
-
-    } catch (error) {
-      setError(
-        "Unable to reset notification preferences."
-      );
-    }
+    const defaults = Object.fromEntries(
+      notificationGroups.flatMap((group) =>
+        group.items.map((item) => [item.key, true])
+      )
+    );
+    setIsSaving(true);
+    updateAdminNotificationSettingsAPI(defaults)
+      .then((updatedSettings) => {
+        setSettings(updatedSettings);
+        setIsEditing(false);
+        setMessage("Default notification preferences restored.");
+        setError("");
+      })
+      .catch((requestError) => {
+        setError(requestError.message);
+      })
+      .finally(() => {
+        setIsSaving(false);
+      });
   };
 
   return (
@@ -246,6 +277,7 @@ function NotificationSettings() {
           <button
             type="button"
             className="ws-ns-primary"
+            disabled={!settings || isLoading || isSaving}
             onClick={() => {
               setIsEditing(true);
               setMessage("");
@@ -280,6 +312,12 @@ function NotificationSettings() {
         </div>
       )}
 
+      {isLoading && (
+        <div className="ws-ns-loading" role="status">
+          Loading notification preferences...
+        </div>
+      )}
+
       {/* Summary Cards */}
 
       <div className="ws-ns-stats">
@@ -303,7 +341,7 @@ function NotificationSettings() {
 
       {/* Notification Groups */}
 
-      {notificationGroups.map((group) => {
+      {!isLoading && settings && notificationGroups.map((group) => {
         const Icon = group.icon;
 
         return (
@@ -341,8 +379,12 @@ function NotificationSettings() {
                   <input
                     type="checkbox"
                     aria-label={item.title}
-                    checked={settings[item.key]}
-                    disabled={!isEditing}
+                    checked={settings[item.key] ?? true}
+                    disabled={
+                      !isEditing ||
+                      isSaving ||
+                      item.implemented === false
+                    }
                     onChange={() =>
                       handleToggle(item.key)
                     }
@@ -368,6 +410,7 @@ function NotificationSettings() {
           type="button"
           className="ws-ns-reset"
           onClick={handleReset}
+          disabled={isLoading || isSaving}
         >
           <RotateCcw size={17} />
           Reset Defaults
@@ -381,6 +424,7 @@ function NotificationSettings() {
               type="button"
               className="ws-ns-cancel"
               onClick={handleCancel}
+              disabled={isSaving}
             >
               <X size={17} />
               Cancel
@@ -390,9 +434,10 @@ function NotificationSettings() {
               type="button"
               className="ws-ns-primary"
               onClick={handleSave}
+              disabled={isSaving}
             >
               <Save size={17} />
-              Save Preferences
+              {isSaving ? "Saving..." : "Save Preferences"}
             </button>
 
           </div>

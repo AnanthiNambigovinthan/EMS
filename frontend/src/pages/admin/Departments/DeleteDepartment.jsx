@@ -1,10 +1,11 @@
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Trash2,
   X,
   ShieldAlert,
+  Loader2,
 } from "lucide-react";
 
 import "./DeleteDepartment.css";
@@ -12,6 +13,7 @@ import "./DeleteDepartment.css";
 function DeleteDepartment({
   department,
   employeeCount,
+  saving = false,
   onClose,
   onConfirm,
 }) {
@@ -19,6 +21,16 @@ function DeleteDepartment({
   const dialogRef = useRef(null);
 
   const canDelete = employeeCount === 0;
+  const [actionError, setActionError] = useState("");
+
+  const handleConfirm = async () => {
+    setActionError("");
+    try {
+      await onConfirm(department.id);
+    } catch (error) {
+      setActionError(error.message || "Unable to delete department.");
+    }
+  };
 
   // OPEN MODAL
 
@@ -35,7 +47,7 @@ function DeleteDepartment({
       aria-labelledby="ws-delete-department-title"
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        if (!saving) onClose();
       }}
     >
 
@@ -45,6 +57,7 @@ function DeleteDepartment({
         type="button"
         className="ws-delete-department-close"
         onClick={onClose}
+        disabled={saving}
         aria-label="Close delete department popup"
       >
         <X size={21} />
@@ -87,7 +100,7 @@ function DeleteDepartment({
         <h3>{department.name}</h3>
 
         <span>
-          {department.id} · {employeeCount}{" "}
+          {department.code || department.id} · {employeeCount}{" "}
           {employeeCount === 1
             ? "Employee"
             : "Employees"}
@@ -107,6 +120,12 @@ function DeleteDepartment({
           : "Please reassign all employees to another department before deleting this department."}
       </p>
 
+      {actionError && (
+        <p className="ws-delete-department-error" role="alert">
+          {actionError}
+        </p>
+      )}
+
       {/* ACTION BUTTONS */}
 
       <div className="ws-delete-department-actions">
@@ -119,6 +138,7 @@ function DeleteDepartment({
               type="button"
               className="ws-delete-department-cancel"
               onClick={onClose}
+              disabled={saving}
               autoFocus
             >
               Cancel
@@ -127,10 +147,15 @@ function DeleteDepartment({
             <button
               type="button"
               className="ws-delete-department-confirm"
-              onClick={() => onConfirm(department.id)}
+              onClick={handleConfirm}
+              disabled={saving}
             >
-              <Trash2 size={17} />
-              Delete Department
+              {saving ? (
+                <Loader2 size={17} className="ws-department-spinner" />
+              ) : (
+                <Trash2 size={17} />
+              )}
+              {saving ? "Deleting..." : "Delete Department"}
             </button>
 
           </>
@@ -141,6 +166,7 @@ function DeleteDepartment({
             type="button"
             className="ws-delete-department-blocked"
             onClick={onClose}
+            disabled={saving}
             autoFocus
           >
             Close

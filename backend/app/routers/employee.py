@@ -1,7 +1,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from app.services.auth_dependency import get_current_user
+from app.services.auth_dependency import get_current_admin, get_current_user
 from app.database.connection import get_db
 from app.models.employee import Employee
 from app.models.department import Department
@@ -14,7 +14,10 @@ router = APIRouter(
 )
 
 
-@router.post("/register")
+@router.post(
+    "/register",
+    dependencies=[Depends(get_current_admin)],
+)
 def register_employee(
     data: EmployeeCreate,
     db: Session = Depends(get_db)

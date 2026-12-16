@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 import {
   Building2,
@@ -11,13 +12,12 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+import {
+  clearCompanyError,
+  fetchCompanySettings,
+  saveCompanySettings,
+} from "../../../redux/features/settings/settingsSlice";
 import "./CompanySettings.css";
-
-// ======================================
-// LOCAL STORAGE KEY
-// ======================================
-
-const COMPANY_KEY = "ws_company_settings";
 
 // ======================================
 // DEFAULT COMPANY DETAILS
@@ -36,50 +36,39 @@ const defaultCompany = {
   logo: "",
 };
 
-// ======================================
-// LOAD COMPANY DETAILS
-// ======================================
-
-function loadCompany() {
-  try {
-    const savedCompany = localStorage.getItem(
-      COMPANY_KEY
-    );
-
-    return savedCompany
-      ? {
-          ...defaultCompany,
-          ...JSON.parse(savedCompany),
-        }
-      : { ...defaultCompany };
-
-  } catch (error) {
-    console.error(
-      "Unable to load company details:",
-      error
-    );
-
-    return { ...defaultCompany };
-  }
-}
+const toCompanyForm = (company) =>
+  Object.fromEntries(
+    Object.keys(defaultCompany).map((key) => [
+      key,
+      company?.[key] ?? "",
+    ])
+  );
 
 // ======================================
 // MAIN COMPONENT
 // ======================================
 
 function CompanySettings() {
+  const dispatch = useDispatch();
+  const {
+    companySettings,
+    companyLoading,
+    companySaving,
+    companyError,
+  } = useSelector((state) => state.adminSettings);
+  const company = companySettings || defaultCompany;
   const fileInputRef = useRef(null);
 
   const uploadVersion = useRef(0);
 
-  const [company, setCompany] =
-    useState(loadCompany);
-
-  const [formData, setFormData] =
-    useState(() => ({ ...company }));
+  const [draftData, setDraftData] =
+    useState(() => ({ ...defaultCompany }));
 
   const [isEditing, setIsEditing] =
     useState(false);
+  const formData = isEditing
+    ? draftData
+    : toCompanyForm(company);
 
   const [isUploading, setIsUploading] =
     useState(false);
@@ -90,18 +79,25 @@ function CompanySettings() {
   const [error, setError] =
     useState("");
 
+  useEffect(() => {
+    if (!companySettings && !companyLoading && !companyError) {
+      dispatch(fetchCompanySettings());
+    }
+  }, [companyError, companySettings, companyLoading, dispatch]);
+
   // ======================================
   // ENABLE EDIT MODE
   // ======================================
 
   const handleEdit = () => {
-    setFormData({ ...company });
+    setDraftData(toCompanyForm(company));
 
     setIsEditing(true);
 
     setSuccess("");
 
     setError("");
+    dispatch(clearCompanyError());
   };
 
   // ======================================
@@ -111,7 +107,7 @@ function CompanySettings() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData((previous) => ({
+    setDraftData((previous) => ({
       ...previous,
       [name]: value,
     }));
@@ -119,6 +115,7 @@ function CompanySettings() {
     setError("");
 
     setSuccess("");
+    dispatch(clearCompanyError());
   };
 
   // ======================================
@@ -170,7 +167,7 @@ function CompanySettings() {
         return;
       }
 
-      setFormData((previous) => ({
+      setDraftData((previous) => ({
         ...previous,
         logo: reader.result,
       }));
@@ -204,7 +201,7 @@ function CompanySettings() {
 
     setIsUploading(false);
 
-    setFormData((previous) => ({
+    setDraftData((previous) => ({
       ...previous,
       logo: "",
     }));
@@ -219,23 +216,22 @@ function CompanySettings() {
 
     setIsUploading(false);
 
-    setFormData({ ...company });
-
     setIsEditing(false);
 
     setSuccess("");
 
     setError("");
+    dispatch(clearCompanyError());
   };
 
   // ======================================
   // SAVE COMPANY DETAILS
   // ======================================
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!isEditing || isUploading) return;
+    if (!isEditing || isUploading || companySaving || companyLoading) return;
 
     if (!formData.name.trim()) {
       setError(
@@ -303,19 +299,13 @@ function CompanySettings() {
       industry: formData.industry.trim(),
       registrationNumber:
         formData.registrationNumber.trim(),
+      establishedDate: formData.establishedDate || null,
+      companySize: formData.companySize || null,
       address: formData.address.trim(),
     };
 
     try {
-      localStorage.setItem(
-        COMPANY_KEY,
-        JSON.stringify(updatedCompany)
-      );
-
-      setCompany(updatedCompany);
-
-      setFormData(updatedCompany);
-
+      await dispatch(saveCompanySettings(updatedCompany)).unwrap();
       setIsEditing(false);
 
       setError("");
@@ -324,15 +314,8 @@ function CompanySettings() {
         "Company details updated successfully!"
       );
 
-    } catch (error) {
-      console.error(
-        "Unable to save company details:",
-        error
-      );
-
-      setError(
-        "Unable to save details. Browser storage may be full."
-      );
+    } catch (requestError) {
+      setError(requestError || "Unable to save company details.");
     }
   };
 
@@ -370,7 +353,7 @@ function CompanySettings() {
 
       {/* ERROR MESSAGE */}
 
-      {error && (
+      {(error || companyError) && (
 
         <div
           className="ws-cs-error"
@@ -379,12 +362,15 @@ function CompanySettings() {
 
           <AlertCircle size={20} />
 
-          <span>{error}</span>
+          <span>{error || companyError}</span>
 
           <button
             type="button"
             aria-label="Dismiss error"
-            onClick={() => setError("")}
+            onClick={() => {
+              setError("");
+              dispatch(clearCompanyError());
+            }}
           >
             <X size={18} />
           </button>
@@ -394,6 +380,10 @@ function CompanySettings() {
       )}
 
       {/* COMPANY BANNER */}
+
+      {companyLoading && (
+        <p role="status">Loading company settings...</p>
+      )}
 
       <div className="ws-cs-banner">
 
@@ -450,7 +440,7 @@ function CompanySettings() {
               <button
                 type="button"
                 className="ws-cs-upload"
-                disabled={isUploading}
+                disabled={isUploading || companySaving || companyLoading}
                 onClick={() =>
                   fileInputRef.current?.click()
                 }
@@ -470,6 +460,7 @@ function CompanySettings() {
                   type="button"
                   className="ws-cs-remove"
                   onClick={handleRemoveLogo}
+                  disabled={companySaving || companyLoading}
                 >
 
                   <Trash2 size={17} />
@@ -512,6 +503,7 @@ function CompanySettings() {
             type="button"
             className="ws-cs-primary"
             onClick={handleEdit}
+            disabled={companyLoading || companySaving || !companySettings}
           >
 
             <Pencil size={17} />
@@ -545,7 +537,7 @@ function CompanySettings() {
               placeholder="Enter company name"
               value={formData.name}
               onChange={handleChange}
-              disabled={!isEditing}
+              disabled={!isEditing || companySaving || companyLoading}
               maxLength={150}
               required
             />
@@ -564,7 +556,7 @@ function CompanySettings() {
               placeholder="Enter company email"
               value={formData.email}
               onChange={handleChange}
-              disabled={!isEditing}
+              disabled={!isEditing || companySaving || companyLoading}
             />
 
           </label>
@@ -581,7 +573,7 @@ function CompanySettings() {
               placeholder="Enter company phone"
               value={formData.phone}
               onChange={handleChange}
-              disabled={!isEditing}
+              disabled={!isEditing || companySaving || companyLoading}
               maxLength={16}
             />
 
@@ -599,7 +591,7 @@ function CompanySettings() {
               placeholder="https://example.com"
               value={formData.website}
               onChange={handleChange}
-              disabled={!isEditing}
+              disabled={!isEditing || companySaving || companyLoading}
             />
 
           </label>
@@ -616,7 +608,7 @@ function CompanySettings() {
               placeholder="Enter industry"
               value={formData.industry}
               onChange={handleChange}
-              disabled={!isEditing}
+              disabled={!isEditing || companySaving || companyLoading}
               maxLength={100}
             />
 
@@ -634,7 +626,7 @@ function CompanySettings() {
               placeholder="Enter registration number"
               value={formData.registrationNumber}
               onChange={handleChange}
-              disabled={!isEditing}
+              disabled={!isEditing || companySaving || companyLoading}
               maxLength={50}
             />
 
@@ -651,7 +643,7 @@ function CompanySettings() {
               name="establishedDate"
               value={formData.establishedDate}
               onChange={handleChange}
-              disabled={!isEditing}
+              disabled={!isEditing || companySaving || companyLoading}
             />
 
           </label>
@@ -666,7 +658,7 @@ function CompanySettings() {
               name="companySize"
               value={formData.companySize}
               onChange={handleChange}
-              disabled={!isEditing}
+              disabled={!isEditing || companySaving || companyLoading}
             >
 
               <option value="">
@@ -712,7 +704,7 @@ function CompanySettings() {
               placeholder="Enter complete company address"
               value={formData.address}
               onChange={handleChange}
-              disabled={!isEditing}
+              disabled={!isEditing || companySaving || companyLoading}
               rows={4}
               maxLength={500}
             />
@@ -731,6 +723,7 @@ function CompanySettings() {
               type="button"
               className="ws-cs-cancel"
               onClick={handleCancel}
+              disabled={companySaving || companyLoading}
             >
 
               <X size={17} />
@@ -742,12 +735,12 @@ function CompanySettings() {
             <button
               type="submit"
               className="ws-cs-primary"
-              disabled={isUploading}
+              disabled={isUploading || companySaving || companyLoading}
             >
 
               <Save size={17} />
 
-              Save Changes
+              {companySaving ? "Saving..." : "Save Changes"}
 
             </button>
 

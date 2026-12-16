@@ -422,6 +422,60 @@
   color: #64748b;
 }
 
+.ws-attendance-status.absent,
+.ws-attendance-status.incomplete {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.ws-attendance-status.late {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.ws-attendance-status.half-day {
+  background: #fef3c7;
+  color: #a16207;
+}
+
+.ws-attendance-status.on-leave {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.ws-attendance-status.not-scheduled,
+.ws-attendance-status.upcoming {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.ws-attendance-history-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  color: #0f766e;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.ws-attendance-history-button:hover {
+  background: #ccfbf1;
+}
+
+.ws-attendance-message,
+.ws-attendance-error {
+  padding: 28px;
+  text-align: center;
+  white-space: normal !important;
+}
+
+.ws-attendance-error {
+  color: #b91c1c;
+}
+
 /* Table Footer */
 
 .ws-attendance-table-footer {

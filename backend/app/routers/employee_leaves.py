@@ -64,7 +64,8 @@ def apply_for_leave(
             leave_type=request.leaveType,
             start_date=request.fromDate,
             end_date=request.toDate,
-            reason=request.reason
+            reason=request.reason,
+            half_day=request.halfDay,
         )
 
     except ValueError as error:

@@ -64,6 +64,40 @@
   background: #0f766e;
 }
 
+.ws-ann-success,
+.ws-ann-error {
+  margin: 0 0 18px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.ws-ann-success {
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.ws-ann-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.ws-ann-error button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 /* STATISTICS CARDS */
 
 .ws-ann-stats {
@@ -220,6 +254,21 @@
   padding: 16px 18px;
   border-top: 1px solid #e2e8f0;
   vertical-align: middle;
+}
+
+.ws-ann-loading {
+  text-align: center;
+  color: #64748b;
+}
+
+.ws-ann-spinner {
+  vertical-align: middle;
+  margin-right: 8px;
+  animation: ws-ann-spin 1s linear infinite;
+}
+
+@keyframes ws-ann-spin {
+  to { transform: rotate(360deg); }
 }
 
 .ws-ann-table tbody tr:hover {

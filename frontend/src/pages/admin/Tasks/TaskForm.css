@@ -98,6 +98,14 @@
   resize: vertical;
 }
 
+.ws-tf-project-help {
+  display: block;
+  margin: -8px 0 16px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* FORM GRID */
 
 .ws-tf-grid {

@@ -9,9 +9,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-import {
-  updateLeaveStatus,
-} from "../../../data/leaveStorage";
+import { reviewAdminLeaveAPI } from "../../../api/adminLeaveApi";
 
 import "./LeaveAction.css";
 
@@ -69,7 +67,7 @@ function LeaveAction({
   };
 
   // Approve or reject leave
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
@@ -94,20 +92,17 @@ function LeaveAction({
     setSubmitting(true);
 
     try {
-      const updatedLeaves = updateLeaveStatus(
+      const updatedLeave = await reviewAdminLeaveAPI(
         leave.id,
         action,
         remarks.trim()
       );
 
-      onSuccess(updatedLeaves, action);
-
+      await onSuccess(updatedLeave, action);
       onClose();
 
-    } catch (err) {
-      setError(
-        err.message || "Unable to update leave request."
-      );
+    } catch (requestError) {
+      setError(requestError.message || "Unable to update leave request.");
 
     } finally {
       setSubmitting(false);

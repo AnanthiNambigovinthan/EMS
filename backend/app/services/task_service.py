@@ -22,6 +22,7 @@ from app.services.transaction_lock import (
     lock_employees,
     lock_projects
 )
+from app.services.notification_service import create_event_notifications
 
 
 # ========================================
@@ -457,6 +458,16 @@ def create_task(
                 remarks="Task created and assigned"
             )
 
+        create_event_notifications(
+            db,
+            recipient_ids=employee_ids,
+            recipient_role="employee",
+            notification_type="task_assigned",
+            title="New task assigned",
+            message=f"Task #{task.id} ({task.title}) has been assigned to you.",
+            setting_key="new_task",
+        )
+
         db.commit()
         db.refresh(task)
 
@@ -496,6 +507,7 @@ def update_task(
         )
 
         old_status = task.status
+        old_deadline = task.deadline
 
         new_employee_ids = set(
             task_data.employee_ids
@@ -623,6 +635,58 @@ def update_task(
                 remarks="Task details updated"
             )
 
+        if added_employees:
+            create_event_notifications(
+                db,
+                recipient_ids=added_employees,
+                recipient_role="employee",
+                notification_type="task_assigned",
+                title="New task assigned",
+                message=f"Task #{task.id} ({task.title}) has been assigned to you.",
+                setting_key="new_task",
+            )
+
+        if removed_employees:
+            create_event_notifications(
+                db,
+                recipient_ids=removed_employees,
+                recipient_role="employee",
+                notification_type="task_reassigned",
+                title="Task assignment updated",
+                message=(
+                    f"Task #{task.id} ({task.title}) is no longer assigned to you."
+                ),
+                setting_key="new_task",
+            )
+
+        if old_status != task.status:
+            create_event_notifications(
+                db,
+                recipient_ids=new_employee_ids,
+                recipient_role="employee",
+                notification_type="task_status",
+                title="Task status updated",
+                message=(
+                    f"Task #{task.id} ({task.title}) changed from "
+                    f"{old_status} to {task.status}."
+                ),
+                setting_key="task_status",
+            )
+
+        if old_deadline != task.deadline:
+            create_event_notifications(
+                db,
+                recipient_ids=new_employee_ids,
+                recipient_role="employee",
+                notification_type="task_deadline",
+                title="Task deadline updated",
+                message=(
+                    f"Task #{task.id} ({task.title}) is now due "
+                    f"{task.deadline.isoformat()}."
+                ),
+                setting_key="task_deadline",
+            )
+
         db.commit()
         db.refresh(task)
 
@@ -700,6 +764,19 @@ def update_task_status(
                 new_status=task.status,
                 remarks=status_data.remarks
             )
+
+        create_event_notifications(
+            db,
+            recipient_ids=employee_ids,
+            recipient_role="employee",
+            notification_type="task_status",
+            title="Task status updated",
+            message=(
+                f"Task #{task.id} ({task.title}) changed from "
+                f"{old_status} to {task.status}."
+            ),
+            setting_key="task_status",
+        )
 
         db.commit()
         db.refresh(task)
@@ -787,20 +864,26 @@ def get_task_history(
 
 def get_employee_task_history(
     db: Session,
-    employee_id: int
+    employee_id: int,
+    include_deleted: bool = True,
 ):
 
-    return (
+    query = (
         db.query(TaskHistory)
         .filter(
             TaskHistory.employee_id == employee_id
         )
-        .order_by(
-            TaskHistory.changed_at.desc(),
-            TaskHistory.id.desc()
-        )
-        .all()
     )
+    if not include_deleted:
+        query = query.join(
+            Task,
+            TaskHistory.task_id == Task.id,
+        ).filter(Task.is_deleted.is_(False))
+
+    return query.order_by(
+        TaskHistory.changed_at.desc(),
+        TaskHistory.id.desc(),
+    ).all()
 
 
 # ========================================

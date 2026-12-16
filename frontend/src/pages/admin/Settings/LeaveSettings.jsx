@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   CalendarDays,
@@ -10,26 +10,52 @@ import {
 } from "lucide-react";
 
 import {
-  getLeaveSettings,
-  saveLeaveSettings,
-  resetLeaveSettings,
-} from "../../../data/leaveSettingsStorage";
+  getAdminLeaveSettingsAPI,
+  updateAdminLeaveSettingsAPI,
+} from "../../../api/adminLeaveApi";
 
 import "./LeaveSettings.css";
 
+const defaultLeaveSettings = {
+  maxConsecutiveDays: 15,
+  advanceNoticeDays: 2,
+  allowHalfDay: true,
+  requireReason: true,
+  leaveTypes: [],
+};
+
 function LeaveSettings() {
-  const [settings, setSettings] = useState(
-    getLeaveSettings
-  );
+  const [settings, setSettings] = useState(defaultLeaveSettings);
+  const [savedSettings, setSavedSettings] = useState(defaultLeaveSettings);
+  const [isEditing, setIsEditing] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
-  const [isEditing, setIsEditing] =
-    useState(false);
+  useEffect(() => {
+    let active = true;
+    getAdminLeaveSettingsAPI()
+      .then((response) => {
+        if (!active) return;
+        setSettings(response);
+        setSavedSettings(response);
+        setLoaded(true);
+      })
+      .catch((requestError) => {
+        if (active) {
+          setError(requestError.message || "Unable to load leave settings.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-  const [message, setMessage] =
-    useState("");
-
-  const [error, setError] =
-    useState("");
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Update individual leave type
   const handleLeaveChange = (
@@ -67,12 +93,15 @@ function LeaveSettings() {
   };
 
   // Save settings
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
 
+    setSaving(true);
     try {
-      saveLeaveSettings(settings);
+      const updatedSettings = await updateAdminLeaveSettingsAPI(settings);
 
+      setSettings(updatedSettings);
+      setSavedSettings(updatedSettings);
       setIsEditing(false);
 
       setMessage(
@@ -81,14 +110,16 @@ function LeaveSettings() {
 
       setError("");
 
-    } catch (error) {
-      setError("Unable to save leave settings.");
+    } catch (requestError) {
+      setError(requestError.message || "Unable to save leave settings.");
+    } finally {
+      setSaving(false);
     }
   };
 
   // Cancel editing
   const handleCancel = () => {
-    setSettings(getLeaveSettings());
+    setSettings(savedSettings);
 
     setIsEditing(false);
 
@@ -99,27 +130,35 @@ function LeaveSettings() {
   // Reset settings
   const handleReset = () => {
     const confirmed = window.confirm(
-      "Reset all leave settings to default values?"
+      "Load default leave settings? Save changes to apply them."
     );
 
     if (!confirmed) return;
 
-    try {
-      const defaults = resetLeaveSettings();
-
-      setSettings(defaults);
-
-      setIsEditing(false);
-
-      setMessage(
-        "Default leave settings restored."
-      );
-
-      setError("");
-
-    } catch (error) {
-      setError("Unable to reset leave settings.");
-    }
+    const defaultLeaveTypes = {
+      "casual leave": { annualLimit: 12, paid: true },
+      "sick leave": { annualLimit: 12, paid: true },
+      "earned leave": { annualLimit: 15, paid: true },
+      "emergency leave": { annualLimit: 3, paid: true },
+      "unpaid leave": { annualLimit: null, paid: false },
+    };
+    setSettings({
+      maxConsecutiveDays: 15,
+      advanceNoticeDays: 2,
+      allowHalfDay: true,
+      requireReason: true,
+      leaveTypes: savedSettings.leaveTypes.map((leave) => {
+        const defaults = defaultLeaveTypes[leave.name.trim().toLowerCase()];
+        return {
+          ...leave,
+          ...(defaults || {}),
+          enabled: true,
+        };
+      }),
+    });
+    setIsEditing(true);
+    setMessage("Default values loaded. Save changes to apply them.");
+    setError("");
   };
 
   return (
@@ -155,6 +194,7 @@ function LeaveSettings() {
               setMessage("");
               setError("");
             }}
+            disabled={loading || saving || !loaded}
           >
             <Pencil size={17} />
             Edit Settings
@@ -182,6 +222,12 @@ function LeaveSettings() {
           role="alert"
         >
           {error}
+        </div>
+      )}
+
+      {loading && (
+        <div className="ws-ls-error" role="status">
+          Loading leave settings...
         </div>
       )}
 
@@ -236,7 +282,7 @@ function LeaveSettings() {
                           required
                           aria-label={`${leave.name} annual days`}
                           value={leave.annualLimit}
-                          disabled={!isEditing}
+                          disabled={!isEditing || loading || saving || !loaded}
                           onChange={(e) =>
                             handleLeaveChange(
                               leave.id,
@@ -255,7 +301,7 @@ function LeaveSettings() {
 
                       <select
                         aria-label={`${leave.name} category`}
-                        disabled={!isEditing}
+                        disabled={!isEditing || loading || saving || !loaded}
                         value={
                           leave.paid
                             ? "Paid"
@@ -288,7 +334,7 @@ function LeaveSettings() {
                           type="checkbox"
                           aria-label={`Enable ${leave.name}`}
                           checked={leave.enabled}
-                          disabled={!isEditing}
+                          disabled={!isEditing || loading || saving || !loaded}
                           onChange={(e) =>
                             handleLeaveChange(
                               leave.id,
@@ -341,7 +387,7 @@ function LeaveSettings() {
                 min="1"
                 max="365"
                 required
-                disabled={!isEditing}
+                disabled={!isEditing || loading || saving || !loaded}
                 value={settings.maxConsecutiveDays}
                 onChange={(e) =>
                   handleChange(
@@ -371,7 +417,7 @@ function LeaveSettings() {
                 min="0"
                 max="365"
                 required
-                disabled={!isEditing}
+                disabled={!isEditing || loading || saving || !loaded}
                 value={settings.advanceNoticeDays}
                 onChange={(e) =>
                   handleChange(
@@ -409,7 +455,7 @@ function LeaveSettings() {
                 type="checkbox"
                 aria-label="Allow half-day leave"
                 checked={settings.allowHalfDay}
-                disabled={!isEditing}
+                disabled={!isEditing || loading || saving || !loaded}
                 onChange={(e) =>
                   handleChange(
                     "allowHalfDay",
@@ -443,7 +489,7 @@ function LeaveSettings() {
                 type="checkbox"
                 aria-label="Require leave reason"
                 checked={settings.requireReason}
-                disabled={!isEditing}
+                disabled={!isEditing || loading || saving || !loaded}
                 onChange={(e) =>
                   handleChange(
                     "requireReason",
@@ -468,6 +514,7 @@ function LeaveSettings() {
             type="button"
             className="ws-ls-reset-btn"
             onClick={handleReset}
+            disabled={loading || saving || !loaded}
           >
             <RotateCcw size={17} />
             Reset Defaults
@@ -481,6 +528,7 @@ function LeaveSettings() {
                 type="button"
                 className="ws-ls-cancel-btn"
                 onClick={handleCancel}
+                disabled={loading || saving || !loaded}
               >
                 <X size={17} />
                 Cancel
@@ -489,9 +537,10 @@ function LeaveSettings() {
               <button
                 type="submit"
                 className="ws-ls-primary-btn"
+                disabled={loading || saving || !loaded}
               >
                 <Save size={17} />
-                Save Changes
+                {saving ? "Saving..." : "Save Changes"}
               </button>
 
             </div>

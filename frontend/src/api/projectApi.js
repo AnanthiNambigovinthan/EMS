@@ -3,16 +3,37 @@ const API_URL = "http://127.0.0.1:8000/projects";
 
 // Common API request function
 const request = async (url, options = {}) => {
+  const token = localStorage.getItem("access_token");
+  if (!token) {
+    throw new Error("Please login again.");
+  }
+
+  const headers = {
+    Accept: "application/json",
+    ...options.headers,
+    Authorization: `Bearer ${token}`,
+  };
+  if (options.body !== undefined && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
+
   const response = await fetch(url, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
+    headers,
   });
 
   const data = await response.json().catch(() => null);
 
+  if (response.status === 401) {
+    throw new Error(
+      data?.detail || "Your session is invalid or expired. Please login again."
+    );
+  }
+  if (response.status === 403) {
+    throw new Error(
+      data?.detail || "You do not have permission to access this resource."
+    );
+  }
   if (!response.ok) {
     const message =
       typeof data?.detail === "string"
@@ -74,8 +95,8 @@ export const getAvailableEmployeesAPI = () => {
 };
 
 // Get employees assigned to a project
-export const getProjectMembersAPI = (projectId) => {
-  return request(`${API_URL}/${projectId}/members`);
+export const getProjectMembersAPI = (projectId, options = {}) => {
+  return request(`${API_URL}/${projectId}/members`, options);
 };
 
 // Assign employees to a project

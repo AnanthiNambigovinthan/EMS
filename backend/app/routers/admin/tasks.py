@@ -12,6 +12,11 @@ from app.schemas.task import (
 )
 
 from app.services import task_service
+from app.services.auth_dependency import (
+    authorize_employee_id,
+    get_current_admin,
+    get_current_user,
+)
 
 
 router = APIRouter(
@@ -26,7 +31,8 @@ router = APIRouter(
 
 @router.get(
     "/",
-    response_model=list[TaskResponse]
+    response_model=list[TaskResponse],
+    dependencies=[Depends(get_current_admin)],
 )
 def get_all_tasks(
     db: Session = Depends(get_db)
@@ -41,7 +47,8 @@ def get_all_tasks(
 @router.post(
     "/",
     response_model=TaskResponse,
-    status_code=status.HTTP_201_CREATED
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(get_current_admin)],
 )
 def create_task(
     task_data: TaskCreate,
@@ -59,12 +66,14 @@ def create_task(
 
 @router.get(
     "/employee/{employee_id}",
-    response_model=list[TaskResponse]
+    response_model=list[TaskResponse],
 )
 def get_employee_tasks(
     employee_id: int,
+    current_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    authorize_employee_id(employee_id, current_user, db)
     return task_service.get_employee_tasks(
         db,
         employee_id
@@ -77,15 +86,19 @@ def get_employee_tasks(
 
 @router.get(
     "/employee/{employee_id}/history",
-    response_model=list[TaskHistoryResponse]
+    response_model=list[TaskHistoryResponse],
 )
 def get_employee_task_history(
     employee_id: int,
+    current_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    is_admin = current_user.get("role") == "admin"
+    authorize_employee_id(employee_id, current_user, db)
     return task_service.get_employee_task_history(
         db,
-        employee_id
+        employee_id,
+        include_deleted=is_admin,
     )
 
 
@@ -95,7 +108,8 @@ def get_employee_task_history(
 
 @router.get(
     "/{task_id}",
-    response_model=TaskResponse
+    response_model=TaskResponse,
+    dependencies=[Depends(get_current_admin)],
 )
 def get_task(
     task_id: int,
@@ -113,7 +127,8 @@ def get_task(
 
 @router.put(
     "/{task_id}",
-    response_model=TaskResponse
+    response_model=TaskResponse,
+    dependencies=[Depends(get_current_admin)],
 )
 def update_task(
     task_id: int,
@@ -133,7 +148,8 @@ def update_task(
 
 @router.patch(
     "/{task_id}/status",
-    response_model=TaskResponse
+    response_model=TaskResponse,
+    dependencies=[Depends(get_current_admin)],
 )
 def update_task_status(
     task_id: int,
@@ -153,7 +169,8 @@ def update_task_status(
 
 @router.get(
     "/{task_id}/history",
-    response_model=list[TaskHistoryResponse]
+    response_model=list[TaskHistoryResponse],
+    dependencies=[Depends(get_current_admin)],
 )
 def get_task_history(
     task_id: int,
@@ -169,7 +186,10 @@ def get_task_history(
 # DELETE TASK
 # ========================================
 
-@router.delete("/{task_id}")
+@router.delete(
+    "/{task_id}",
+    dependencies=[Depends(get_current_admin)],
+)
 def delete_task(
     task_id: int,
     db: Session = Depends(get_db)

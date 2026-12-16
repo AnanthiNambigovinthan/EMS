@@ -13,9 +13,16 @@ from app.services.security import (
 from app.services.auth_dependency import get_current_user
 from app.schemas.admin_schema import (
     AdminLogin,
+    AdminProfileResponse,
     AdminProfileUpdate,
+    AdminProfileUpdateResponse,
     AdminPasswordUpdate
 )
+from app.services.admin_settings_service import (
+    admin_profile_payload,
+    update_admin_profile as save_admin_profile,
+)
+from app.services.auth_dependency import get_current_admin
 router = APIRouter(
     prefix="/admin",
     tags=["Admin"]
@@ -55,83 +62,44 @@ def admin_login(
 
 
 # GET ADMIN PROFILE
-@router.get("/profile")
+@router.get("/profile", response_model=AdminProfileResponse)
 def get_admin_profile(
-    current_user: dict = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    admin: Admin = Depends(get_current_admin),
 ):
-    if current_user.get("role") != "admin":
-        raise HTTPException(status_code=403, detail="Admin access only")
-
-    admin = db.query(Admin).filter(
-        Admin.email == current_user.get("sub")
-    ).first()
-
-    if not admin:
-        raise HTTPException(status_code=404, detail="Admin not found")
-
-    return {
-        "email": admin.email,
-        "full_name": admin.full_name,
-        "phone": admin.phone,
-        "designation": admin.designation,
-        "gender": admin.gender,
-        "address": admin.address,
-        "photo": admin.photo
-    }
+    return admin_profile_payload(admin)
 
 
 # UPDATE ADMIN PROFILE
-@router.put("/profile")
+@router.put(
+    "/profile",
+    response_model=AdminProfileUpdateResponse,
+)
 def update_admin_profile(
     data: AdminProfileUpdate,
-    current_user: dict = Depends(get_current_user),
+    admin: Admin = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    if current_user.get("role") != "admin":
-        raise HTTPException(status_code=403, detail="Admin access only")
+    return save_admin_profile(db, admin, data)
 
-    admin = db.query(Admin).filter(
-        Admin.email == current_user.get("sub")
-    ).first()
 
-    if not admin:
-        raise HTTPException(status_code=404, detail="Admin not found")
-
-    for field, value in data.model_dump(exclude_unset=True).items():
-        setattr(admin, field, value)
-
-    db.commit()
-    db.refresh(admin)
-
-    return {
-        "message": "Admin profile updated successfully"
-    }
 # CHANGE ADMIN PASSWORD
 @router.put("/change-password")
 def change_admin_password(
     data: AdminPasswordUpdate,
-    current_user: dict = Depends(get_current_user),
+    admin: Admin = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    if current_user.get("role") != "admin":
-        raise HTTPException(status_code=403, detail="Admin access only")
-
-    admin = db.query(Admin).filter(
-        Admin.email == current_user.get("sub")
-    ).first()
-
-    if not admin:
-        raise HTTPException(status_code=404, detail="Admin not found")
-
     if not verify_password(data.current_password, admin.hashed_password):
         raise HTTPException(status_code=400, detail="Current password is incorrect")
 
     if data.current_password == data.new_password:
         raise HTTPException(status_code=400, detail="New password must be different")
 
-    admin.hashed_password = hash_password(data.new_password)
-
-    db.commit()
+    try:
+        admin.hashed_password = hash_password(data.new_password)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
     return {"message": "Password updated successfully"}

@@ -18,6 +18,7 @@ import AdminLeaves from "./pages/admin/Leaves/Leaves.jsx";
 import AdminPerformance from "./pages/admin/Performance/Performance.jsx";
 import AdminReports from "./pages/admin/Reports/Reports.jsx";
 import Announcements from "./pages/admin/Announcements/Announcements.jsx";
+import AdminNotifications from "./pages/admin/Notifications/AdminNotifications.jsx";
 import Settings from "./pages/admin/Settings/Settings.jsx";
 
 // Employee Layout
@@ -93,6 +94,11 @@ function App() {
           <Route
             path="announcements"
             element={<Announcements />}
+          />
+
+          <Route
+            path="notifications"
+            element={<AdminNotifications />}
           />
 
           <Route path="settings" element={<Settings />} />

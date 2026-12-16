@@ -8,7 +8,8 @@ class LeaveCreateRequest(BaseModel):
     leaveType: str
     fromDate: date
     toDate: date
-    reason: str = Field(min_length=5, max_length=500)
+    reason: str = Field(default="", max_length=500)
+    halfDay: bool = False
 
 
 class LeaveResponse(BaseModel):

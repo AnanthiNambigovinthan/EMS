@@ -1,5 +1,6 @@
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 import {
   Building2,
@@ -11,318 +12,132 @@ import {
   Pencil,
   Trash2,
   Search,
+  Loader2,
+  RefreshCw,
 } from "lucide-react";
+
+import {
+  addDepartment,
+  clearDepartmentFeedback,
+  editDepartment,
+  fetchDepartments,
+  removeDepartment,
+} from "../../../redux/features/departments/departmentSlice";
 
 import DepartmentForm from "./DepartmentForm.jsx";
 import DepartmentDetails from "./DepartmentDetails.jsx";
 import DeleteDepartment from "./DeleteDepartment.jsx";
 
-import initialDepartments from "./DepartmentData";
-import initialEmployees from "../Employees/EmployeeData";
-
 import "./Departments.css";
 
+const departmentCode = (id) =>
+  `DEP${String(id).padStart(3, "0")}`;
+
+const formatDepartment = (department) => ({
+  ...department,
+  code: departmentCode(department.id),
+  name: department.department_name,
+  headId: department.head_employee_id ?? "",
+  headName: department.head_employee_name || "",
+  establishedDate: department.established_date || "",
+  location: department.location || "",
+  description: department.description || "",
+  employeeCount: department.employee_count || 0,
+});
+
+const formatEmployee = (employee) => ({
+  id: employee.id,
+  employeeCode: employee.employee_id,
+  name: employee.full_name,
+  departmentId: employee.department_id,
+  department: employee.department_name || "",
+  designation: employee.designation || "",
+  status: employee.is_active ? "Active" : "Inactive",
+});
+
+const toDepartmentPayload = (department) => ({
+  department_name: department.name.trim(),
+  description: department.description.trim() || null,
+  location: department.location.trim() || null,
+  established_date: department.establishedDate || null,
+  head_employee_id: department.headId
+    ? Number(department.headId)
+    : null,
+});
+
 function Departments() {
+  const dispatch = useDispatch();
+  const {
+    departments: departmentRecords,
+    employees: employeeRecords,
+    loading,
+    saving,
+    error,
+    successMessage,
+  } = useSelector((state) => state.departments);
 
-  // LOAD DEPARTMENTS
-
-  const [departments, setDepartments] = useState(() => {
-    try {
-      const saved = localStorage.getItem("ws_departments");
-
-      if (saved) {
-        const parsed = JSON.parse(saved);
-
-        if (Array.isArray(parsed)) {
-          return parsed;
-        }
-      }
-
-      return initialDepartments;
-
-    } catch (error) {
-      console.error(error);
-      return initialDepartments;
-    }
-  });
-
-  // LOAD EMPLOYEES
-
-  const [employees, setEmployees] = useState(() => {
-    try {
-      const saved = localStorage.getItem("ws_employees");
-
-      if (saved) {
-        const parsed = JSON.parse(saved);
-
-        if (Array.isArray(parsed)) {
-          return parsed;
-        }
-      }
-
-      return initialEmployees;
-
-    } catch (error) {
-      console.error(error);
-      return initialEmployees;
-    }
-  });
-
-  // STATES
-
+  const departments = departmentRecords.map(formatDepartment);
+  const employees = employeeRecords.map(formatEmployee);
   const [searchTerm, setSearchTerm] = useState("");
-
+  const [headFilter, setHeadFilter] = useState("all");
   const [showAddForm, setShowAddForm] = useState(false);
-
   const [selectedDepartment, setSelectedDepartment] =
     useState(null);
-
   const [editingDepartment, setEditingDepartment] =
     useState(null);
-
   const [deletingDepartment, setDeletingDepartment] =
     useState(null);
 
-  // SAVE DEPARTMENTS IN LOCAL STORAGE
+  useEffect(() => {
+    dispatch(fetchDepartments());
+  }, [dispatch]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        "ws_departments",
-        JSON.stringify(departments)
-      );
-
-    } catch (error) {
-      console.error("Unable to save departments:", error);
-    }
-  }, [departments]);
-
-  // GENERATE DEPARTMENT ID
-
-  const generateDepartmentId = () => {
-
-    const maxId = departments.reduce(
-      (max, department) => {
-
-        const number = Number(
-          department.id.replace("DEP", "")
-        );
-
-        return Number.isFinite(number)
-          ? Math.max(max, number)
-          : max;
-      },
-      0
+    if (!successMessage) return undefined;
+    const timer = setTimeout(
+      () => dispatch(clearDepartmentFeedback()),
+      4000
     );
+    return () => clearTimeout(timer);
+  }, [dispatch, successMessage]);
 
-    return `DEP${String(maxId + 1).padStart(3, "0")}`;
-  };
-
-  // ADD DEPARTMENT
-
-  const handleAddDepartment = (newDepartment) => {
-
-    setDepartments((prev) => [
-      ...prev,
-      newDepartment,
-    ]);
-
+  const clearFeedback = () =>
+    dispatch(clearDepartmentFeedback());
+  const handleAddDepartment = async (department) => {
+    await dispatch(
+      addDepartment(toDepartmentPayload(department))
+    ).unwrap();
     setShowAddForm(false);
   };
-
-  // VIEW DEPARTMENT
-
-  const handleViewDepartment = (department) => {
-
-    setSelectedDepartment(department);
-  };
-
-  // EDIT DEPARTMENT
-
-  const handleEditDepartment = (department) => {
-
-    setEditingDepartment(department);
-  };
-
-  // UPDATE DEPARTMENT
-
-  const handleUpdateDepartment = (updatedDepartment) => {
-
-    const oldDepartment = departments.find(
-      (department) =>
-        department.id === updatedDepartment.id
-    );
-
-    if (!oldDepartment) return;
-
-    // UPDATE EMPLOYEES WHEN DEPARTMENT NAME CHANGES
-
-    if (oldDepartment.name !== updatedDepartment.name) {
-
-      const updatedEmployees = employees.map(
-        (employee) =>
-          employee.department === oldDepartment.name
-            ? {
-                ...employee,
-                department: updatedDepartment.name,
-              }
-            : employee
-      );
-
-      try {
-
-        localStorage.setItem(
-          "ws_employees",
-          JSON.stringify(updatedEmployees)
-        );
-
-        setEmployees(updatedEmployees);
-
-      } catch (error) {
-
-        console.error(error);
-
-        alert("Unable to update employee records");
-
-        return;
-      }
+  const handleUpdateDepartment = async (department) => {
+    if (!editingDepartment?.id) {
+      throw new Error("Department ID is missing.");
     }
-
-    // UPDATE DEPARTMENT RECORD
-
-    setDepartments((prev) =>
-      prev.map((department) =>
-        department.id === updatedDepartment.id
-          ? updatedDepartment
-          : department
-      )
-    );
-
-    // CLOSE EDIT MODAL
-
+    await dispatch(
+      editDepartment({
+        id: editingDepartment.id,
+        data: toDepartmentPayload(department),
+      })
+    ).unwrap();
     setEditingDepartment(null);
   };
-
-  // OPEN DELETE DEPARTMENT MODAL
-
-  const handleDeleteDepartment = (department) => {
-
-    setDeletingDepartment(department);
+  const confirmDeleteDepartment = async (departmentId) => {
+    await dispatch(removeDepartment(departmentId)).unwrap();
+    setDeletingDepartment(null);
   };
-
-  // CONFIRM DELETE DEPARTMENT
-
-  const confirmDeleteDepartment = (departmentId) => {
-
-    const department = departments.find(
-      (item) => item.id === departmentId
-    );
-
-    if (!department) return;
-
-    try {
-
-      // GET LATEST EMPLOYEE RECORDS
-
-      const savedEmployees =
-        localStorage.getItem("ws_employees");
-
-      const latestEmployees = savedEmployees
-        ? JSON.parse(savedEmployees)
-        : employees;
-
-      if (!Array.isArray(latestEmployees)) {
-        throw new Error("Invalid employee records");
-      }
-
-      // CHECK IF DEPARTMENT CONTAINS EMPLOYEES
-
-      const hasEmployees = latestEmployees.some(
-        (employee) =>
-          employee.department === department.name
-      );
-
-      // PREVENT DELETION IF EMPLOYEES EXIST
-
-      if (hasEmployees) {
-
-        setEmployees(latestEmployees);
-
-        return;
-      }
-
-      // REMOVE SELECTED DEPARTMENT
-
-      const updatedDepartments = departments.filter(
-        (item) => item.id !== departmentId
-      );
-
-      // SAVE UPDATED DEPARTMENTS
-
-      localStorage.setItem(
-        "ws_departments",
-        JSON.stringify(updatedDepartments)
-      );
-
-      // UPDATE STATE
-
-      setDepartments(updatedDepartments);
-
-      // CLOSE DELETE MODAL
-
-      setDeletingDepartment(null);
-
-    } catch (error) {
-
-      console.error("Delete department error:", error);
-
-      alert("Unable to delete department");
-    }
-  };
-
-  // GET EMPLOYEE COUNT
-
-  const getEmployeeCount = (departmentName) => {
-
-    return employees.filter(
-      (employee) =>
-        employee.department === departmentName
-    ).length;
-  };
-
-  // GET VALID DEPARTMENT HEAD
-
-  const getDepartmentHead = (headId, departmentName) => {
-
-    return employees.find(
-      (employee) =>
-        employee.id === headId &&
-        employee.department === departmentName &&
-        employee.status === "Active"
-    );
-  };
-
-  // SUMMARY CARD CALCULATIONS
+  const getEmployeeCount = (department) =>
+    department.employeeCount;
+  const getDepartmentHead = (department) =>
+    department.headName
+      ? { name: department.headName }
+      : null;
 
   const totalDepartments = departments.length;
-
   const totalEmployees = employees.length;
-
   const assignedHeads = departments.filter(
-    (department) =>
-      Boolean(
-        getDepartmentHead(
-          department.headId,
-          department.name
-        )
-      )
+    (department) => Boolean(department.headName)
   ).length;
-
-  const unassignedHeads =
-    totalDepartments - assignedHeads;
-
-  // SUMMARY CARD DATA
-
+  const unassignedHeads = totalDepartments - assignedHeads;
   const stats = [
     {
       id: 1,
@@ -358,32 +173,28 @@ function Departments() {
 
   const filteredDepartments = departments.filter(
     (department) => {
-
       const search = searchTerm.trim().toLowerCase();
-
-      const head = getDepartmentHead(
-        department.headId,
-        department.name
-      );
-
-      return (
-
+      const matchesSearch = (
         department.name
           .toLowerCase()
-          .includes(search) ||
-
-        department.id
+          .includes(search)
+        || department.code
           .toLowerCase()
-          .includes(search) ||
-
-        (head?.name || "Unassigned")
+          .includes(search)
+        || department.headName
           .toLowerCase()
-          .includes(search) ||
-
-        (department.location || "")
+          .includes(search)
+        || (department.location || "")
+          .toLowerCase()
+          .includes(search)
+        || department.description
           .toLowerCase()
           .includes(search)
       );
+      const matchesHead = headFilter === "all" ||
+        (headFilter === "assigned" && Boolean(department.headName)) ||
+        (headFilter === "unassigned" && !department.headName);
+      return matchesSearch && matchesHead;
     }
   );
 
@@ -408,7 +219,11 @@ function Departments() {
         <button
           type="button"
           className="ws-add-department"
-          onClick={() => setShowAddForm(true)}
+          onClick={() => {
+            clearFeedback();
+            setShowAddForm(true);
+          }}
+          disabled={loading || saving}
         >
           <Plus size={19} />
 
@@ -417,6 +232,40 @@ function Departments() {
         </button>
 
       </div>
+
+      {loading && (
+        <p role="status" className="ws-department-feedback">
+          <Loader2 size={17} className="ws-department-spinner" />
+          Loading departments and employees...
+        </p>
+      )}
+
+      {saving && (
+        <p role="status" className="ws-department-feedback">
+          <Loader2 size={17} className="ws-department-spinner" />
+          Saving department changes...
+        </p>
+      )}
+
+      {successMessage && (
+        <p role="status" className="ws-department-success">
+          {successMessage}
+        </p>
+      )}
+
+      {error && (
+        <div role="alert" className="ws-department-error">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => dispatch(fetchDepartments())}
+            disabled={loading}
+          >
+            <RefreshCw size={15} />
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* SUMMARY CARDS */}
 
@@ -443,7 +292,7 @@ function Departments() {
 
                 <p>{stat.title}</p>
 
-                <h2>{stat.value}</h2>
+                <h2>{loading || error ? "--" : stat.value}</h2>
 
               </div>
 
@@ -474,20 +323,31 @@ function Departments() {
 
           {/* SEARCH BOX */}
 
-          <div className="ws-department-search">
+          <div className="ws-department-filters">
+            <div className="ws-department-search">
 
-            <Search size={19} />
+              <Search size={19} />
 
-            <input
-              type="search"
-              placeholder="Search departments..."
-              aria-label="Search departments"
-              value={searchTerm}
-              onChange={(e) =>
-                setSearchTerm(e.target.value)
-              }
-            />
+              <input
+                type="search"
+                placeholder="Search departments..."
+                aria-label="Search departments"
+                value={searchTerm}
+                onChange={(e) =>
+                  setSearchTerm(e.target.value)
+                }
+              />
 
+            </div>
+            <select
+              aria-label="Filter by department head"
+              value={headFilter}
+              onChange={(event) => setHeadFilter(event.target.value)}
+            >
+              <option value="all">All Departments</option>
+              <option value="assigned">Head Assigned</option>
+              <option value="unassigned">Head Unassigned</option>
+            </select>
           </div>
 
         </div>
@@ -523,12 +383,9 @@ function Departments() {
                 filteredDepartments.map((department) => {
 
                   const employeeCount =
-                    getEmployeeCount(department.name);
+                    getEmployeeCount(department);
 
-                  const head = getDepartmentHead(
-                    department.headId,
-                    department.name
-                  );
+                  const head = getDepartmentHead(department);
 
                   return (
 
@@ -550,7 +407,7 @@ function Departments() {
 
                             <h4>{department.name}</h4>
 
-                            <span>{department.id}</span>
+                            <span>{department.code}</span>
 
                           </div>
 
@@ -612,8 +469,9 @@ function Departments() {
                             className="ws-dept-view-btn"
                             title="View Department"
                             aria-label="View Department"
+                            disabled={loading || saving}
                             onClick={() =>
-                              handleViewDepartment(department)
+                              setSelectedDepartment(department)
                             }
                           >
 
@@ -628,9 +486,11 @@ function Departments() {
                             className="ws-dept-edit-btn"
                             title="Edit Department"
                             aria-label="Edit Department"
-                            onClick={() =>
-                              handleEditDepartment(department)
-                            }
+                            disabled={loading || saving}
+                            onClick={() => {
+                              clearFeedback();
+                              setEditingDepartment(department);
+                            }}
                           >
 
                             <Pencil size={17} />
@@ -644,9 +504,11 @@ function Departments() {
                             className="ws-dept-delete-btn"
                             title="Delete Department"
                             aria-label="Delete Department"
-                            onClick={() =>
-                              handleDeleteDepartment(department)
-                            }
+                            disabled={loading || saving}
+                            onClick={() => {
+                              clearFeedback();
+                              setDeletingDepartment(department);
+                            }}
                           >
 
                             <Trash2 size={17} />
@@ -700,8 +562,9 @@ function Departments() {
 
         <div className="ws-department-table-footer">
 
-          Showing {filteredDepartments.length} of{" "}
-          {totalDepartments} departments
+          {loading
+            ? "Loading departments..."
+            : `Showing ${filteredDepartments.length} of ${totalDepartments} departments`}
 
         </div>
 
@@ -712,7 +575,7 @@ function Departments() {
       {showAddForm && (
 
         <DepartmentForm
-          departmentId={generateDepartmentId()}
+          departmentId="Assigned on save"
           departments={departments}
           employees={employees}
           onClose={() => setShowAddForm(false)}
@@ -739,7 +602,7 @@ function Departments() {
 
         <DepartmentForm
           key={editingDepartment.id}
-          departmentId={editingDepartment.id}
+          departmentId={editingDepartment.code}
           departments={departments}
           employees={employees}
           editingDepartment={editingDepartment}
@@ -755,11 +618,10 @@ function Departments() {
 
         <DeleteDepartment
           department={deletingDepartment}
-          employeeCount={getEmployeeCount(
-            deletingDepartment.name
-          )}
+          employeeCount={getEmployeeCount(deletingDepartment)}
           onClose={() => setDeletingDepartment(null)}
           onConfirm={confirmDeleteDepartment}
+          saving={saving}
         />
 
       )}

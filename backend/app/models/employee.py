@@ -90,5 +90,6 @@ class Employee(Base):
 
     department = relationship(
         "Department",
-        back_populates="employees"
+        back_populates="employees",
+        foreign_keys=[department_id],
     )

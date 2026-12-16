@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 import {
   UserRound,
@@ -11,80 +12,57 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+import {
+  clearProfileError,
+  fetchAdminProfile,
+  saveAdminProfile,
+} from "../../../redux/features/settings/settingsSlice";
 import "./AdminProfile.css";
 
-// ======================================
-// LOCAL STORAGE KEY
-// ======================================
+const defaultProfile = {
+  name: "Administrator",
+  email: "",
+  phone: "",
+  role: "Admin",
+  designation: "System Administrator",
+  gender: "",
+  address: "",
+  photo: "",
+};
 
-const PROFILE_KEY = "ws_admin_profile";
-
-// ======================================
-// LOAD ADMIN PROFILE
-// ======================================
-
-function loadProfile() {
-  const defaultProfile = {
-    name: "Administrator",
-    email: "",
-    phone: "",
-    role: "Admin",
-    designation: "System Administrator",
-    gender: "",
-    address: "",
-    photo: "",
-  };
-
-  try {
-    const loggedInUser = JSON.parse(
-      localStorage.getItem("loggedInUser") || "null"
-    );
-
-    if (
-      loggedInUser?.role?.toLowerCase() === "admin"
-    ) {
-      defaultProfile.name =
-        loggedInUser.name || "Administrator";
-
-      defaultProfile.email =
-        loggedInUser.email || "";
-    }
-
-    const savedProfile = JSON.parse(
-      localStorage.getItem(PROFILE_KEY) || "null"
-    );
-
-    return {
-      ...defaultProfile,
-      ...savedProfile,
-      role: "Admin",
-    };
-
-  } catch (error) {
-    console.error(
-      "Unable to load admin profile:",
-      error
-    );
-
-    return defaultProfile;
-  }
-}
+const toProfileForm = (profile) => ({
+  ...defaultProfile,
+  ...profile,
+  name: profile?.fullName || defaultProfile.name,
+  phone: profile?.phone || "",
+  gender: profile?.gender || "",
+  address: profile?.address || "",
+  photo: profile?.photo || "",
+  role: "Admin",
+});
 
 // ======================================
 // MAIN COMPONENT
 // ======================================
 
 function AdminProfile() {
+  const dispatch = useDispatch();
+  const {
+    adminProfile,
+    profileLoading,
+    profileSaving,
+    profileError,
+  } = useSelector((state) => state.adminSettings);
   const fileInputRef = useRef(null);
 
-  const [profile, setProfile] =
-    useState(loadProfile);
+  const profile = toProfileForm(adminProfile);
 
-  const [formData, setFormData] =
-    useState(() => ({ ...profile }));
+  const [draftData, setDraftData] =
+    useState(() => ({ ...defaultProfile }));
 
   const [isEditing, setIsEditing] =
     useState(false);
+  const formData = isEditing ? draftData : profile;
 
   const [success, setSuccess] =
     useState("");
@@ -92,15 +70,22 @@ function AdminProfile() {
   const [error, setError] =
     useState("");
 
+  useEffect(() => {
+    if (!adminProfile && !profileLoading && !profileError) {
+      dispatch(fetchAdminProfile());
+    }
+  }, [adminProfile, dispatch, profileError, profileLoading]);
+
   // ======================================
   // ENABLE EDIT MODE
   // ======================================
 
   const handleEdit = () => {
-    setFormData({ ...profile });
+    setDraftData({ ...profile });
     setIsEditing(true);
     setSuccess("");
     setError("");
+    dispatch(clearProfileError());
   };
 
   // ======================================
@@ -110,13 +95,14 @@ function AdminProfile() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData((previous) => ({
+    setDraftData((previous) => ({
       ...previous,
       [name]: value,
     }));
 
     setError("");
     setSuccess("");
+    dispatch(clearProfileError());
   };
 
   // ======================================
@@ -159,7 +145,7 @@ function AdminProfile() {
     const reader = new FileReader();
 
     reader.onload = () => {
-      setFormData((previous) => ({
+      setDraftData((previous) => ({
         ...previous,
         photo: reader.result,
       }));
@@ -183,7 +169,7 @@ function AdminProfile() {
   // ======================================
 
   const handleRemovePhoto = () => {
-    setFormData((previous) => ({
+    setDraftData((previous) => ({
       ...previous,
       photo: "",
     }));
@@ -194,20 +180,20 @@ function AdminProfile() {
   // ======================================
 
   const handleCancel = () => {
-    setFormData({ ...profile });
     setIsEditing(false);
     setError("");
     setSuccess("");
+    dispatch(clearProfileError());
   };
 
   // ======================================
   // SAVE PROFILE
   // ======================================
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!isEditing) return;
+    if (!isEditing || profileSaving || profileLoading) return;
 
     if (!formData.name.trim()) {
       setError("Please enter your full name.");
@@ -246,25 +232,18 @@ function AdminProfile() {
     }
 
     const updatedProfile = {
-      ...formData,
-      name: formData.name.trim(),
       email: formData.email.trim(),
-      phone,
+      fullName: formData.name.trim(),
+      phone: phone || null,
       designation:
-        formData.designation.trim(),
-      address: formData.address.trim(),
-      role: "Admin",
+        formData.designation.trim() || null,
+      address: formData.address.trim() || null,
+      gender: formData.gender || null,
+      photo: formData.photo || null,
     };
 
     try {
-      localStorage.setItem(
-        PROFILE_KEY,
-        JSON.stringify(updatedProfile)
-      );
-
-      setProfile(updatedProfile);
-
-      setFormData(updatedProfile);
+      await dispatch(saveAdminProfile(updatedProfile)).unwrap();
 
       setIsEditing(false);
 
@@ -274,15 +253,8 @@ function AdminProfile() {
         "Profile updated successfully!"
       );
 
-    } catch (error) {
-      console.error(
-        "Unable to save profile:",
-        error
-      );
-
-      setError(
-        "Unable to save profile. Browser storage may be full."
-      );
+    } catch (requestError) {
+      setError(requestError || "Unable to save profile.");
     }
   };
 
@@ -316,7 +288,7 @@ function AdminProfile() {
 
       {/* ERROR MESSAGE */}
 
-      {error && (
+      {(error || profileError) && (
 
         <div
           className="ws-ap-error"
@@ -325,12 +297,15 @@ function AdminProfile() {
 
           <AlertCircle size={20} />
 
-          <span>{error}</span>
+          <span>{error || profileError}</span>
 
           <button
             type="button"
             aria-label="Dismiss error"
-            onClick={() => setError("")}
+            onClick={() => {
+              setError("");
+              dispatch(clearProfileError());
+            }}
           >
             <X size={18} />
           </button>
@@ -340,6 +315,10 @@ function AdminProfile() {
       )}
 
       {/* PROFILE BANNER */}
+
+      {profileLoading && (
+        <p role="status">Loading administrator profile...</p>
+      )}
 
       <div className="ws-ap-banner">
 
@@ -396,6 +375,7 @@ function AdminProfile() {
               <button
                 type="button"
                 className="ws-ap-upload"
+                disabled={profileSaving || profileLoading}
                 onClick={() =>
                   fileInputRef.current?.click()
                 }
@@ -413,6 +393,7 @@ function AdminProfile() {
                   type="button"
                   className="ws-ap-remove"
                   onClick={handleRemovePhoto}
+                  disabled={profileSaving || profileLoading}
                 >
 
                   <Trash2 size={17} />
@@ -455,6 +436,7 @@ function AdminProfile() {
             type="button"
             className="ws-ap-primary-btn"
             onClick={handleEdit}
+            disabled={profileLoading || profileSaving || !adminProfile}
           >
 
             <Pencil size={17} />
@@ -488,7 +470,7 @@ function AdminProfile() {
               value={formData.name}
               onChange={handleChange}
               placeholder="Enter full name"
-              disabled={!isEditing}
+              disabled={!isEditing || profileSaving || profileLoading}
               maxLength={100}
               required
             />
@@ -507,7 +489,7 @@ function AdminProfile() {
               value={formData.email}
               onChange={handleChange}
               placeholder="Enter email address"
-              disabled={!isEditing}
+              disabled={!isEditing || profileSaving || profileLoading}
               required
             />
 
@@ -525,7 +507,7 @@ function AdminProfile() {
               value={formData.phone}
               onChange={handleChange}
               placeholder="Enter phone number"
-              disabled={!isEditing}
+              disabled={!isEditing || profileSaving || profileLoading}
               maxLength={16}
             />
 
@@ -558,7 +540,7 @@ function AdminProfile() {
               value={formData.designation}
               onChange={handleChange}
               placeholder="Enter designation"
-              disabled={!isEditing}
+              disabled={!isEditing || profileSaving || profileLoading}
               maxLength={100}
             />
 
@@ -574,7 +556,7 @@ function AdminProfile() {
               name="gender"
               value={formData.gender}
               onChange={handleChange}
-              disabled={!isEditing}
+              disabled={!isEditing || profileSaving || profileLoading}
             >
 
               <option value="">
@@ -593,10 +575,6 @@ function AdminProfile() {
                 Other
               </option>
 
-              <option value="Prefer not to say">
-                Prefer not to say
-              </option>
-
             </select>
 
           </label>
@@ -613,7 +591,7 @@ function AdminProfile() {
               onChange={handleChange}
               placeholder="Enter your address"
               rows={4}
-              disabled={!isEditing}
+              disabled={!isEditing || profileSaving || profileLoading}
               maxLength={500}
             />
 
@@ -631,6 +609,7 @@ function AdminProfile() {
               type="button"
               className="ws-ap-cancel-btn"
               onClick={handleCancel}
+              disabled={profileSaving || profileLoading}
             >
 
               <X size={17} />
@@ -642,11 +621,12 @@ function AdminProfile() {
             <button
               type="submit"
               className="ws-ap-primary-btn"
+              disabled={profileSaving || profileLoading}
             >
 
               <Save size={17} />
 
-              Save Changes
+              {profileSaving ? "Saving..." : "Save Changes"}
 
             </button>
 

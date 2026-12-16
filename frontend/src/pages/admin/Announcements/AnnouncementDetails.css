@@ -195,6 +195,15 @@
   color: #0f766e;
 }
 
+.ws-ad-read-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 9px;
+  color: #475569;
+  font-size: 13px;
+}
+
 /* FOOTER */
 
 .ws-ad-footer {

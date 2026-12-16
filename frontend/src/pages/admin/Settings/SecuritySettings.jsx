@@ -16,8 +16,13 @@ import {
 } from "lucide-react";
 
 import { changeAdminPassword } from "../../../api/authApi";
+import { clearAdminSession } from "../../../utils/adminSession";
+import { clearAdminSettings } from "../../../redux/features/settings/settingsSlice";
+import { clearAdminDashboard } from "../../../redux/features/dashboard/dashboardSlice";
 
 import "./SecuritySettings.css";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 const initialForm = {
   currentPassword: "",
@@ -26,6 +31,8 @@ const initialForm = {
 };
 
 function SecuritySettings() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({ ...initialForm });
 
   const [showPassword, setShowPassword] = useState({
@@ -41,6 +48,7 @@ function SecuritySettings() {
   // PASSWORD REQUIREMENTS
 
   const password = formData.newPassword;
+  const passwordBytes = new TextEncoder().encode(password).length;
 
   const requirements = [
     {
@@ -66,6 +74,10 @@ function SecuritySettings() {
     {
       label: "No spaces",
       valid: password.length > 0 && !/\s/.test(password),
+    },
+    {
+      label: "Maximum 72 UTF-8 bytes",
+      valid: passwordBytes <= 72,
     },
   ];
 
@@ -168,8 +180,7 @@ function SecuritySettings() {
     // Check password requirements
 
     if (
-      !allRequirementsMet ||
-      newPassword.length > 128
+      !allRequirementsMet
     ) {
       setError("Please meet all password requirements.");
       return;
@@ -204,10 +215,11 @@ function SecuritySettings() {
       );
 
       resetForm();
-
-      setSuccess(
-        "Password updated successfully! Use your new password for your next login."
-      );
+      window.alert("Password updated. Please sign in again with your new password.");
+      clearAdminSession();
+      dispatch(clearAdminSettings());
+      dispatch(clearAdminDashboard());
+      navigate("/", { replace: true });
 
     } catch (error) {
       setError(

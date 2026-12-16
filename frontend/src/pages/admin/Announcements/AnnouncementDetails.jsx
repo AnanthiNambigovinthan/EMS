@@ -199,6 +199,14 @@ function AnnouncementDetails({
           <small>Audience</small>
 
           <p>All Employees</p>
+          <div className="ws-ad-read-stats">
+            <span>
+              Read: {announcement.readCount ?? 0}
+              {" / "}
+              {announcement.totalRecipients ?? 0}
+            </span>
+            <span>Unread: {announcement.unreadCount ?? 0}</span>
+          </div>
 
         </div>
 

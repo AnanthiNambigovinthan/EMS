@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 import {
   CalendarDays,
@@ -12,15 +12,33 @@ import {
   ClipboardList,
 } from "lucide-react";
 
-import { getLeaves } from "../../../data/leaveStorage";
-import { getEmployees } from "../../../data/attendanceStorage";
+import {
+  getAdminLeavesAPI,
+  getAdminLeaveStatisticsAPI,
+  getAdminLeaveBalancesAPI,
+} from "../../../api/adminLeaveApi";
 import LeaveDetails from "./LeaveDetails";
 import LeaveAction from "./LeaveAction";
 import "./Leaves.css";
 
+const fetchLeavePageData = () =>
+  Promise.all([
+    getAdminLeavesAPI(),
+    getAdminLeaveStatisticsAPI(),
+    getAdminLeaveBalancesAPI(),
+  ]);
+
 function Leaves() {
   const [leaves, setLeaves] = useState([]);
-  const [employees, setEmployees] = useState([]);
+  const [balances, setBalances] = useState([]);
+  const [statistics, setStatistics] = useState({
+    totalRequests: 0,
+    pending: 0,
+    approved: 0,
+    rejected: 0,
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -30,82 +48,72 @@ const [selectedLeave, setSelectedLeave] =
   useState(null);
   const [leaveAction, setLeaveAction] = useState(null);
 
-const [successMessage, setSuccessMessage] =
-  useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
-
-  // Load leave requests and employees
-  useEffect(() => {
-    const refreshData = () => {
-      setLeaves(getLeaves());
-      setEmployees(getEmployees());
-    };
-
-    refreshData();
-
-    window.addEventListener("storage", refreshData);
-    window.addEventListener("focus", refreshData);
-
-    return () => {
-      window.removeEventListener("storage", refreshData);
-      window.removeEventListener("focus", refreshData);
-    };
+  const refreshData = useCallback(async () => {
+    try {
+      const [requests, summary, employeeBalances] = await fetchLeavePageData();
+      setLeaves(requests || []);
+      setStatistics(summary);
+      setBalances(employeeBalances || []);
+      setError("");
+    } catch (requestError) {
+      setError(requestError.message || "Unable to load leave management data.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  // Connect leave requests with employee details
-  const leaveRequests = leaves.map((leave) => {
-    const employee = employees.find(
-      (item) => item.id === leave.employeeId
-    );
+  useEffect(() => {
+    let active = true;
+    fetchLeavePageData()
+      .then(([requests, summary, employeeBalances]) => {
+        if (!active) return;
+        setLeaves(requests || []);
+        setStatistics(summary);
+        setBalances(employeeBalances || []);
+        setError("");
+      })
+      .catch((requestError) => {
+        if (active) {
+          setError(requestError.message || "Unable to load leave management data.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-    return {
-      ...leave,
-      employeeName: employee?.name || "Unknown Employee",
-      department: employee?.department || "—",
+    return () => {
+      active = false;
     };
-  });
-
-  // Summary counts
-  const totalRequests = leaves.length;
-
-  const pendingRequests = leaves.filter(
-    (leave) => leave.status === "Pending"
-  ).length;
-
-  const approvedRequests = leaves.filter(
-    (leave) => leave.status === "Approved"
-  ).length;
-
-  const rejectedRequests = leaves.filter(
-    (leave) => leave.status === "Rejected"
-  ).length;
+  }, []);
 
   const stats = [
     {
       id: 1,
       title: "Total Requests",
-      value: totalRequests,
+      value: statistics.totalRequests,
       icon: CalendarDays,
       color: "teal",
     },
     {
       id: 2,
       title: "Pending Requests",
-      value: pendingRequests,
+      value: statistics.pending,
       icon: Clock,
       color: "orange",
     },
     {
       id: 3,
       title: "Approved Leaves",
-      value: approvedRequests,
+      value: statistics.approved,
       icon: CalendarCheck,
       color: "green",
     },
     {
       id: 4,
       title: "Rejected Leaves",
-      value: rejectedRequests,
+      value: statistics.rejected,
       icon: CalendarX,
       color: "red",
     },
@@ -114,12 +122,12 @@ const [successMessage, setSuccessMessage] =
   // Dynamic department list
   const departments = [
     ...new Set(
-      employees.map((employee) => employee.department)
+      leaves.map((leave) => leave.department)
     ),
   ].filter(Boolean);
 
   // Search and filter leave requests
-  const filteredLeaves = leaveRequests
+  const filteredLeaves = leaves
     .filter((leave) => {
       const search = searchTerm.trim().toLowerCase();
 
@@ -189,20 +197,20 @@ const handleLeaveAction = (leave, action) => {
 };
 
 // Update leave list after successful action
-const handleActionSuccess = (
-  updatedLeaves,
-  action
-) => {
-  setLeaves(updatedLeaves);
-
-  setSuccessMessage(
-    action === "Approved"
-      ? "Leave request approved successfully!"
-      : "Leave request rejected successfully!"
-  );
-
-  setLeaveAction(null);
-};
+  const handleActionSuccess = async (updatedLeave, action) => {
+    setLeaves((previous) =>
+      previous.map((leave) =>
+        leave.id === updatedLeave.id ? updatedLeave : leave
+      )
+    );
+    setLeaveAction(null);
+    setSuccessMessage(
+      action === "Approved"
+        ? "Leave request approved successfully!"
+        : "Leave request rejected successfully!"
+    );
+    await refreshData();
+  };
 
   useEffect(() => {
     if (!successMessage) return;
@@ -345,7 +353,21 @@ const handleActionSuccess = (
 
             <tbody>
 
-              {filteredLeaves.length > 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan={9} className="ws-leaves-message">
+                    Loading leave requests...
+                  </td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td colSpan={9}>
+                    <div className="ws-leaves-error" role="alert">
+                      {error}
+                    </div>
+                  </td>
+                </tr>
+              ) : filteredLeaves.length > 0 ? (
 
                 filteredLeaves.map((leave) => (
 
@@ -475,9 +497,64 @@ const handleActionSuccess = (
 
         <div className="ws-leaves-table-footer">
           Showing {filteredLeaves.length} of{" "}
-          {totalRequests} leave requests
+          {statistics.totalRequests} leave requests
         </div>
 
+      </div>
+
+      <div className="ws-leaves-table-card ws-leave-balances-card">
+        <div className="ws-leaves-table-heading">
+          <h2>Employee Leave Balances</h2>
+          <p>Current-year balances include pending requests.</p>
+        </div>
+
+        <div className="ws-leaves-table-wrapper">
+          <table className="ws-leaves-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                {balances[0] &&
+                  Object.keys(balances[0].leaveBalance).map((leaveType) => (
+                    <th key={leaveType}>{leaveType}</th>
+                  ))}
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={2} className="ws-leaves-message">
+                    Loading employee balances...
+                  </td>
+                </tr>
+              ) : balances.length ? (
+                balances.map((employee) => (
+                  <tr key={employee.employeeId}>
+                    <td>
+                      <strong>{employee.employeeName}</strong>
+                      <br />
+                      <small>{employee.employeeId}</small>
+                    </td>
+                    <td>{employee.department || "—"}</td>
+                    {Object.entries(employee.leaveBalance).map(([name, item]) => (
+                      <td key={name}>
+                        {item.remainingDays === null
+                          ? `${item.usedDays} used · Unlimited`
+                          : `${item.remainingDays} remaining of ${item.annualLimit}`}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={2} className="ws-leaves-message">
+                    No active employees or enabled leave types found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Leave Details Modal */}
